@@ -14,10 +14,19 @@
 
 <p align="center">
   <a href="#features--tính-năng">Features</a> ·
+  <a href="#download--tải-về">Download &amp; Verify</a> ·
   <a href="#screenshots--ảnh-giao-diện">Screenshots</a> ·
   <a href="#keyboard-cheat-sheet--bảng-phím-tắt">Cheat Sheet</a> ·
   <a href="#build-from-source--tự-build">Build</a> ·
+  <a href="https://github.com/toilanguyen2910/GVAKey/discussions">Discussions</a> ·
   <a href="#license">License</a>
+</p>
+
+<p align="center">
+  <img src="assets/demo/gvakey-demo.gif" alt="GVAKey live demo — Smart Telex-DE typing, seamless VI switch, offline der/die/das lookup popup, and Braun wallpapers" width="88%"/>
+</p>
+<p align="center">
+  <sub>Smart Telex-DE (<code>ue → ü</code>, <code>sz → ß</code>, <code>neue</code> protected) · Seamless <code>Ctrl + Shift</code> switch (<code>DE / VI / EN</code>) · Offline <code>der / die / das</code> popup (<code>Ctrl + Alt + D</code>) · Built-in Braun wallpapers</sub>
 </p>
 
 ---
@@ -90,9 +99,42 @@ Typing German (`ä, ö, ü, ß`) on Windows with a US keyboard usually forces un
 
 ## Download · Tải về
 
-Get the latest Windows x64 binaries from [GitHub Releases](https://github.com/toilanguyen2910/GVAKey/releases):
-- **`GVAKey-win-x64-portable.exe` (~1.85 MB):** lightweight single file (requires .NET 10 Desktop Runtime).
-- **`GVAKey-win-x64-standalone.exe` (~167 MB):** self-contained single file (runs on any Windows 10/11 PC with zero extra installs).
+Get the latest Windows x64 binaries from [GitHub Releases (v1.0.0)](https://github.com/toilanguyen2910/GVAKey/releases/tag/v1.0.0):
+
+| Edition | Size | Best for / Phù hợp cho |
+| :--- | :---: | :--- |
+| **`GVAKey-win-x64-portable.exe`** | ~1.85 MB | Lightweight single file if [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) is already installed |
+| **`GVAKey-win-x64-standalone.exe`** | ~167 MB | Self-contained single file — runs on any Windows 10/11 PC with zero extra installs *(khuyên dùng nếu máy chưa có .NET 10)* |
+
+> **WinGet packaging:** Validated Windows Package Manager (`winget` 1.6.0) manifests are maintained in [`packaging/winget/`](packaging/winget/SUBMIT_WINGET.md) for submission to `microsoft/winget-pkgs`.
+
+### Windows SmartScreen Notice · Lưu ý cảnh báo SmartScreen
+
+Because GVAKey is a free, open-source indie `.exe` distributed without a paid commercial Authenticode code-signing certificate, **Windows Defender SmartScreen** may show *"Windows protected your PC"* on first launch.
+
+- Click **More info → Run anyway** *(Tiếng Việt: **Thông tin thêm → Vẫn chạy**)*.
+- Prefer to verify before running? Check the SHA-256 hash below, inspect the VirusTotal hash page, review [`SECURITY.md`](SECURITY.md), or compile straight from source using `dotnet publish`.
+
+### Verify SHA-256 & VirusTotal · Kiểm tra mã băm SHA-256
+
+Official `v1.0.0` checksums (also published in [`SHA256SUMS.txt`](https://github.com/toilanguyen2910/GVAKey/releases/download/v1.0.0/SHA256SUMS.txt)):
+
+| File | SHA-256 | VirusTotal |
+| :--- | :--- | :--- |
+| `GVAKey-win-x64-portable.exe` | `B942C65B9012D721F18C36F01B515766D7A2490CF717BFF0FC403D5F7E0B36E6` | [Inspect hash on VirusTotal](https://www.virustotal.com/gui/file/b942c65b9012d721f18c36f01b515766d7a2490cf717bff0fc403d5f7e0b36e6) |
+| `GVAKey-win-x64-standalone.exe` | `549F25A7274EC14D7584DD29BF4B68C1B1034AB95ABAA358962FC43FC9CB4703` | [Inspect hash on VirusTotal](https://www.virustotal.com/gui/file/549f25a7274ec14d7584dd29bf4b68c1b1034ab95abaa358962fc43fc9cb4703) |
+
+*Note: VirusTotal links above look up each release binary by its exact SHA-256 hash. If a binary has not yet been indexed on VirusTotal, you can upload your downloaded `.exe` directly at [virustotal.com](https://www.virustotal.com/) to run a fresh multi-engine scan yourself.*
+
+Verify locally in PowerShell before launching:
+
+```powershell
+Get-FileHash .\GVAKey-win-x64-portable.exe -Algorithm SHA256
+# Expected: B942C65B9012D721F18C36F01B515766D7A2490CF717BFF0FC403D5F7E0B36E6
+
+Get-FileHash .\GVAKey-win-x64-standalone.exe -Algorithm SHA256
+# Expected: 549F25A7274EC14D7584DD29BF4B68C1B1034AB95ABAA358962FC43FC9CB4703
+```
 
 ---
 
@@ -124,19 +166,33 @@ dotnet publish src/GVAKey.App/GVAKey.App.csproj -c Release -r win-x64 `
 
 ```text
 GVAKey/
+├── .github/
+│   └── ISSUE_TEMPLATE/     # Bug report & feature/dictionary request templates
 ├── src/
 │   ├── GVAKey.Core/        # Pure C# DE/VI engines, macro coordinator, offline JSON dictionary, settings store
 │   └── GVAKey.App/         # Native WPF UI, Win32 WH_KEYBOARD_LL/SendInput hook, tray, OSD, TTS, wallpapers
 ├── tests/
 │   └── GVAKey.Core.Tests/  # xUnit suite (83 tests)
+├── packaging/
+│   └── winget/             # Validated winget 1.6.0 manifests & submission guide
 ├── docs/
 │   ├── design-spec.md      # Technical & visual design specification
+│   ├── launch-kit.md       # Community announcement drafts (Reddit, HN, PH, VN, Shorts)
 │   └── github-actions-release.yml  # Ready-to-enable CI release workflow
-└── assets/
-    ├── brand/              # Umlaut G SVGs, PNG, GVAKey.ico, banner, brand board
-    ├── wallpapers/         # 01-braun-studio.jpg, 02-berlin-dusk.jpg, 03-typist-rain.jpg
-    └── screenshots/        # Real WPF screenshots
+├── assets/
+│   ├── brand/              # Umlaut G SVGs, PNG, GVAKey.ico, banner, brand board
+│   ├── demo/               # gvakey-demo.gif (README animated showcase)
+│   ├── wallpapers/         # 01-braun-studio.jpg, 02-berlin-dusk.jpg, 03-typist-rain.jpg
+│   └── screenshots/        # Real WPF screenshots
+└── SECURITY.md             # Security policy & responsible disclosure guide
 ```
+
+---
+
+## Community & Feedback · Cộng đồng & Góp ý
+
+- **Questions, ideas, or missing German nouns?** Join [GitHub Discussions](https://github.com/toilanguyen2910/GVAKey/discussions).
+- **Found a typing bug, exception word, or app conflict?** Open a structured [Bug Report](https://github.com/toilanguyen2910/GVAKey/issues/new?template=bug_report.md) or [Feature Request](https://github.com/toilanguyen2910/GVAKey/issues/new?template=feature_request.md).
 
 ---
 

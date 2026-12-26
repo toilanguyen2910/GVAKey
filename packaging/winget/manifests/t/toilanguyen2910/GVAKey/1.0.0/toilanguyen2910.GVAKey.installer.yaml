@@ -1,0 +1,15 @@
+# Created with GVAKey release packaging
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
+
+PackageIdentifier: toilanguyen2910.GVAKey
+PackageVersion: 1.0.0
+InstallerType: portable
+Commands:
+- gvakey
+ReleaseDate: 2026-12-26
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/toilanguyen2910/GVAKey/releases/download/v1.0.0/GVAKey-win-x64-standalone.exe
+  InstallerSha256: 549F25A7274EC14D7584DD29BF4B68C1B1034AB95ABAA358962FC43FC9CB4703
+ManifestType: installer
+ManifestVersion: 1.6.0
