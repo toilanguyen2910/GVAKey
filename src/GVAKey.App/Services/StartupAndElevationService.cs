@@ -1,4 +1,7 @@
+using System.ComponentModel;
 using System.Diagnostics;
+using System.IO;
+using System.Security;
 using System.Security.Principal;
 using Microsoft.Win32;
 
@@ -16,32 +19,36 @@ public static class StartupAndElevationService
         return principal.IsInRole(WindowsBuiltInRole.Administrator);
     }
 
-    public static void SetRunAtStartup(bool enabled)
+    public static bool SetRunAtStartup(bool enabled)
     {
         try
         {
             using var key = Registry.CurrentUser.OpenSubKey(RunKeyPath, writable: true);
             if (key is null)
-                return;
+                return false;
 
             if (enabled)
             {
                 string? exePath = Environment.ProcessPath;
-                if (!string.IsNullOrWhiteSpace(exePath))
-                    key.SetValue(AppName, $"\"{exePath}\"");
+                if (string.IsNullOrWhiteSpace(exePath))
+                    return false;
+
+                key.SetValue(AppName, $"\"{exePath}\"");
             }
             else
             {
                 key.DeleteValue(AppName, throwOnMissingValue: false);
             }
+
+            return true;
         }
-        catch
+        catch (Exception ex) when (ex is UnauthorizedAccessException or SecurityException or IOException)
         {
-            // Ignore registry permission errors gracefully.
+            return false;
         }
     }
 
-    public static bool RestartAsAdministrator()
+    public static bool RestartAsAdministrator(string? arguments = null)
     {
         string? exePath = Environment.ProcessPath;
         if (string.IsNullOrWhiteSpace(exePath))
@@ -49,15 +56,21 @@ public static class StartupAndElevationService
 
         try
         {
-            Process.Start(new ProcessStartInfo
+            var startInfo = new ProcessStartInfo
             {
                 FileName = exePath,
+                Arguments = arguments ?? string.Empty,
                 UseShellExecute = true,
                 Verb = "runas"
-            });
-            return true;
+            };
+            using var proc = Process.Start(startInfo);
+            return proc is not null;
         }
-        catch
+        catch (Win32Exception)
+        {
+            return false;
+        }
+        catch (InvalidOperationException)
         {
             return false;
         }

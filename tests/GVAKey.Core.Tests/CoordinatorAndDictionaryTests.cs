@@ -7,26 +7,8 @@ namespace GVAKey.Core.Tests;
 
 public sealed class CoordinatorAndDictionaryTests
 {
-    private static string TypePhrase(InputSessionCoordinator coord, string phrase)
-    {
-        var buffer = new List<char>();
-        foreach (char ch in phrase)
-        {
-            var res = coord.ProcessChar(ch);
-            if (!res.Handled)
-            {
-                buffer.Add(ch);
-            }
-            else
-            {
-                int removeCount = Math.Min(res.Backspaces, buffer.Count);
-                if (removeCount > 0)
-                    buffer.RemoveRange(buffer.Count - removeCount, removeCount);
-                buffer.AddRange(res.OutputText);
-            }
-        }
-        return new string(buffer.ToArray());
-    }
+    private static string TypePhrase(InputSessionCoordinator coord, string phrase) =>
+        TestTypingHarness.TypePhrase(coord, phrase);
 
     [Fact]
     public void MacroExpansion_RunsBeforeVietnameseRestore_AndAvoidsVielenCollision()

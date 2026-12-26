@@ -6,27 +6,8 @@ namespace GVAKey.Core.Tests;
 
 public sealed class VietnameseEngineTests
 {
-    private static string TypePhrase(string phrase, GvaSettings settings)
-    {
-        var coord = new InputSessionCoordinator(settings);
-        var buffer = new List<char>();
-        foreach (char ch in phrase)
-        {
-            var res = coord.ProcessChar(ch, rightAltHeld: false);
-            if (!res.Handled)
-            {
-                buffer.Add(ch);
-            }
-            else
-            {
-                int removeCount = Math.Min(res.Backspaces, buffer.Count);
-                if (removeCount > 0)
-                    buffer.RemoveRange(buffer.Count - removeCount, removeCount);
-                buffer.AddRange(res.OutputText);
-            }
-        }
-        return new string(buffer.ToArray());
-    }
+    private static string TypePhrase(string phrase, GvaSettings settings) =>
+        TestTypingHarness.TypePhrase(phrase, settings);
 
     [Theory]
     [InlineData("tieengs Vieejt", "tiếng Việt")]

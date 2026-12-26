@@ -1,0 +1,2754 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141415">
+  <title>GVAKey · German, Vietnamese, and English keyboard for Windows</title>
+  <meta name="description" content="Native Windows 3-in-1 keyboard utility for German, Vietnamese, and English on US QWERTY, with offline der/die/das noun lookup, German TTS, editable macros, and Braun studio wallpapers.">
+  <meta property="og:title" content="GVAKey · German, Vietnamese, and English keyboard for Windows">
+  <meta property="og:description" content="Type German umlauts, Vietnamese Telex/VNI, and English in one native Windows hook with an offline 918-noun der/die/das dictionary.">
+  <meta property="og:image" content="https://toilanguyen2910.github.io/GVAKey/assets/banner.png">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/GVAKey.ico" sizes="any">
+  <link rel="icon" href="assets/logo-on-dark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>document.documentElement.classList.add('js');</script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #141415;
+      --bg-deep: #101012;
+      --surface: #1C1C1F;
+      --surface-2: #25272C;
+      --surface-sage: #1E2B23;
+      --surface-light: #EAEAEF;
+      --ink: #EDEDF0;
+      --ink-dark: #141415;
+      --muted: #A4A9B4;
+      --muted-dark: #3C3F46;
+      --accent: #D89232;
+      --accent-hover: #E3A042;
+      --accent-ink: #141415;
+      --de-amber: #D89232;
+      --vi-coral: #C85A4B;
+      --das-sage: #5CA672;
+      --der-steel: #5B9BD5;
+
+      --font-display: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+      --font-text: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+
+      --step-small: 0.875rem;
+      --step-body: 1.0625rem;
+      --step-lead: clamp(1.375rem, 1.15rem + 0.85vw, 1.75rem);
+      --step-head: clamp(2rem, 1.4rem + 2.4vw, 3.125rem);
+      --step-display: clamp(2.625rem, 1.4rem + 3.8vw, 4.75rem);
+
+      --margin: clamp(1.25rem, 2.5vw, 2.5rem);
+      --gutter: clamp(0.75rem, 1.2vw, 1.25rem);
+      --section: clamp(4.5rem, 9vw, 8.5rem);
+      --radius: 0px;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+      --ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
+      --t-press: 140ms;
+      --t-hover: 180ms;
+      --t-ui: 240ms;
+      --t-reveal: 820ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-text);
+      font-size: var(--step-body);
+      font-weight: 400;
+      line-height: 1.5;
+      font-kerning: normal;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: clip;
+    }
+
+    h1, h2, h3, h4, p, figure, blockquote, ul, ol, dl, dd, pre { margin: 0; }
+    ul[class], ol[class] { padding: 0; list-style: none; }
+    img, svg { display: block; max-width: 100%; }
+    img { height: auto; background: var(--surface); }
+    button, input, textarea { font: inherit; color: inherit; }
+    button { background: none; border: 0; padding: 0; cursor: pointer; }
+    a { color: inherit; }
+    :target { scroll-margin-top: 5rem; }
+    ::selection { background: var(--accent); color: var(--accent-ink); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+    h1, h2, h3 {
+      font-family: var(--font-display);
+      font-weight: 500;
+      text-wrap: balance;
+      hyphens: none;
+    }
+
+    p { max-width: 62ch; text-wrap: pretty; }
+    .nums { font-variant-numeric: tabular-nums; }
+    .small { font-size: var(--step-small); line-height: 1.45; }
+    .muted { color: var(--muted); }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    pre, code { font-family: monospace; }
+
+    /* ---------- Shared controls ---------- */
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      min-height: 3.125rem;
+      padding: 0 1.5rem;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: var(--step-body);
+      font-weight: 600;
+      border-radius: var(--radius);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: transform var(--t-press) var(--ease-out), background-color var(--t-hover) ease, color var(--t-hover) ease;
+    }
+    .button:active { transform: scale(0.97); }
+
+    .button-dark {
+      background: var(--ink-dark);
+      color: var(--ink);
+    }
+
+    .link {
+      font-size: var(--step-body);
+      text-decoration: underline;
+      text-decoration-color: rgba(237, 237, 240, 0.35);
+      text-underline-offset: 0.22em;
+      text-decoration-thickness: 0.07em;
+      transition: text-decoration-color var(--t-hover) ease, color var(--t-hover) ease;
+    }
+    .link-dark {
+      text-decoration-color: rgba(20, 20, 21, 0.4);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .button:hover { background-color: var(--accent-hover); }
+      .button-dark:hover { background-color: #242428; }
+      .link:hover { text-decoration-color: currentColor; }
+    }
+
+    /* ---------- HERO: Control that reads the page ---------- */
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: min(94svh, 58rem);
+      background: var(--bg);
+    }
+
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: var(--margin);
+      background: var(--bg);
+      gap: 3rem;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      font-size: var(--step-body);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .brand-mark svg {
+      width: 28px;
+      height: 28px;
+      flex: none;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      padding-bottom: 0.5rem;
+    }
+
+    .hero-title {
+      font-size: var(--step-display);
+      line-height: 0.96;
+      letter-spacing: -0.035em;
+      font-weight: 500;
+      margin-left: -0.04em;
+    }
+
+    .hero-support {
+      font-size: var(--step-body);
+      line-height: 1.55;
+      color: var(--ink);
+      max-width: 44ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.25rem 1.75rem;
+      padding-top: 0.25rem;
+    }
+
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: var(--margin);
+      background: var(--surface);
+      gap: 2rem;
+    }
+
+    .hero-nav {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.5rem;
+    }
+
+    .nav-link {
+      font-size: var(--step-small);
+      color: var(--ink);
+      text-decoration: none;
+      padding-block: 0.4rem;
+      text-underline-offset: 0.24em;
+      transition: color var(--t-hover) ease;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .nav-link:hover { text-decoration: underline; }
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      min-width: 2.6rem;
+      min-height: 2.25rem;
+      padding: 0 0.65rem;
+      font-size: var(--step-small);
+      font-weight: 500;
+      color: var(--muted);
+      transition: background-color var(--t-hover) ease, color var(--t-hover) ease;
+    }
+    .lang-btn[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--ink-dark);
+    }
+
+    .hero-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      padding-block: 0.5rem;
+    }
+
+    /* ---------- LIVE SANDBOX FRAGMENT ([data-ui]) ---------- */
+    [data-ui].sandbox-deck {
+      width: 100%;
+      max-width: 34.5rem;
+      background: #131417;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 10px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      color: var(--ink);
+    }
+
+    [data-ui] .deck-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    [data-ui] .mode-group {
+      display: inline-flex;
+      background: #1B1D22;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 7px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    [data-ui] .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-height: 2.15rem;
+      padding: 0 0.75rem;
+      border-radius: 5px;
+      font-size: var(--step-small);
+      font-weight: 500;
+      color: var(--muted);
+      transition: background-color var(--t-hover) ease, color var(--t-hover) ease, transform var(--t-press) var(--ease-out);
+    }
+    [data-ui] .mode-btn:active { transform: scale(0.97); }
+    [data-ui] .mode-btn[aria-pressed="true"] {
+      background: #2A2D35;
+      color: var(--ink);
+    }
+
+    [data-ui] .led-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #7C828E;
+      flex: none;
+    }
+    [data-ui] .led-dot.is-de { background: var(--de-amber); }
+    [data-ui] .led-dot.is-vi { background: var(--vi-coral); }
+    [data-ui] .led-dot.is-en { background: #A4A9B4; }
+
+    [data-ui] .deck-status {
+      font-size: var(--step-small);
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    [data-ui] .deck-status strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    [data-ui] .deck-input-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    [data-ui] .deck-input-row {
+      display: flex;
+      gap: 0.5rem;
+      align-items: stretch;
+    }
+
+    [data-ui] .deck-input {
+      width: 100%;
+      min-height: 3.25rem;
+      padding: 0.75rem 0.95rem;
+      background: #1B1D22;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 7px;
+      color: var(--ink);
+      font-size: var(--step-body);
+      line-height: 1.4;
+      resize: none;
+    }
+    [data-ui] .deck-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    [data-ui] .deck-input::placeholder {
+      color: #8C92A0;
+    }
+
+    [data-ui] .deck-clear {
+      min-width: 3.75rem;
+      padding: 0 0.85rem;
+      background: #22252B;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 7px;
+      font-size: var(--step-small);
+      color: var(--ink);
+      transition: background-color var(--t-hover) ease, transform var(--t-press) var(--ease-out);
+    }
+    [data-ui] .deck-clear:active { transform: scale(0.97); }
+    @media (hover: hover) and (pointer: fine) {
+      [data-ui] .deck-clear:hover { background: #2D3139; }
+    }
+
+    [data-ui] .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    [data-ui] .sample-chip {
+      min-height: 2.25rem;
+      padding: 0 0.7rem;
+      background: #1D2026;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+      font-size: var(--step-small);
+      color: var(--ink);
+      transition: background-color var(--t-hover) ease, border-color var(--t-hover) ease, transform var(--t-press) var(--ease-out);
+    }
+    [data-ui] .sample-chip:active { transform: scale(0.97); }
+    @media (hover: hover) and (pointer: fine) {
+      [data-ui] .sample-chip:hover {
+        background: #282C34;
+        border-color: rgba(216, 146, 50, 0.55);
+      }
+    }
+
+    [data-ui] .keycap-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.45rem;
+    }
+
+    [data-ui] .keycap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 2.5rem;
+      padding: 0.35rem 0.5rem;
+      background: #1E2026;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+      font-size: var(--step-small);
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+    [data-ui] .keycap strong {
+      color: var(--ink);
+      font-weight: 600;
+      margin-left: 0.28rem;
+    }
+    [data-ui] .keycap.is-lit {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      transform: translateY(1px);
+    }
+    [data-ui] .keycap.is-lit strong {
+      color: var(--accent-ink);
+    }
+    [data-ui] .keycap.is-lit-vi {
+      background: var(--vi-coral);
+      border-color: var(--vi-coral);
+      color: #FFFFFF;
+      transform: translateY(1px);
+    }
+    [data-ui] .keycap.is-lit-vi strong {
+      color: #FFFFFF;
+    }
+
+    [data-ui] .dict-card {
+      background: #1A1C21;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    [data-ui] .dict-head {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    [data-ui] .gender-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2.6rem;
+      padding: 0.14rem 0.5rem;
+      border-radius: 5px;
+      font-size: var(--step-small);
+      font-weight: 600;
+      color: #141415;
+    }
+    [data-ui] .gender-pill.is-der { background: var(--der-steel); }
+    [data-ui] .gender-pill.is-die { background: #E0786A; }
+    [data-ui] .gender-pill.is-das { background: var(--das-sage); }
+
+    [data-ui] .dict-word {
+      font-size: var(--step-body);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    [data-ui] .dict-plural {
+      font-size: var(--step-small);
+      color: var(--muted);
+    }
+
+    [data-ui] .dict-gloss {
+      font-size: var(--step-small);
+      color: var(--ink);
+    }
+
+    [data-ui] .dict-example {
+      font-size: var(--step-small);
+      color: var(--muted);
+    }
+
+    [data-ui] .dict-quick {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      padding-top: 0.35rem;
+    }
+    [data-ui] .dict-quick button {
+      padding: 0.25rem 0.55rem;
+      background: #23262E;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 5px;
+      font-size: var(--step-small);
+      color: var(--ink);
+      transition: background-color var(--t-hover) ease;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      [data-ui] .dict-quick button:hover { background: #303440; }
+    }
+
+    .noscript-box {
+      padding: 0.85rem;
+      background: #1B1D22;
+      font-size: var(--step-small);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    /* ---------- SECTION 1: SHOWCASE — Lit panel, dark stage ---------- */
+    .showcase {
+      background: var(--bg-deep);
+      padding-block: var(--section);
+    }
+
+    .showcase-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      padding-inline: var(--margin);
+      margin-bottom: 2.25rem;
+    }
+
+    .section-title {
+      font-size: var(--step-head);
+      line-height: 1.04;
+      letter-spacing: -0.028em;
+      max-width: 18ch;
+    }
+
+    .showcase-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .step-btn {
+      min-height: 2.85rem;
+      padding: 0 1rem;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: var(--step-small);
+      font-weight: 500;
+      transition: background-color var(--t-hover) ease, transform var(--t-press) var(--ease-out);
+    }
+    .step-btn:active { transform: scale(0.97); }
+    @media (hover: hover) and (pointer: fine) {
+      .step-btn:hover { background: var(--surface-2); }
+    }
+
+    .showcase-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(16rem, 1fr);
+      gap: clamp(1.5rem, 3vw, 3rem);
+      padding-inline: var(--margin);
+      align-items: start;
+    }
+
+    .showcase-stage > * {
+      min-width: 0;
+    }
+
+    .showcase-viewport {
+      position: relative;
+      background: #141517;
+      aspect-ratio: 3 / 2;
+      overflow: hidden;
+    }
+
+    .showcase-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--t-ui) var(--ease-out);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #141517;
+    }
+    .showcase-slide.is-active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .showcase-slide img,
+    .showcase-slide video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top left;
+      background: var(--bg);
+    }
+    .showcase-slide.is-popup img {
+      object-fit: contain;
+      padding: 1.25rem;
+    }
+
+    .showcase-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+      padding-top: 0.25rem;
+    }
+
+    .showcase-active-title {
+      font-size: var(--step-lead);
+      line-height: 1.2;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .showcase-active-desc {
+      font-size: var(--step-body);
+      line-height: 1.55;
+      color: var(--ink);
+      max-width: 34ch;
+    }
+
+    .showcase-tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      padding-top: 0.5rem;
+    }
+
+    .showcase-tab {
+      text-align: left;
+      padding: 0.7rem 0.95rem;
+      background: var(--bg);
+      color: var(--muted);
+      font-size: var(--step-small);
+      font-weight: 500;
+      transition: background-color var(--t-hover) ease, color var(--t-hover) ease;
+    }
+    .showcase-tab[aria-current="true"] {
+      background: var(--surface-light);
+      color: var(--ink-dark);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .showcase-tab:not([aria-current="true"]):hover {
+        background: var(--surface);
+        color: var(--ink);
+      }
+    }
+
+    /* ---------- SECTION 2: HOW IT WORKS — One card, four fields ---------- */
+    .strips {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      background: var(--bg);
+    }
+
+    .strip-field {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 36rem;
+      padding: clamp(1.5rem, 2.2vw, 2.25rem);
+      gap: 2rem;
+    }
+
+    .strip-1 { background: #141415; color: var(--ink); }
+    .strip-2 { background: #1D1E22; color: var(--ink); }
+    .strip-3 { background: #272930; color: var(--ink); }
+    .strip-4 { background: var(--surface-light); color: var(--ink-dark); }
+
+    .strip-top {
+      min-height: 4.5rem;
+    }
+
+    .strip-heading {
+      font-size: var(--step-head);
+      line-height: 1.04;
+      letter-spacing: -0.025em;
+      font-weight: 600;
+    }
+
+    .strip-card-slot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+    }
+
+    [data-ui].hud-card {
+      width: 100%;
+      max-width: 17.5rem;
+      background: #131417;
+      color: var(--ink);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 9px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      transition: transform 160ms var(--ease-out);
+    }
+    .strip-4 [data-ui].hud-card {
+      background: #141415;
+      border-color: rgba(20, 20, 21, 0.25);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .strip-field:hover [data-ui].hud-card {
+        transform: translateY(-6px);
+      }
+    }
+
+    [data-ui] .hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: var(--step-small);
+      color: var(--muted);
+    }
+    [data-ui] .hud-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    [data-ui] .hud-buffer {
+      background: #1C1E24;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      padding: 0.65rem 0.75rem;
+      font-size: var(--step-body);
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    [data-ui] .hud-detail {
+      font-size: var(--step-small);
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    [data-ui] .hud-detail strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .strip-clause {
+      font-size: var(--step-lead);
+      line-height: 1.22;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      max-width: 18ch;
+    }
+
+    /* ---------- SECTION 3: GALLERY — Photo tiles with label strips + Hotkey table ---------- */
+    .gallery-section {
+      background: var(--bg);
+      padding-block: var(--section);
+      padding-inline: var(--margin);
+    }
+
+    .gallery-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .gallery-intro {
+      font-size: var(--step-body);
+      color: var(--muted);
+      max-width: 44ch;
+    }
+
+    .tile-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.75rem 0.75rem;
+    }
+
+    .spec-tile {
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+    }
+
+    .spec-tile-media {
+      overflow: hidden;
+      background: var(--surface);
+      aspect-ratio: 4 / 3;
+    }
+    .spec-tile-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 600ms var(--ease-soft);
+    }
+    .spec-tile-media.is-popup {
+      background: #141517;
+      padding: 0.6rem;
+    }
+    .spec-tile-media.is-popup img {
+      object-fit: contain;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .spec-tile:hover .spec-tile-media img {
+        transform: scale(1.03);
+      }
+    }
+
+    .tile-strip {
+      padding: 0.85rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: var(--step-small);
+      line-height: 1.35;
+      font-variant-numeric: tabular-nums;
+      min-height: 6.25rem;
+      justify-content: space-between;
+    }
+
+    .tile-strip.tone-a { background: var(--surface); color: var(--ink); }
+    .tile-strip.tone-b { background: var(--surface-light); color: var(--ink-dark); }
+    .tile-strip.tone-c { background: var(--surface-2); color: var(--ink); }
+    .tile-strip.tone-d { background: var(--surface-sage); color: var(--ink); }
+    .tile-strip.tone-accent { background: var(--accent); color: var(--accent-ink); }
+
+    .strip-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .strip-row-title {
+      font-weight: 600;
+    }
+
+    /* Hotkey reference table inside the gallery/system chapter */
+    .reference-block {
+      margin-top: clamp(3.5rem, 7vw, 6rem);
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: clamp(1.5rem, 3vw, 3rem);
+      align-items: start;
+    }
+
+    .reference-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .reference-heading {
+      font-size: var(--step-lead);
+      line-height: 1.2;
+      font-weight: 500;
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--step-body);
+    }
+    .spec-table th,
+    .spec-table td {
+      text-align: left;
+      padding: 0.9rem 0.75rem 0.9rem 0;
+      border-bottom: 1px solid rgba(237, 237, 240, 0.14);
+      vertical-align: top;
+    }
+    .spec-table th {
+      font-size: var(--step-small);
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .spec-table td:last-child {
+      font-weight: 500;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* ---------- SECTION 4: CTA — First step, already open ---------- */
+    .download-section {
+      background: var(--accent);
+      color: var(--ink-dark);
+      padding-block: clamp(4.5rem, 8vw, 7.5rem);
+      padding-inline: var(--margin);
+    }
+
+    .download-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: clamp(2rem, 4vw, 4rem);
+      align-items: end;
+    }
+
+    .download-grid > * {
+      min-width: 0;
+    }
+
+    .download-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 1.5rem;
+    }
+
+    .download-title {
+      font-size: var(--step-display);
+      line-height: 0.94;
+      letter-spacing: -0.035em;
+      color: var(--ink-dark);
+      margin-left: -0.04em;
+    }
+
+    .download-lead {
+      font-size: var(--step-body);
+      line-height: 1.55;
+      color: var(--ink-dark);
+      max-width: 42ch;
+    }
+
+    .smartscreen-note {
+      background: rgba(20, 20, 21, 0.1);
+      padding: 1.1rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      max-width: 48ch;
+    }
+    .smartscreen-note strong {
+      font-size: var(--step-body);
+      font-weight: 600;
+      color: var(--ink-dark);
+    }
+    .smartscreen-note p {
+      font-size: var(--step-small);
+      line-height: 1.5;
+      color: var(--ink-dark);
+    }
+
+    /* Download & Verify Dialog ([data-ui]) */
+    [data-ui].release-dialog {
+      background: #141415;
+      color: var(--ink);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: clamp(1.15rem, 2.5vw, 2rem);
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    [data-ui] .dialog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    [data-ui] .dialog-title {
+      font-size: var(--step-lead);
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    [data-ui] .edition-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #1D1E23;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 7px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    [data-ui] .edition-btn {
+      min-height: 2.9rem;
+      padding: 0.45rem 0.75rem;
+      border-radius: 5px;
+      font-size: var(--step-small);
+      font-weight: 500;
+      color: var(--muted);
+      text-align: center;
+      transition: background-color var(--t-hover) ease, color var(--t-hover) ease;
+    }
+    [data-ui] .edition-btn[aria-pressed="true"] {
+      background: var(--surface-light);
+      color: var(--ink-dark);
+      font-weight: 600;
+    }
+
+    [data-ui] .edition-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    [data-ui] .edition-file {
+      font-size: var(--step-body);
+      font-weight: 600;
+      color: var(--ink);
+    }
+    [data-ui] .edition-desc {
+      font-size: var(--step-small);
+      color: var(--muted);
+    }
+
+    [data-ui] .dialog-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.85rem 1.25rem;
+    }
+
+    [data-ui] .hash-box {
+      background: #1B1D22;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 7px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    [data-ui] .hash-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    [data-ui] .hash-value {
+      font-size: var(--step-small);
+      color: var(--ink);
+      word-break: break-all;
+      line-height: 1.45;
+    }
+
+    [data-ui] .copy-btn {
+      min-height: 2.25rem;
+      padding: 0 0.8rem;
+      background: #282B33;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 5px;
+      font-size: var(--step-small);
+      font-weight: 500;
+      color: var(--ink);
+      transition: background-color var(--t-hover) ease, transform var(--t-press) var(--ease-out);
+    }
+    [data-ui] .copy-btn:active { transform: scale(0.97); }
+    @media (hover: hover) and (pointer: fine) {
+      [data-ui] .copy-btn:hover { background: #343844; }
+    }
+
+    [data-ui] .binary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    [data-ui] .binary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      padding: 0.7rem 0.85rem;
+      background: #1B1D22;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 7px;
+      font-size: var(--step-small);
+    }
+    [data-ui] .binary-info {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.35rem 0.75rem;
+      min-width: 0;
+    }
+    [data-ui] .binary-name {
+      overflow-wrap: anywhere;
+    }
+    [data-ui] .checksum-actions {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 0.85rem;
+      align-items: center;
+    }
+
+    [data-ui] .ps-block {
+      background: #0F1013;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      padding: 0.75rem 0.9rem;
+      overflow-x: auto;
+      font-size: var(--step-small);
+      color: #D9DCE3;
+      line-height: 1.5;
+      max-width: 100%;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    /* ---------- SECTION 5: FOOTER — A footer of tiles ---------- */
+    .footer-board {
+      background: var(--bg);
+      padding: 0.75rem;
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    .f-tile {
+      background: var(--surface);
+      color: var(--ink);
+      padding: clamp(1.25rem, 2vw, 1.75rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 14rem;
+      gap: 1.25rem;
+    }
+
+    .f-statement { grid-column: span 4; }
+    .f-nav { grid-column: span 3; }
+    .f-specs { grid-column: span 2; }
+    .f-links { grid-column: span 3; }
+
+    .f-statement-lead {
+      font-size: var(--step-lead);
+      line-height: 1.25;
+      font-weight: 500;
+    }
+
+    .f-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      font-size: var(--step-body);
+    }
+    .f-list a {
+      text-decoration: none;
+      width: fit-content;
+      text-underline-offset: 0.2em;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .f-list a:hover { text-decoration: underline; }
+    }
+
+    .f-wordmark {
+      grid-column: span 8;
+      background: var(--surface-light);
+      color: var(--ink-dark);
+      min-height: 17rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(1rem, 2.2vw, 2rem);
+      padding: clamp(1.5rem, 3vw, 2.5rem);
+    }
+    .f-wordmark svg {
+      width: clamp(3.25rem, 6.5vw, 5.75rem);
+      height: clamp(3.25rem, 6.5vw, 5.75rem);
+      flex: none;
+    }
+    .f-wordmark-text {
+      font-size: var(--step-display);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    .f-cta-tile {
+      grid-column: span 4;
+      background: var(--accent);
+      color: var(--ink-dark);
+      min-height: 17rem;
+      padding: clamp(1.5rem, 2.5vw, 2rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      transition: background-color var(--t-hover) ease, transform var(--t-press) var(--ease-out);
+    }
+    .f-cta-tile:active { transform: scale(0.99); }
+    @media (hover: hover) and (pointer: fine) {
+      .f-cta-tile:hover { background: var(--accent-hover); }
+    }
+    .f-cta-label {
+      font-size: var(--step-lead);
+      font-weight: 600;
+      line-height: 1.15;
+      max-width: 14ch;
+    }
+    .f-cta-arrow {
+      align-self: flex-end;
+      width: 3rem;
+      height: 3rem;
+    }
+
+    /* ---------- MOTION LAYER (Masked headline + choreographed reveals) ---------- */
+    .lines .line {
+      display: block;
+      overflow: hidden;
+      padding-bottom: 0.1em;
+      margin-bottom: -0.1em;
+    }
+    .lines [data-line] {
+      display: block;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .js .lines [data-line] {
+        transform: translateY(108%);
+        animation: gva-line 900ms var(--ease-out) forwards;
+        animation-delay: calc(var(--i, 0) * 115ms + 110ms);
+      }
+      .js [data-rise] {
+        opacity: 0;
+        transform: translateY(18px);
+        animation: gva-rise var(--t-reveal) var(--ease-out) forwards;
+        animation-delay: calc(var(--i, 0) * 90ms + 220ms);
+      }
+      .js [data-reveal] {
+        opacity: 0;
+        transform: translateY(22px);
+        transition: opacity 680ms var(--ease-out), transform 820ms var(--ease-out);
+        transition-delay: calc(var(--d, 0) * 75ms);
+      }
+      .js [data-reveal].is-in {
+        opacity: 1;
+        transform: none;
+      }
+      .js .shutter[data-reveal] {
+        opacity: 1;
+        transform: none;
+        clip-path: inset(0 0 18% 0);
+        transition: clip-path 900ms var(--ease-in-out);
+      }
+      .js .shutter[data-reveal].is-in {
+        clip-path: inset(0 0 0 0);
+      }
+    }
+
+    @keyframes gva-line {
+      to { transform: none; }
+    }
+    @keyframes gva-rise {
+      to { opacity: 1; transform: none; }
+    }
+
+    /* ---------- TABLET (<= 1080px) ---------- */
+    @media (max-width: 67.5rem) {
+      .hero {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+      .hero-right { order: 2; }
+      .hero-left { order: 1; gap: 2.25rem; }
+      .showcase-stage { grid-template-columns: 1fr; }
+      .strips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .strip-field { min-height: 27rem; }
+      .tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .reference-block { grid-template-columns: 1fr; }
+      .download-grid { grid-template-columns: 1fr; align-items: start; }
+      .f-statement { grid-column: span 12; min-height: 10rem; }
+      .f-nav { grid-column: span 4; }
+      .f-specs { grid-column: span 4; }
+      .f-links { grid-column: span 4; }
+      .f-wordmark { grid-column: span 8; }
+      .f-cta-tile { grid-column: span 4; }
+    }
+
+    /* ---------- PHONE (<= 640px) — second composition ---------- */
+    @media (max-width: 40rem) {
+      .hero-left,
+      .hero-right {
+        padding: 1.1rem;
+      }
+      .hero-left {
+        order: 1;
+        gap: 1.15rem;
+      }
+      .hero-right {
+        order: 2;
+        gap: 1rem;
+      }
+      .hero-copy {
+        gap: 0.9rem;
+        padding-bottom: 0;
+      }
+      .hero-title {
+        font-size: 2.45rem;
+      }
+      .hero-nav {
+        display: none;
+      }
+      .hero-mobile-lang {
+        display: inline-flex;
+      }
+      [data-ui].sandbox-deck {
+        padding: 0.95rem;
+        gap: 0.8rem;
+      }
+      [data-ui] .keycap-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .strips {
+        grid-template-columns: 1fr;
+      }
+      .strip-field {
+        min-height: auto;
+        padding: 1.85rem 1.1rem;
+        gap: 1.4rem;
+      }
+      .strip-top {
+        min-height: 0;
+      }
+      .tile-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem 0.5rem;
+      }
+      .tile-strip {
+        padding: 0.65rem;
+        min-height: 5.5rem;
+      }
+      .strip-row-hide-sm {
+        display: none;
+      }
+      .spec-table td:last-child {
+        white-space: normal;
+      }
+      [data-ui] .edition-switch {
+        grid-template-columns: 1fr;
+      }
+      .footer-board {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 0.5rem;
+        gap: 0.45rem;
+      }
+      .f-wordmark {
+        grid-column: span 2;
+        order: 1;
+        min-height: 9rem;
+      }
+      .f-cta-tile {
+        grid-column: span 2;
+        order: 2;
+        min-height: 9rem;
+      }
+      .f-nav { grid-column: span 1; order: 3; min-height: 10.5rem; }
+      .f-links { grid-column: span 1; order: 4; min-height: 10.5rem; }
+      .f-specs { grid-column: span 2; order: 5; min-height: auto; }
+      .f-statement { grid-column: span 2; order: 6; min-height: auto; }
+    }
+
+    @media (min-width: 40.0625rem) {
+      .hero-mobile-lang { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- HERO: Control that reads the page -->
+    <section class="hero" aria-label="GVAKey overview and live typing sandbox">
+      <div class="hero-left">
+        <header class="hero-top">
+          <a class="brand-mark" href="#top" id="top">
+            <svg viewBox="0 0 256 256" width="28" height="28" aria-hidden="true">
+              <path fill="#EDEDED" d="M 186.69 93.31 A 83.0 83.0 0 1 0 209.02 134.0 H 125.0 V 170.0 H 165.39 A 41.5 41.5 0 1 1 157.34 122.66 Z"/>
+              <circle cx="96" cy="44" r="19" fill="#D89232"/>
+              <circle cx="160" cy="44" r="19" fill="#D89232"/>
+            </svg>
+            <span>GVAKey</span>
+          </a>
+          <div class="lang-toggle hero-mobile-lang" role="group" aria-label="Page language mobile">
+            <button type="button" class="lang-btn" data-lang-btn="en" aria-pressed="true">EN</button>
+            <button type="button" class="lang-btn" data-lang-btn="vi" aria-pressed="false">VI</button>
+          </div>
+        </header>
+
+        <div class="hero-copy">
+          <h1 class="hero-title lines" id="hero-h1">
+            <span class="line"><span data-line style="--i:0" data-i18n="hero_l1">Three languages.</span></span>
+            <span class="line"><span data-line style="--i:1" data-i18n="hero_l2">One US keyboard.</span></span>
+          </h1>
+          <p class="hero-support" data-rise style="--i:0" data-i18n="hero_support">
+            Native Windows typing for German, Vietnamese, and English with an offline der/die/das dictionary and zero hook conflicts.
+          </p>
+          <div class="hero-actions" data-rise style="--i:1">
+            <a class="button" href="#download" data-i18n="cta_download">Download v1.1.0</a>
+            <a class="link" href="https://github.com/toilanguyen2910/GVAKey" target="_blank" rel="noopener" data-i18n="hero_github">GitHub repository</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <nav class="hero-nav" aria-label="Primary navigation">
+          <a class="nav-link" href="#screens" data-i18n="nav_screens">Interface</a>
+          <a class="nav-link" href="#system" data-i18n="nav_system">Engine</a>
+          <a class="nav-link" href="#hotkeys" data-i18n="nav_hotkeys">Hotkeys</a>
+          <a class="nav-link" href="#download" data-i18n="nav_download">Download</a>
+          <div class="lang-toggle" role="group" aria-label="Page language">
+            <button type="button" class="lang-btn" data-lang-btn="en" aria-pressed="true">EN</button>
+            <button type="button" class="lang-btn" data-lang-btn="vi" aria-pressed="false">VI</button>
+          </div>
+        </nav>
+
+        <div class="hero-stage" data-rise style="--i:2">
+          <div class="sandbox-deck" data-ui id="sandbox" aria-label="GVAKey live typing sandbox">
+            <div class="deck-bar">
+              <div class="mode-group" role="group" aria-label="Typing mode">
+                <button type="button" class="mode-btn" data-mode="DE" aria-pressed="true">
+                  <span class="led-dot is-de" aria-hidden="true"></span>
+                  <span>DE</span>
+                </button>
+                <button type="button" class="mode-btn" data-mode="VI" aria-pressed="false">
+                  <span class="led-dot is-vi" aria-hidden="true"></span>
+                  <span>VI</span>
+                </button>
+                <button type="button" class="mode-btn" data-mode="EN" aria-pressed="false">
+                  <span class="led-dot is-en" aria-hidden="true"></span>
+                  <span>EN</span>
+                </button>
+              </div>
+              <div class="deck-status" id="deck-status" aria-live="polite">
+                <strong>Smart Telex-DE</strong> · <span data-i18n="deck_ready">Type or tap a sample</span>
+              </div>
+            </div>
+
+            <div class="deck-input-wrap">
+              <label class="sr-only" for="sandbox-input" data-i18n="deck_label">Live typing field</label>
+              <div class="deck-input-row">
+                <input
+                  id="sandbox-input"
+                  class="deck-input"
+                  type="text"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  value="über die Straße"
+                  placeholder="Type ueber, Strasze, neue, or switch to VI..."
+                >
+                <button type="button" class="deck-clear" id="sandbox-clear" data-i18n="deck_clear">Clear</button>
+              </div>
+              <div class="chip-row" aria-label="Sample phrases">
+                <button type="button" class="sample-chip" data-sample="ueber" data-sample-mode="DE">ueber</button>
+                <button type="button" class="sample-chip" data-sample="Strasze" data-sample-mode="DE">Strasze</button>
+                <button type="button" class="sample-chip" data-sample="neue" data-sample-mode="DE">neue</button>
+                <button type="button" class="sample-chip" data-sample="Feuer" data-sample-mode="DE">Feuer</button>
+                <button type="button" class="sample-chip" data-sample="Szene" data-sample-mode="DE">Szene</button>
+                <button type="button" class="sample-chip" data-sample="tiengs Vieetj" data-sample-mode="VI">tiengs Vieetj</button>
+              </div>
+            </div>
+
+            <div class="keycap-strip" aria-label="Active key rules">
+              <div class="keycap" data-keycap="ae">a+e <strong>ä</strong></div>
+              <div class="keycap" data-keycap="oe">o+e <strong>ö</strong></div>
+              <div class="keycap" data-keycap="ue">u+e <strong>ü</strong></div>
+              <div class="keycap" data-keycap="sz">s+z <strong>ß</strong></div>
+            </div>
+
+            <div class="dict-card" id="dict-card" aria-live="polite">
+              <div class="dict-head">
+                <span class="gender-pill is-die" id="dict-article">die</span>
+                <span class="dict-word" id="dict-word">Straße</span>
+                <span class="dict-plural" id="dict-plural">Pl. die Straßen · A1</span>
+              </div>
+              <div class="dict-gloss" id="dict-gloss">con đường, phố · street</div>
+              <div class="dict-example" id="dict-example">Die Straße ist breit.</div>
+              <div class="dict-quick" aria-label="Quick noun lookup">
+                <button type="button" data-lookup="Straße">Straße</button>
+                <button type="button" data-lookup="Fenster">Fenster</button>
+                <button type="button" data-lookup="Bahnhof">Bahnhof</button>
+                <button type="button" data-lookup="Zeit">Zeit</button>
+                <button type="button" data-lookup="Mädchen">Mädchen</button>
+                <button type="button" data-lookup="Universität">Universität</button>
+              </div>
+            </div>
+
+            <noscript>
+              <div class="noscript-box">
+                Smart Telex-DE: ueber → über, Strasze → Straße, grosz → groß; neue, Feuer, Szene, Auszug, Jahreszeit, and Koeffizient stay intact. Vietnamese Telex: tiengs Vieetj → tiếng Việt. Offline lookup: die Straße (Pl. die Straßen) · con đường, phố · street.
+              </div>
+            </noscript>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: SHOWCASE — Lit panel, dark row -->
+    <section class="showcase" id="screens" aria-labelledby="showcase-heading">
+      <div class="showcase-head">
+        <h2 class="section-title" id="showcase-heading" data-reveal style="--d:0" data-i18n="showcase_h2">Real native interface.</h2>
+        <div class="showcase-controls" data-reveal style="--d:1">
+          <button type="button" class="step-btn" id="slide-prev" data-i18n="slide_prev">Previous</button>
+          <button type="button" class="step-btn" id="slide-next" data-i18n="slide_next">Next</button>
+        </div>
+      </div>
+
+      <div class="showcase-stage">
+        <div class="showcase-viewport shutter" id="showcase-viewport" data-reveal>
+          <article class="showcase-slide is-active" data-slide="0">
+            <video autoplay muted loop playsinline preload="metadata" poster="assets/main-typing.png" width="780" height="520" aria-hidden="true">
+              <source src="assets/gvakey-demo.mp4" type="video/mp4">
+            </video>
+          </article>
+          <article class="showcase-slide" data-slide="1">
+            <img src="assets/main-typing.png" width="960" height="640" loading="lazy" decoding="async" alt="GVAKey main Typing workspace showing Smart Telex-DE, US-Safe German Keymap, Viet-Telex DE, and live keycap bindings">
+          </article>
+          <article class="showcase-slide" data-slide="2">
+            <img src="assets/dictionary-lookup.png" width="960" height="640" loading="lazy" decoding="async" alt="GVAKey offline German dictionary searching 918 Goethe A1 to B2 nouns with color-coded der, die, das badges and speaker controls">
+          </article>
+          <article class="showcase-slide is-popup" data-slide="3">
+            <img src="assets/popup-lookup.png" width="448" height="420" loading="lazy" decoding="async" alt="Compact Ctrl+Alt+D floating lookup popup showing die Straße and die Straßenbahn with meanings and example sentences">
+          </article>
+          <article class="showcase-slide" data-slide="4">
+            <img src="assets/appearance-wallpaper.png" width="960" height="640" loading="lazy" decoding="async" alt="GVAKey Appearance studio showing Braun Studio, Berlin Dusk, Typist Rain, Pure Graphite, and live scrim opacity and blur sliders">
+          </article>
+        </div>
+
+        <aside class="showcase-meta" data-reveal style="--d:2">
+          <h3 class="showcase-active-title" id="slide-title" data-i18n="s0_title">Live typing and lookup</h3>
+          <p class="showcase-active-desc" id="slide-desc" data-i18n="s0_desc">
+            Smart Telex-DE typing, release-triggered Ctrl + Shift switching, offline der/die/das lookup, and Braun studio backdrops inside one native WPF window.
+          </p>
+          <div class="showcase-tabs" role="tablist" aria-label="Select application view">
+            <button type="button" class="showcase-tab" data-tab="0" aria-current="true" data-i18n="t0">Live motion capture</button>
+            <button type="button" class="showcase-tab" data-tab="1" aria-current="false" data-i18n="t1">Typing and keycap map</button>
+            <button type="button" class="showcase-tab" data-tab="2" aria-current="false" data-i18n="t2">Offline Goethe A1–B2 dictionary</button>
+            <button type="button" class="showcase-tab" data-tab="3" aria-current="false" data-i18n="t3">Ctrl + Alt + D quick popup</button>
+            <button type="button" class="showcase-tab" data-tab="4" aria-current="false" data-i18n="t4">Wallpaper scrim and blur</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 2: HOW IT WORKS — One card, four fields -->
+    <section class="strips" id="system" aria-labelledby="system-heading">
+      <div class="strip-field strip-1">
+        <div class="strip-top">
+          <h2 class="strip-heading" id="system-heading" data-reveal style="--d:0" data-i18n="sys_h2">One clean hook.</h2>
+        </div>
+        <div class="strip-card-slot" data-reveal style="--d:1">
+          <div class="hud-card" data-ui>
+            <div class="hud-top">
+              <span class="hud-badge"><span class="led-dot is-de" aria-hidden="true"></span>DE · Smart Telex</span>
+              <span class="nums">WH_KEYBOARD_LL</span>
+            </div>
+            <div class="hud-buffer">u e b e r</div>
+            <div class="hud-detail" data-i18n="hud_1">
+              <strong>LLKHF_INJECTED</strong> guard keeps batched SendInput keystrokes from ever looping back.
+            </div>
+          </div>
+        </div>
+        <p class="strip-clause" data-reveal style="--d:1" data-i18n="clause_1">First it reads US QWERTY without swapping Y or Z.</p>
+      </div>
+
+      <div class="strip-field strip-2">
+        <div class="strip-top"></div>
+        <div class="strip-card-slot" data-reveal style="--d:2">
+          <div class="hud-card" data-ui>
+            <div class="hud-top">
+              <span class="hud-badge"><span class="led-dot is-de" aria-hidden="true"></span>DE · Protected</span>
+              <span class="nums">aee → ae</span>
+            </div>
+            <div class="hud-buffer">über · neue · Feuer</div>
+            <div class="hud-detail" data-i18n="hud_2">
+              Blocks false umlauts and Duden §25 sz splits in <strong>aue</strong>, <strong>eue</strong>, <strong>Koeffizient</strong>, <strong>Szene</strong>, and <strong>Auszug</strong>.
+            </div>
+          </div>
+        </div>
+        <p class="strip-clause" data-reveal style="--d:2" data-i18n="clause_2">Then it guards German diphthongs and keeps repeat-key undo.</p>
+      </div>
+
+      <div class="strip-field strip-3">
+        <div class="strip-top"></div>
+        <div class="strip-card-slot" data-reveal style="--d:3">
+          <div class="hud-card" data-ui>
+            <div class="hud-top">
+              <span class="hud-badge"><span class="led-dot is-vi" aria-hidden="true"></span>VI · Telex / VNI</span>
+              <span class="nums">Ctrl + Shift</span>
+            </div>
+            <div class="hud-buffer">tiếng Việt · window</div>
+            <div class="hud-detail" data-i18n="hud_3">
+              Switches on key release so <strong>Ctrl + Shift + T</strong> works; auto-restores English words on Space.
+            </div>
+          </div>
+        </div>
+        <p class="strip-clause" data-reveal style="--d:3" data-i18n="clause_3">Next it switches to Vietnamese inside the same process.</p>
+      </div>
+
+      <div class="strip-field strip-4">
+        <div class="strip-top"></div>
+        <div class="strip-card-slot" data-reveal style="--d:4">
+          <div class="hud-card" data-ui>
+            <div class="hud-top">
+              <span class="hud-badge"><span class="led-dot is-en" aria-hidden="true"></span>EN · Auto-exclude</span>
+              <span class="nums">Code.exe</span>
+            </div>
+            <div class="hud-buffer">mfg → Mit freundlichen Grüßen</div>
+            <div class="hud-detail" data-i18n="hud_4">
+              Pauses automatically in terminals and IDEs; floating bar injects without stealing focus.
+            </div>
+          </div>
+        </div>
+        <p class="strip-clause" data-reveal style="--d:4" data-i18n="clause_4">Finally it steps aside for code editors and expands macros.</p>
+      </div>
+    </section>
+
+    <!-- SECTION 3: GALLERY — Photo tiles with label strips + Keyboard Cheat Sheet -->
+    <section class="gallery-section" id="hotkeys" aria-labelledby="gallery-heading">
+      <div class="gallery-head">
+        <h2 class="section-title" id="gallery-heading" data-reveal style="--d:0" data-i18n="gal_h2">Built for quiet desks.</h2>
+        <p class="gallery-intro" data-reveal style="--d:1" data-i18n="gal_intro">
+          Every screenshot, wallpaper, and lookup panel ships inside the single Windows executable with zero network dependencies.
+        </p>
+      </div>
+
+      <div class="tile-grid">
+        <figure class="spec-tile" data-reveal style="--d:0">
+          <div class="spec-tile-media">
+            <img src="assets/01-braun-studio.jpg" width="1344" height="756" loading="lazy" decoding="async" alt="Braun Studio matte dark aluminum desk surface with machined knurled dial">
+          </div>
+          <figcaption class="tile-strip tone-a">
+            <div class="strip-row"><span>16:9</span><span>Built-in</span><span>Scrim 30–95%</span></div>
+            <div class="strip-row strip-row-hide-sm"><span>Wallpaper</span><span>0–24 px blur</span></div>
+            <div class="strip-row strip-row-title"><span data-i18n="g1_t">Braun Studio</span></div>
+          </figcaption>
+        </figure>
+
+        <figure class="spec-tile" data-reveal style="--d:1">
+          <div class="spec-tile-media">
+            <img src="assets/main-typing.png" width="960" height="640" loading="lazy" decoding="async" alt="GVAKey Typing settings screen with three German presets and live keycap bindings">
+          </div>
+          <figcaption class="tile-strip tone-b">
+            <div class="strip-row"><span>DE</span><span>VI</span><span>EN</span></div>
+            <div class="strip-row strip-row-hide-sm"><span>3 DE presets</span><span>US-Safe Y/Z</span></div>
+            <div class="strip-row strip-row-title"><span data-i18n="g2_t">Typing &amp; Keycap Map</span></div>
+          </figcaption>
+        </figure>
+
+        <figure class="spec-tile" data-reveal style="--d:2">
+          <div class="spec-tile-media">
+            <img src="assets/dictionary-lookup.png" width="960" height="640" loading="lazy" decoding="async" alt="GVAKey German noun dictionary listing der Strand, die Straße, die Straßenbahn with audio icons">
+          </div>
+          <figcaption class="tile-strip tone-d">
+            <div class="strip-row"><span>918 nouns</span><span>A1–B2</span><span>SAPI TTS</span></div>
+            <div class="strip-row strip-row-hide-sm"><span>ASCII fallback</span><span>VI + EN</span></div>
+            <div class="strip-row strip-row-title"><span data-i18n="g3_t">Offline Dictionary</span></div>
+          </figcaption>
+        </figure>
+
+        <figure class="spec-tile" data-reveal style="--d:3">
+          <div class="spec-tile-media">
+            <img src="assets/02-berlin-dusk.jpg" width="1344" height="756" loading="lazy" decoding="async" alt="Berlin Dusk dark slate architectural facade with one warm lit window">
+          </div>
+          <figcaption class="tile-strip tone-c">
+            <div class="strip-row"><span>16:9</span><span>Built-in</span><span>Graphite</span></div>
+            <div class="strip-row strip-row-hide-sm"><span>Wallpaper</span><span>Low-glare</span></div>
+            <div class="strip-row strip-row-title"><span data-i18n="g4_t">Berlin Dusk</span></div>
+          </figcaption>
+        </figure>
+
+        <figure class="spec-tile" data-reveal style="--d:1">
+          <div class="spec-tile-media is-popup">
+            <img src="assets/popup-lookup.png" width="448" height="420" loading="lazy" decoding="async" alt="Floating Ctrl+Alt+D German gender lookup popup showing die Straße">
+          </div>
+          <figcaption class="tile-strip tone-accent">
+            <div class="strip-row"><span>Ctrl+Alt+D</span><span>Instant</span><span>Esc</span></div>
+            <div class="strip-row strip-row-hide-sm"><span>Clipboard safe</span><span>Offline</span></div>
+            <div class="strip-row strip-row-title"><span data-i18n="g5_t">Quick Lookup Popup</span></div>
+          </figcaption>
+        </figure>
+
+        <figure class="spec-tile" data-reveal style="--d:2">
+          <div class="spec-tile-media">
+            <img src="assets/appearance-wallpaper.png" width="960" height="640" loading="lazy" decoding="async" alt="GVAKey Appearance panel with wallpaper thumbnails and live opacity and blur controls">
+          </div>
+          <figcaption class="tile-strip tone-a">
+            <div class="strip-row"><span>PNG</span><span>JPG</span><span>BMP</span></div>
+            <div class="strip-row strip-row-hide-sm"><span>Pure #141415</span><span>Custom art</span></div>
+            <div class="strip-row strip-row-title"><span data-i18n="g6_t">Appearance Studio</span></div>
+          </figcaption>
+        </figure>
+
+        <figure class="spec-tile" data-reveal style="--d:3">
+          <div class="spec-tile-media">
+            <img src="assets/03-typist-rain.jpg" width="1344" height="756" loading="lazy" decoding="async" alt="Typist Rain quiet apartment desk beside a rain-streaked window overlooking slate rooftops">
+          </div>
+          <figcaption class="tile-strip tone-b">
+            <div class="strip-row"><span>16:9</span><span>Built-in</span><span>Calm</span></div>
+            <div class="strip-row strip-row-hide-sm"><span>Wallpaper</span><span>Desk lamp</span></div>
+            <div class="strip-row strip-row-title"><span data-i18n="g7_t">Typist Rain</span></div>
+          </figcaption>
+        </figure>
+
+        <figure class="spec-tile" data-reveal style="--d:4">
+          <div class="spec-tile-media">
+            <img src="assets/gvakey-demo.gif" width="780" height="520" loading="lazy" decoding="async" alt="GVAKey live motion demo showing typing, dictionary popup, and theme previews">
+          </div>
+          <figcaption class="tile-strip tone-c">
+            <div class="strip-row"><span>.NET 10</span><span>WPF</span><span>asInvoker</span></div>
+            <div class="strip-row strip-row-hide-sm"><span>1,618 tests</span><span>portable.flag</span></div>
+            <div class="strip-row strip-row-title"><span data-i18n="g8_t">Single Native Exe</span></div>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="reference-block" data-reveal style="--d:1">
+        <div class="reference-copy">
+          <h3 class="reference-heading" data-i18n="hk_h3">Keyboard cheat sheet</h3>
+          <p class="muted" data-i18n="hk_desc">
+            Global Right Alt chords work across DE, VI, and EN modes. Floating Character Bar uses WS_EX_NOACTIVATE so clicks never steal cursor focus.
+          </p>
+        </div>
+
+        <table class="spec-table">
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="hk_col1">Action</th>
+              <th scope="col" data-i18n="hk_col2">Default shortcut</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-i18n="hk_r1">Cycle DE → VI → EN (release-triggered; customizable Alt + Z, Ctrl + Alt + G)</td>
+              <td>Ctrl + Shift</td>
+            </tr>
+            <tr>
+              <td data-i18n="hk_r2">Quick der / die / das lookup popup (captures selection cleanly)</td>
+              <td>Ctrl + Alt + D</td>
+            </tr>
+            <tr>
+              <td data-i18n="hk_r3">Toggle floating German character bar (ä ö ü Ä Ö Ü ß ẞ € „ “ §)</td>
+              <td>Ctrl + Alt + K</td>
+            </tr>
+            <tr>
+              <td data-i18n="hk_r4">Quick umlauts in any mode (hold Shift for uppercase)</td>
+              <td>Right Alt + a / o / u / s</td>
+            </tr>
+            <tr>
+              <td data-i18n="hk_r5">Euro sign (€) and German quotation marks („ “) in any mode</td>
+              <td>Right Alt + e / , / .</td>
+            </tr>
+            <tr>
+              <td data-i18n="hk_r6">Recover raw US punctuation inside US-Safe German Keymap</td>
+              <td>Right Alt + [ / ; / ' / -</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 4: CTA — First step, already open (Download & Trust) -->
+    <section class="download-section" id="download" aria-labelledby="download-heading">
+      <div class="download-grid">
+        <div class="download-left">
+          <h2 class="download-title" id="download-heading" data-reveal style="--d:0">
+            <span class="line" data-i18n="dl_l1">Download</span>
+            <span class="line" data-i18n="dl_l2">GVAKey.</span>
+          </h2>
+          <p class="download-lead" data-reveal style="--d:1" data-i18n="dl_lead">
+            Free MIT open-source single-file executables for Windows 10 and 11 (x64). Zero telemetry, zero cloud calls, 1,618 passing unit tests.
+          </p>
+          <div class="smartscreen-note" data-reveal style="--d:2">
+            <strong data-i18n="ss_title">Windows SmartScreen note</strong>
+            <p data-i18n="ss_body">
+              GVAKey is a free, unsigned open-source indie executable, so Windows Defender SmartScreen may show "Windows protected your PC" on first launch. Click More info, then Run anyway, or verify the SHA-256 hash and VirusTotal report first.
+            </p>
+          </div>
+        </div>
+
+        <div class="release-dialog" data-ui data-reveal style="--d:2">
+          <div class="dialog-head">
+            <h3 class="dialog-title" data-i18n="dlg_title">Release v1.1.0 · Windows x64</h3>
+            <a class="link small" href="https://github.com/toilanguyen2910/GVAKey/releases/download/v1.1.0/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS.txt</a>
+          </div>
+
+          <div class="edition-switch" role="group" aria-label="Choose Windows release edition">
+            <button type="button" class="edition-btn" data-edition="standalone" aria-pressed="true" data-i18n="ed_standalone_btn">Standalone · ~167 MB</button>
+            <button type="button" class="edition-btn" data-edition="portable" aria-pressed="false" data-i18n="ed_portable_btn">Portable · ~1.88 MB</button>
+          </div>
+
+          <div class="edition-meta">
+            <div class="edition-file" id="ed-filename">GVAKey-win-x64-standalone.exe</div>
+            <p class="edition-desc" id="ed-desc" data-i18n="ed_standalone_desc">
+              Self-contained single file. Runs immediately on any Windows 10 or 11 PC with zero extra installs.
+            </p>
+          </div>
+
+          <div class="dialog-actions">
+            <a class="button" id="ed-download-link" href="https://github.com/toilanguyen2910/GVAKey/releases/download/v1.1.0/GVAKey-win-x64-standalone.exe" data-i18n="ed_download_cta">Download v1.1.0</a>
+            <a class="link small" id="ed-vt-link" href="https://www.virustotal.com/gui/file/435c5076c07d019b027b08a08c4f4420e06a12453496c61cc70eaa69b34caca7" target="_blank" rel="noopener" data-i18n="ed_vt_link">Inspect hash on VirusTotal</a>
+          </div>
+
+          <div class="hash-box">
+            <div class="hash-top">
+              <span class="small muted">SHA-256</span>
+              <button type="button" class="copy-btn" id="ed-copy-btn" data-copy="435C5076C07D019B027B08A08C4F4420E06A12453496C61CC70EAA69B34CACA7" data-i18n="copy_hash">Copy SHA-256</button>
+            </div>
+            <code class="hash-value" id="ed-hash-text">435C5076C07D019B027B08A08C4F4420E06A12453496C61CC70EAA69B34CACA7</code>
+          </div>
+
+          <div class="binary-list" aria-label="Both v1.1.0 release binaries">
+            <div class="binary-row">
+              <div class="binary-info">
+                <a class="link small binary-name" href="https://github.com/toilanguyen2910/GVAKey/releases/download/v1.1.0/GVAKey-win-x64-portable.exe">GVAKey-win-x64-portable.exe</a>
+                <span class="small muted nums">~1.88 MB</span>
+              </div>
+              <span class="checksum-actions">
+                <button type="button" class="copy-btn" data-copy="0A8CB30AE853198B3237542BE24BAFF08150231A1152DF2792A182F7EE7F089C" data-i18n="copy_short">Copy hash</button>
+                <a class="link small" href="https://www.virustotal.com/gui/file/0a8cb30ae853198b3237542be24baff08150231a1152df2792a182f7ee7f089c" target="_blank" rel="noopener">VirusTotal</a>
+              </span>
+            </div>
+            <div class="binary-row">
+              <div class="binary-info">
+                <a class="link small binary-name" href="https://github.com/toilanguyen2910/GVAKey/releases/download/v1.1.0/GVAKey-win-x64-standalone.exe">GVAKey-win-x64-standalone.exe</a>
+                <span class="small muted nums">~167 MB</span>
+              </div>
+              <span class="checksum-actions">
+                <button type="button" class="copy-btn" data-copy="435C5076C07D019B027B08A08C4F4420E06A12453496C61CC70EAA69B34CACA7" data-i18n="copy_short">Copy hash</button>
+                <a class="link small" href="https://www.virustotal.com/gui/file/435c5076c07d019b027b08a08c4f4420e06a12453496c61cc70eaa69b34caca7" target="_blank" rel="noopener">VirusTotal</a>
+              </span>
+            </div>
+          </div>
+
+          <pre class="ps-block"><code id="ed-ps-cmd">Get-FileHash .\GVAKey-win-x64-standalone.exe -Algorithm SHA256</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SECTION 5: FOOTER — A footer of tiles -->
+  <footer class="footer-board" aria-label="GVAKey footer">
+    <div class="f-tile f-statement" data-reveal style="--d:0">
+      <p class="f-statement-lead" data-i18n="ft_stmt">
+        German, Vietnamese, and English on US QWERTY in one quiet Windows process.
+      </p>
+      <p class="small muted" data-i18n="ft_legal">
+        MIT License · Native .NET 10 WPF · Zero telemetry · Runs as standard user (asInvoker).
+      </p>
+    </div>
+
+    <div class="f-tile f-nav" data-reveal style="--d:1">
+      <span class="small muted" data-i18n="ft_project">Project</span>
+      <ul class="f-list">
+        <li><a href="https://github.com/toilanguyen2910/GVAKey" target="_blank" rel="noopener">GitHub Repository</a></li>
+        <li><a href="https://github.com/toilanguyen2910/GVAKey/releases/tag/v1.1.0" target="_blank" rel="noopener">Releases v1.1.0</a></li>
+        <li><a href="https://github.com/toilanguyen2910/GVAKey/discussions" target="_blank" rel="noopener">Discussions</a></li>
+        <li><a href="https://github.com/toilanguyen2910/GVAKey/blob/main/SECURITY.md" target="_blank" rel="noopener">Security Policy</a></li>
+      </ul>
+    </div>
+
+    <div class="f-tile f-specs" data-reveal style="--d:2">
+      <span class="small muted" data-i18n="ft_specs">Build</span>
+      <ul class="f-list nums">
+        <li>Windows 10 / 11 x64</li>
+        <li>918 Goethe nouns</li>
+        <li>1,618 xUnit tests</li>
+        <li>portable.flag ready</li>
+      </ul>
+    </div>
+
+    <div class="f-tile f-links" data-reveal style="--d:3">
+      <span class="small muted" data-i18n="ft_community">Resources</span>
+      <ul class="f-list">
+        <li><a href="https://github.com/toilanguyen2910/GVAKey/releases/download/v1.1.0/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS.txt</a></li>
+        <li><a href="https://github.com/toilanguyen2910/GVAKey/issues/new?template=bug_report.md" target="_blank" rel="noopener" data-i18n="ft_bug">Report an issue</a></li>
+        <li><a href="https://github.com/toilanguyen2910/GVAKey/tree/main/packaging/winget" target="_blank" rel="noopener">WinGet manifests</a></li>
+        <li><a href="https://dotnet.microsoft.com/en-us/download/dotnet/10.0" target="_blank" rel="noopener">.NET 10 Runtime</a></li>
+      </ul>
+    </div>
+
+    <div class="f-wordmark" data-reveal style="--d:1">
+      <svg viewBox="0 0 256 256" width="88" height="88" aria-hidden="true">
+        <path fill="#141415" d="M 187.4 92.6 A 84.0 84.0 0 1 0 209.82 133.0 H 124.0 V 171.0 H 163.2 A 40.0 40.0 0 1 1 156.28 123.72 Z"/>
+        <circle cx="96" cy="44" r="20" fill="#D89232"/>
+        <circle cx="160" cy="44" r="20" fill="#D89232"/>
+      </svg>
+      <span class="f-wordmark-text">GVAKey</span>
+    </div>
+
+    <a class="f-cta-tile" href="https://github.com/toilanguyen2910/GVAKey/releases/tag/v1.1.0" target="_blank" rel="noopener" data-reveal style="--d:2">
+      <span class="f-cta-label" data-i18n="ft_cta">Get release v1.1.0 on GitHub</span>
+      <svg class="f-cta-arrow" viewBox="0 0 48 48" width="48" height="48" fill="none" aria-hidden="true">
+        <path d="M12 36L36 12M16 12H36V32" stroke="#141415" stroke-width="4" stroke-linecap="square"/>
+      </svg>
+    </a>
+  </footer>
+
+  <script>
+    (() => {
+      /* ---------- 1. Bilingual dictionary (EN / VI) ---------- */
+      const I18N = {
+        en: {
+          hero_l1: 'Three languages.',
+          hero_l2: 'One US keyboard.',
+          hero_support: 'Native Windows typing for German, Vietnamese, and English with an offline der/die/das dictionary and zero hook conflicts.',
+          cta_download: 'Download v1.1.0',
+          hero_github: 'GitHub repository',
+          nav_screens: 'Interface',
+          nav_system: 'Engine',
+          nav_hotkeys: 'Hotkeys',
+          nav_download: 'Download',
+          deck_ready: 'Type or tap a sample',
+          deck_label: 'Live typing field',
+          deck_clear: 'Clear',
+          showcase_h2: 'Real native interface.',
+          slide_prev: 'Previous',
+          slide_next: 'Next',
+          s0_title: 'Live typing and lookup',
+          s0_desc: 'Smart Telex-DE typing, release-triggered Ctrl + Shift switching, offline der/die/das lookup, and Braun studio backdrops inside one native WPF window.',
+          s1_title: 'Typing and keycap map',
+          s1_desc: 'Switch between Smart Telex-DE, US-Safe German Keymap, and Viet-Telex DE while keeping Y and Z in US QWERTY positions.',
+          s2_title: '918 Goethe A1–B2 nouns',
+          s2_desc: 'Search offline by German, ASCII fallback (ae/oe/ue/ss), Vietnamese, or English, with plural forms, examples, and Windows SAPI German audio.',
+          s3_title: 'Instant Ctrl + Alt + D popup',
+          s3_desc: 'Highlight any German noun in Chrome or Word, press Ctrl + Alt + D to inspect gender and meaning, and keep your previous clipboard intact.',
+          s4_title: 'Braun wallpaper studio',
+          s4_desc: 'Three built-in 16:9 wallpapers, Pure Graphite, or your own PNG, JPG, or BMP image with live 30–95% scrim opacity and 0–24 px blur controls.',
+          t0: 'Live motion capture',
+          t1: 'Typing and keycap map',
+          t2: 'Offline Goethe A1–B2 dictionary',
+          t3: 'Ctrl + Alt + D quick popup',
+          t4: 'Wallpaper scrim and blur',
+          sys_h2: 'One clean hook.',
+          hud_1: 'LLKHF_INJECTED guard keeps batched SendInput keystrokes from ever looping back.',
+          hud_2: 'Blocks false umlauts and Duden §25 sz splits in aue, eue, Koeffizient, Szene, and Auszug.',
+          hud_3: 'Switches on key release so Ctrl + Shift + T works; restores English words on Space.',
+          hud_4: 'Pauses automatically in terminals and IDEs; floating bar injects without stealing focus.',
+          clause_1: 'First it reads US QWERTY without swapping Y or Z.',
+          clause_2: 'Then it guards German diphthongs and keeps repeat-key undo.',
+          clause_3: 'Next it switches to Vietnamese inside the same process.',
+          clause_4: 'Finally it steps aside for code editors and expands macros.',
+          gal_h2: 'Built for quiet desks.',
+          gal_intro: 'Every screenshot, wallpaper, and lookup panel ships inside the single Windows executable with zero network dependencies.',
+          g1_t: 'Braun Studio',
+          g2_t: 'Typing & Keycap Map',
+          g3_t: 'Offline Dictionary',
+          g4_t: 'Berlin Dusk',
+          g5_t: 'Quick Lookup Popup',
+          g6_t: 'Appearance Studio',
+          g7_t: 'Typist Rain',
+          g8_t: 'Single Native Exe',
+          hk_h3: 'Keyboard cheat sheet',
+          hk_desc: 'Global Right Alt chords work across DE, VI, and EN modes. Floating Character Bar uses WS_EX_NOACTIVATE so clicks never steal cursor focus.',
+          hk_col1: 'Action',
+          hk_col2: 'Default shortcut',
+          hk_r1: 'Cycle DE → VI → EN (release-triggered; customizable Alt + Z, Ctrl + Alt + G)',
+          hk_r2: 'Quick der / die / das lookup popup (captures selection cleanly)',
+          hk_r3: 'Toggle floating German character bar (ä ö ü Ä Ö Ü ß ẞ € „ “ §)',
+          hk_r4: 'Quick umlauts in any mode (hold Shift for uppercase)',
+          hk_r5: 'Euro sign (€) and German quotation marks („ “) in any mode',
+          hk_r6: 'Recover raw US punctuation inside US-Safe German Keymap',
+          dl_l1: 'Download',
+          dl_l2: 'GVAKey.',
+          dl_lead: 'Free MIT open-source single-file executables for Windows 10 and 11 (x64). Zero telemetry, zero cloud calls, 1,618 passing unit tests.',
+          ss_title: 'Windows SmartScreen note',
+          ss_body: 'GVAKey is a free, unsigned open-source indie executable, so Windows Defender SmartScreen may show "Windows protected your PC" on first launch. Click More info, then Run anyway, or verify the SHA-256 hash and VirusTotal report first.',
+          dlg_title: 'Release v1.1.0 · Windows x64',
+          ed_standalone_btn: 'Standalone · ~167 MB',
+          ed_portable_btn: 'Portable · ~1.88 MB',
+          ed_standalone_desc: 'Self-contained single file. Runs immediately on any Windows 10 or 11 PC with zero extra installs.',
+          ed_portable_desc: 'Lightweight single file (~1.88 MB) for machines with .NET 10 Desktop Runtime already installed.',
+          ed_download_cta: 'Download v1.1.0',
+          ed_vt_link: 'Inspect hash on VirusTotal',
+          copy_hash: 'Copy SHA-256',
+          copy_short: 'Copy hash',
+          copied: 'Copied',
+          tbl_bin: 'Binary',
+          tbl_size: 'Size',
+          tbl_verify: 'Direct links',
+          ft_stmt: 'German, Vietnamese, and English on US QWERTY in one quiet Windows process.',
+          ft_legal: 'MIT License · Native .NET 10 WPF · Zero telemetry · Runs as standard user (asInvoker).',
+          ft_project: 'Project',
+          ft_specs: 'Build',
+          ft_community: 'Resources',
+          ft_bug: 'Report an issue',
+          ft_cta: 'Get release v1.1.0 on GitHub',
+          st_protected: 'Diphthong protected',
+          st_protected_sz: 'Duden §25 sz protected',
+          st_protected_hiatus: 'Hiatus protected',
+          st_transformed: 'Transformed',
+          st_undo: 'Repeat-key undo',
+          st_vi_ready: 'Vietnamese Telex active',
+          st_en_ready: 'Raw US QWERTY pass-through'
+        },
+        vi: {
+          hero_l1: 'Ba ngôn ngữ.',
+          hero_l2: 'Một bàn phím Mỹ.',
+          hero_support: 'Bộ gõ Windows gốc cho tiếng Đức, Việt và Anh trên bố cục US QWERTY, kèm từ điển der/die/das offline và không xung đột hook.',
+          cta_download: 'Tải v1.1.0',
+          hero_github: 'Mã nguồn GitHub',
+          nav_screens: 'Giao diện',
+          nav_system: 'Bộ gõ',
+          nav_hotkeys: 'Phím tắt',
+          nav_download: 'Tải về',
+          deck_ready: 'Gõ trực tiếp hoặc chọn mẫu',
+          deck_label: 'Ô gõ thử trực tiếp',
+          deck_clear: 'Xóa',
+          showcase_h2: 'Giao diện gốc trên Windows.',
+          slide_prev: 'Trước',
+          slide_next: 'Tiếp',
+          s0_title: 'Gõ trực tiếp và tra nhanh',
+          s0_desc: 'Smart Telex-DE, chuyển DE / VI / EN khi nhả Ctrl + Shift, tra giống danh từ der/die/das offline và hình nền Braun trong cùng một file .exe.',
+          s1_title: 'Bộ gõ và bản đồ phím',
+          s1_desc: 'Chuyển nhanh giữa Smart Telex-DE, Phím Đức US-Safe và Telex kiểu Việt mà vẫn giữ nguyên Y và Z của bàn phím Mỹ.',
+          s2_title: '918 danh từ Goethe A1–B2',
+          s2_desc: 'Tra offline theo tiếng Đức, ký tự ASCII (ae/oe/ue/ss), tiếng Việt hoặc Anh, kèm số nhiều, ví dụ và đọc phát âm Windows SAPI.',
+          s3_title: 'Popup tra nhanh Ctrl + Alt + D',
+          s3_desc: 'Bôi đen từ tiếng Đức trong Chrome hay Word, nhấn Ctrl + Alt + D để xem giống danh từ và nghĩa mà vẫn giữ nguyên clipboard.',
+          s4_title: 'Tùy biến hình nền Braun',
+          s4_desc: 'Ba hình nền 16:9 tích hợp, nền Pure Graphite hoặc ảnh PNG, JPG, BMP riêng với thanh chỉnh độ tối lớp phủ 30–95% và độ mờ 0–24 px.',
+          t0: 'Ghi hình thao tác thực tế',
+          t1: 'Bộ gõ và bản đồ phím',
+          t2: 'Từ điển Goethe A1–B2 offline',
+          t3: 'Popup tra nhanh Ctrl + Alt + D',
+          t4: 'Chỉnh lớp phủ và độ mờ',
+          sys_h2: 'Một hook duy nhất.',
+          hud_1: 'Cờ LLKHF_INJECTED ngăn phím bơm qua SendInput lặp ngược vào bộ máy xử lý.',
+          hud_2: 'Chặn biến âm sai và tách sz chuẩn Duden §25 với aue, eue, Koeffizient, Szene và Auszug.',
+          hud_3: 'Chuyển chế độ khi nhả phím để Ctrl + Shift + T không vướng; tự giữ từ tiếng Anh.',
+          hud_4: 'Tự chuyển sang EN trong trình lập trình và terminal; thanh ký tự không cướp focus.',
+          clause_1: 'Đầu tiên nhận phím US mà không đảo Y hay Z.',
+          clause_2: 'Sau đó bảo vệ nguyên âm đôi và giữ hoàn tác lặp phím.',
+          clause_3: 'Tiếp theo chuyển sang Telex Việt trong cùng tiến trình.',
+          clause_4: 'Cuối cùng tự nhường trình viết mã và bung gõ tắt.',
+          gal_h2: 'Gọn gàng trên bàn làm việc.',
+          gal_intro: 'Mọi màn hình, hình nền Braun và bảng tra từ đều gói gọn trong một file chạy Windows không cần kết nối mạng.',
+          g1_t: 'Braun Studio',
+          g2_t: 'Bộ gõ & Bản đồ phím',
+          g3_t: 'Từ điển Đức offline',
+          g4_t: 'Berlin Dusk',
+          g5_t: 'Popup tra nhanh',
+          g6_t: 'Tùy biến hình nền',
+          g7_t: 'Typist Rain',
+          g8_t: 'Một file .exe gọn nhẹ',
+          hk_h3: 'Bảng phím tắt',
+          hk_desc: 'Tổ hợp Right Alt hoạt động ở cả ba chế độ DE, VI và EN. Thanh ký tự nổi dùng WS_EX_NOACTIVATE nên không làm mất con trỏ đang gõ.',
+          hk_col1: 'Thao tác',
+          hk_col2: 'Phím mặc định',
+          hk_r1: 'Chuyển vòng DE → VI → EN (nhả phím; tùy chỉnh Alt + Z, Ctrl + Alt + G)',
+          hk_r2: 'Mở popup tra nhanh der / die / das (tự bắt từ đang bôi đen)',
+          hk_r3: 'Bật / tắt thanh ký tự tiếng Đức nổi (ä ö ü Ä Ö Ü ß ẞ € „ “ §)',
+          hk_r4: 'Gõ nhanh umlaut ở mọi chế độ (giữ Shift để viết hoa)',
+          hk_r5: 'Dấu Euro (€) và ngoặc kép tiếng Đức („ “) ở mọi chế độ',
+          hk_r6: 'Gõ lại ký tự dấu câu US gốc trong chế độ Phím Đức US-Safe',
+          dl_l1: 'Tải ngay',
+          dl_l2: 'GVAKey.',
+          dl_lead: 'Phần mềm mã nguồn mở MIT miễn phí cho Windows 10 và 11 (x64). Không theo dõi, không gọi mạng, 1.618 bài kiểm thử tự động.',
+          ss_title: 'Lưu ý Windows SmartScreen',
+          ss_body: 'Vì GVAKey là file .exe mã nguồn mở miễn phí chưa mua chứng chỉ ký số thương mại, Windows Defender SmartScreen có thể báo "Windows protected your PC" ở lần mở đầu. Chọn Thông tin thêm (More info), sau đó chọn Vẫn chạy (Run anyway), hoặc đối chiếu mã SHA-256 trước khi chạy.',
+          dlg_title: 'Bản phát hành v1.1.0 · Windows x64',
+          ed_standalone_btn: 'Standalone · ~167 MB',
+          ed_portable_btn: 'Portable · ~1.88 MB',
+          ed_standalone_desc: 'Một file đóng gói sẵn hoàn toàn. Chạy ngay trên mọi máy Windows 10 hoặc 11 mà không cần cài thêm gì.',
+          ed_portable_desc: 'File đơn siêu nhẹ (~1.88 MB) dành cho máy đã cài sẵn .NET 10 Desktop Runtime.',
+          ed_download_cta: 'Tải v1.1.0',
+          ed_vt_link: 'Kiểm tra mã băm trên VirusTotal',
+          copy_hash: 'Chép SHA-256',
+          copy_short: 'Chép mã',
+          copied: 'Đã chép',
+          tbl_bin: 'Bản cài',
+          tbl_size: 'Dung lượng',
+          tbl_verify: 'Liên kết trực tiếp',
+          ft_stmt: 'Gõ Đức, Việt và Anh trên bàn phím US QWERTY trong một tiến trình Windows gọn nhẹ.',
+          ft_legal: 'Giấy phép MIT · .NET 10 WPF gốc · Không theo dõi · Chạy quyền người dùng thường (asInvoker).',
+          ft_project: 'Dự án',
+          ft_specs: 'Thông số',
+          ft_community: 'Tài nguyên',
+          ft_bug: 'Báo lỗi trên GitHub',
+          ft_cta: 'Mở bản v1.1.0 trên GitHub',
+          st_protected: 'Đã bảo vệ nguyên âm đôi',
+          st_protected_sz: 'Đã bảo vệ sz (Duden §25)',
+          st_protected_hiatus: 'Đã bảo vệ nguyên âm tách',
+          st_transformed: 'Đã chuyển đổi',
+          st_undo: 'Hoàn tác lặp phím',
+          st_vi_ready: 'Đang bật Telex tiếng Việt',
+          st_en_ready: 'Gõ nguyên bản US QWERTY'
+        }
+      };
+
+      let currentLang = 'en';
+      let currentEdition = 'standalone';
+      let currentSlide = 0;
+      let currentMode = 'DE';
+
+      function t(key) {
+        return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+      }
+
+      function applyLanguage(lang) {
+        currentLang = lang;
+        document.documentElement.lang = lang;
+        document.querySelectorAll('[data-lang-btn]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', btn.dataset.langBtn === lang ? 'true' : 'false');
+        });
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.dataset.i18n;
+          if (I18N[lang][key]) el.textContent = I18N[lang][key];
+        });
+        updateEditionView(currentEdition);
+        updateSlideMeta(currentSlide);
+      }
+
+      document.querySelectorAll('[data-lang-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => applyLanguage(btn.dataset.langBtn));
+      });
+
+      /* ---------- 2. Offline Goethe A1–B2 Sample Dictionary ---------- */
+      const DICT = [
+        { art: 'die', word: 'Straße', plural: 'die Straßen', level: 'A1', vi: 'con đường, phố', en: 'street', ex: 'Die Straße ist breit.' },
+        { art: 'das', word: 'Fenster', plural: 'die Fenster', level: 'A1', vi: 'cửa sổ', en: 'window', ex: 'Öffne bitte das Fenster.' },
+        { art: 'der', word: 'Bahnhof', plural: 'die Bahnhöfe', level: 'A1', vi: 'nhà ga tàu hỏa', en: 'train station', ex: 'Der Bahnhof liegt im Zentrum.' },
+        { art: 'die', word: 'Zeit', plural: 'die Zeiten', level: 'A1', vi: 'thời gian', en: 'time', ex: 'Ich habe heute wenig Zeit.' },
+        { art: 'das', word: 'Mädchen', plural: 'die Mädchen', level: 'A1', vi: 'cô bé, bé gái', en: 'girl', ex: 'Das Mädchen liest ein Buch.' },
+        { art: 'die', word: 'Universität', plural: 'die Universitäten', level: 'A1', vi: 'trường đại học', en: 'university', ex: 'Sie studiert an der Universität.' },
+        { art: 'das', word: 'Feuer', plural: 'die Feuer', level: 'A2', vi: 'ngọn lửa', en: 'fire', ex: 'Das Feuer wärmt den Raum.' },
+        { art: 'das', word: 'Wasser', plural: '', level: 'A1', vi: 'nước', en: 'water', ex: 'Ein Glas Wasser, bitte.' },
+        { art: 'der', word: 'Strand', plural: 'die Strände', level: 'A1', vi: 'bãi biển', en: 'beach', ex: 'Wir liegen am Strand.' },
+        { art: 'die', word: 'Straßenbahn', plural: 'die Straßenbahnen', level: 'A2', vi: 'xe điện mặt đất', en: 'tram', ex: 'Die Straßenbahn ist voll.' },
+        { art: 'die', word: 'Strecke', plural: 'die Strecken', level: 'B1', vi: 'quãng đường, tuyến', en: 'route, stretch', ex: 'Die Strecke ist gut ausgebaut.' },
+        { art: 'der', word: 'Streit', plural: 'die Streite', level: 'B1', vi: 'cuộc cãi vã', en: 'argument', ex: 'Sie haben einen Streit.' },
+        { art: 'die', word: 'Pause', plural: 'die Pausen', level: 'A1', vi: 'giờ giải lao', en: 'break', ex: 'Wir machen zehn Minuten Pause.' },
+        { art: 'die', word: 'Mauer', plural: 'die Mauern', level: 'A2', vi: 'bức tường', en: 'wall', ex: 'Die alte Mauer steht noch.' },
+        { art: 'die', word: 'Quelle', plural: 'die Quellen', level: 'B1', vi: 'nguồn gốc, suối nguồn', en: 'source, spring', ex: 'Prüfen Sie immer die Quelle.' },
+        { art: 'das', word: 'Haus', plural: 'die Häuser', level: 'A1', vi: 'ngôi nhà', en: 'house', ex: 'Das Haus hat einen Garten.' },
+        { art: 'das', word: 'Buch', plural: 'die Bücher', level: 'A1', vi: 'quyển sách', en: 'book', ex: 'Das Buch liegt auf dem Tisch.' },
+        { art: 'der', word: 'Tisch', plural: 'die Tische', level: 'A1', vi: 'cái bàn', en: 'table', ex: 'Der Tisch ist aus Eiche.' },
+        { art: 'die', word: 'Sprache', plural: 'die Sprachen', level: 'A1', vi: 'ngôn ngữ', en: 'language', ex: 'Sie spricht drei Sprachen.' },
+        { art: 'die', word: 'Arbeit', plural: 'die Arbeiten', level: 'A1', vi: 'công việc', en: 'work', ex: 'Die Arbeit beginnt um acht.' },
+        { art: 'die', word: 'Stadt', plural: 'die Städte', level: 'A1', vi: 'thành phố', en: 'city', ex: 'Die Stadt ist am Abend ruhig.' },
+        { art: 'der', word: 'Kaffee', plural: 'die Kaffees', level: 'A1', vi: 'cà phê', en: 'coffee', ex: 'Der Kaffee ist noch heiß.' },
+        { art: 'die', word: 'Brücke', plural: 'die Brücken', level: 'A2', vi: 'cây cầu', en: 'bridge', ex: 'Wir gehen über die Brücke.' },
+        { art: 'die', word: 'Übung', plural: 'die Übungen', level: 'A1', vi: 'bài tập luyện', en: 'exercise', ex: 'Übung macht den Meister.' },
+        { art: 'die', word: 'Überraschung', plural: 'die Überraschungen', level: 'A2', vi: 'điều bất ngờ', en: 'surprise', ex: 'Das war eine schöne Überraschung.' },
+        { art: 'das', word: 'Wetter', plural: '', level: 'A1', vi: 'thời tiết', en: 'weather', ex: 'Das Wetter bleibt trocken.' }
+      ];
+
+      function foldGerman(str) {
+        return str
+          .toLowerCase()
+          .replace(/ä/g, 'ae')
+          .replace(/ö/g, 'oe')
+          .replace(/ü/g, 'ue')
+          .replace(/ß/g, 'ss')
+          .replace(/sz/g, 'ss')
+          .replace(/[^a-z]/g, '');
+      }
+
+      const dictArticle = document.getElementById('dict-article');
+      const dictWord = document.getElementById('dict-word');
+      const dictPlural = document.getElementById('dict-plural');
+      const dictGloss = document.getElementById('dict-gloss');
+      const dictExample = document.getElementById('dict-example');
+
+      function renderDictEntry(entry) {
+        if (!entry) return;
+        dictArticle.textContent = entry.art;
+        dictArticle.className = 'gender-pill is-' + entry.art;
+        dictWord.textContent = entry.word;
+        dictPlural.textContent = (entry.plural ? 'Pl. ' + entry.plural + ' · ' : '') + entry.level;
+        dictGloss.textContent = entry.vi + ' · ' + entry.en;
+        dictExample.textContent = entry.ex;
+      }
+
+      function lookupFromText(text) {
+        const words = text.trim().split(/[\s,.;:!?()]+/).filter(Boolean);
+        for (let i = words.length - 1; i >= 0; i--) {
+          const q = foldGerman(words[i]);
+          if (q.length < 3) continue;
+          const exact = DICT.find((d) => foldGerman(d.word) === q || d.word.toLowerCase() === words[i].toLowerCase());
+          if (exact) { renderDictEntry(exact); return; }
+          const pref = DICT.find((d) => foldGerman(d.word).startsWith(q));
+          if (pref) { renderDictEntry(pref); return; }
+        }
+      }
+
+      /* ---------- 3. Interactive Smart Telex-DE + VI Telex Sandbox ---------- */
+      const sandboxInput = document.getElementById('sandbox-input');
+      const deckStatus = document.getElementById('deck-status');
+      const keycapEls = new Map();
+      document.querySelectorAll('[data-keycap]').forEach((el) => keycapEls.set(el.dataset.keycap, el));
+
+      function flashKeycap(id, cls) {
+        const el = keycapEls.get(id);
+        if (!el) return;
+        el.classList.remove('is-lit', 'is-lit-vi');
+        void el.offsetWidth;
+        el.classList.add(cls || 'is-lit');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.remove('is-lit', 'is-lit-vi'), 380);
+      }
+
+      function setStatus(prefix, detail) {
+        deckStatus.innerHTML = '<strong>' + prefix + '</strong>' + (detail ? ' · ' + detail : '');
+      }
+
+      function setMode(mode, silent) {
+        currentMode = mode;
+        document.querySelectorAll('[data-mode]').forEach((b) => {
+          b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false');
+        });
+        if (!silent) {
+          if (mode === 'DE') setStatus('Smart Telex-DE', t('deck_ready'));
+          else if (mode === 'VI') setStatus('VI · Telex', t('st_vi_ready'));
+          else setStatus('EN · US QWERTY', t('st_en_ready'));
+        }
+      }
+
+      document.querySelectorAll('[data-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setMode(btn.dataset.mode);
+          sandboxInput.focus();
+        });
+      });
+
+      /* Smart Telex-DE engine (synced 1:1 with GVAKey.Core GermanEngine v1.1.0 + Duden §25) */
+      const DE_UMLAUT_STEMS = [
+        'aktue', 'manue', 'eventue', 'virtue', 'visue', 'ritue', 'individue',
+        'intellektue', 'sexue', 'spiritue', 'kontextue', 'konzeptue', 'gradue',
+        'textue', 'punktue', 'prozentue', 'habitue', 'mutue', 'sensue', 'usue',
+        'duell', 'duett', 'statue', 'baguette', 'influe', 'kongrue', 'silhoue',
+        'zuerst', 'zuerk', 'zuein', 'zueig', 'abenteue',
+        'poet', 'poes', 'koeff', 'koex', 'koeduk', 'aloe', 'oboe', 'goethe', 'soeben',
+        'israe', 'michae', 'raphae', 'aero', 'maestro', 'paella', 'reggae'
+      ];
+      const DE_SZ_PREFIXES = ['szen'];
+      const DE_SZ_STEMS = [
+        'diszi', 'faszi', 'oszi', 'eszenz', 'eszett',
+        'eszeit', 'eszimmer', 'esziel', 'eszug', 'eszentrum', 'eszeichen',
+        'auszi', 'auszu', 'ausza', 'auszä', 'auszei',
+        'loszi', 'loszu', 'losza', 'loszä', 'loszei',
+        'hausz'
+      ];
+      const isGermanVowel = (c) => /^[aeiouäöü]$/i.test(c);
+      const isUpperChar = (c) => c === c.toUpperCase() && c !== c.toLowerCase();
+      const matchesAnyStem = (s, stems) => stems.some((st) => s.endsWith(st));
+      const isSzException = (s) => DE_SZ_PREFIXES.some((p) => s.startsWith(p)) || matchesAnyStem(s, DE_SZ_STEMS);
+
+      const deState = { units: [], transforms: [], immediate: null, justUndone: false };
+      function deDisplayed() { return deState.units.map((u) => u.disp).join(''); }
+      function deRaw() { return deState.units.map((u) => u.raw).join(''); }
+      function syncDeState(word) {
+        if (deDisplayed() === word) return;
+        deState.units = [...word].map((c) => ({ disp: c, raw: c }));
+        deState.transforms = [];
+        deState.immediate = null;
+        deState.justUndone = false;
+      }
+
+      function stepSmartTelexDe(word, ch) {
+        syncDeState(word);
+        const lower = ch.toLowerCase();
+
+        // 1. Repeat-key undo (aee -> ae, szz -> sz)
+        if (deState.immediate && deState.units.length > 0) {
+          const prev = deState.immediate;
+          const lastUnit = deState.units[deState.units.length - 1];
+          if (lastUnit.disp === prev.out && lower === prev.second.toLowerCase()) {
+            deState.units[deState.units.length - 1] = { disp: prev.first, raw: prev.first };
+            deState.units.push({ disp: prev.second, raw: prev.second + ch });
+            deState.transforms = deState.transforms.filter((tr) => tr !== prev);
+            deState.immediate = null;
+            deState.justUndone = true;
+            setStatus('Smart Telex-DE', t('st_undo') + ' (' + prev.out + ch + ' → ' + prev.first + prev.second + ')');
+            return deDisplayed();
+          }
+        }
+
+        if (deState.justUndone) {
+          deState.units.push({ disp: ch, raw: ch });
+          deState.justUndone = false;
+          return deDisplayed();
+        }
+
+        // 2. Retroactive multi-character exception restore (Koeffizient, Jahreszeit, Auszug, szene)
+        if (deState.transforms.length > 0) {
+          const candLower = (deRaw() + ch).toLowerCase();
+          let restoreKind = null;
+          if (isSzException(candLower)) restoreKind = 'sz';
+          else if (matchesAnyStem(candLower, DE_UMLAUT_STEMS)) restoreKind = 'umlaut';
+          if (restoreKind) {
+            for (let i = deState.transforms.length - 1; i >= 0; i--) {
+              const rec = deState.transforms[i];
+              if (rec.kind === restoreKind && rec.idx < deState.units.length && deState.units[rec.idx].disp === rec.out) {
+                deState.units[rec.idx] = { disp: rec.first, raw: rec.first };
+                deState.units.splice(rec.idx + 1, 0, { disp: rec.second, raw: rec.second });
+                deState.units.push({ disp: ch, raw: ch });
+                deState.transforms.splice(i, 1);
+                for (const tr of deState.transforms) if (tr.idx > rec.idx) tr.idx++;
+                deState.immediate = null;
+                deState.justUndone = false;
+                const resWord = deDisplayed();
+                setStatus('Smart Telex-DE', t(restoreKind === 'sz' ? 'st_protected_sz' : 'st_protected_hiatus') + ': ' + resWord);
+                return resWord;
+              }
+            }
+          }
+        }
+
+        if (deState.units.length > 0) {
+          const prevChar = deState.units[deState.units.length - 1].disp;
+          const prevLow = prevChar.toLowerCase();
+          const beforePrevLow = deState.units.length >= 2 ? deState.units[deState.units.length - 2].disp.toLowerCase() : '';
+
+          // 3. Vowel + e -> ä / ö / ü (with diphthong & hiatus guard)
+          if (lower === 'e' && (prevLow === 'a' || prevLow === 'o' || prevLow === 'u')) {
+            const blockedDiphthong = prevLow === 'u' && (beforePrevLow === 'a' || beforePrevLow === 'e' || beforePrevLow === 'q' || beforePrevLow === 'ä');
+            const candLower = (deRaw() + ch).toLowerCase();
+            const blockedStem = matchesAnyStem(candLower, DE_UMLAUT_STEMS);
+            if (blockedDiphthong || blockedStem) {
+              deState.units.push({ disp: ch, raw: ch });
+              deState.immediate = null;
+              setStatus('Smart Telex-DE', t(blockedDiphthong ? 'st_protected' : 'st_protected_hiatus') + ': ' + deDisplayed());
+              return deDisplayed();
+            }
+            const umlaut = { a: 'ä', A: 'Ä', o: 'ö', O: 'Ö', u: 'ü', U: 'Ü' }[prevChar];
+            const idx = deState.units.length - 1;
+            deState.units[idx] = { disp: umlaut, raw: deState.units[idx].raw + ch };
+            const rec = { idx, first: prevChar, second: ch, out: umlaut, kind: 'umlaut' };
+            deState.transforms.push(rec);
+            deState.immediate = rec;
+            flashKeycap(prevLow + 'e', 'is-lit');
+            setStatus('Smart Telex-DE', t('st_transformed') + ' (' + prevLow + 'e → ' + umlaut + ')');
+            return deDisplayed();
+          }
+
+          // 4. Duden §25 s + z -> ß / ẞ
+          if (prevLow === 's' && lower === 'z') {
+            const mixedTitle = isUpperChar(prevChar) && !isUpperChar(ch);
+            const afterConsonant = deState.units.length >= 2 && !isGermanVowel(deState.units[deState.units.length - 2].disp);
+            const candLower = (deRaw() + ch).toLowerCase();
+            if (mixedTitle || afterConsonant || isSzException(candLower)) {
+              deState.units.push({ disp: ch, raw: ch });
+              deState.immediate = null;
+              setStatus('Smart Telex-DE', t('st_protected_sz') + ': ' + deDisplayed());
+              return deDisplayed();
+            }
+            const eszett = isUpperChar(prevChar) && isUpperChar(ch) ? 'ẞ' : 'ß';
+            const idx = deState.units.length - 1;
+            deState.units[idx] = { disp: eszett, raw: deState.units[idx].raw + ch };
+            const rec = { idx, first: prevChar, second: ch, out: eszett, kind: 'sz' };
+            deState.transforms.push(rec);
+            deState.immediate = rec;
+            flashKeycap('sz', 'is-lit');
+            setStatus('Smart Telex-DE', t('st_transformed') + ' (sz → ' + eszett + ')');
+            return deDisplayed();
+          }
+        }
+
+        deState.units.push({ disp: ch, raw: ch });
+        deState.immediate = null;
+        return deDisplayed();
+      }
+
+      /* Vietnamese Telex syllable engine */
+      const VI_TONES = {
+        a: ['a', 'á', 'à', 'ả', 'ã', 'ạ'],
+        ă: ['ă', 'ắ', 'ằ', 'ẳ', 'ẵ', 'ặ'],
+        â: ['â', 'ấ', 'ầ', 'ẩ', 'ẫ', 'ậ'],
+        e: ['e', 'é', 'è', 'ẻ', 'ẽ', 'ẹ'],
+        ê: ['ê', 'ế', 'ề', 'ể', 'ễ', 'ệ'],
+        i: ['i', 'í', 'ì', 'ỉ', 'ĩ', 'ị'],
+        o: ['o', 'ó', 'ò', 'ỏ', 'õ', 'ọ'],
+        ô: ['ô', 'ố', 'ồ', 'ổ', 'ỗ', 'ộ'],
+        ơ: ['ơ', 'ớ', 'ờ', 'ở', 'ỡ', 'ợ'],
+        u: ['u', 'ú', 'ù', 'ủ', 'ũ', 'ụ'],
+        ư: ['ư', 'ứ', 'ừ', 'ử', 'ữ', 'ự'],
+        y: ['y', 'ý', 'ỳ', 'ỷ', 'ỹ', 'ỵ']
+      };
+      const TONE_KEY = { s: 1, f: 2, r: 3, x: 4, j: 5, z: 0 };
+      const CHAR_TO_VT = {};
+      Object.entries(VI_TONES).forEach(([base, arr]) => {
+        arr.forEach((c, idx) => {
+          CHAR_TO_VT[c] = { base, tone: idx, upper: false };
+          CHAR_TO_VT[c.toUpperCase()] = { base, tone: idx, upper: true };
+        });
+      });
+
+      function buildViChar(base, tone, upper) {
+        const c = VI_TONES[base][tone];
+        return upper ? c.toUpperCase() : c;
+      }
+
+      function stripAllViTones(chars) {
+        let oldTone = 0;
+        const clean = chars.map((c) => {
+          const info = CHAR_TO_VT[c];
+          if (!info) return c;
+          if (info.tone) oldTone = info.tone;
+          return buildViChar(info.base, 0, info.upper);
+        });
+        return { clean, oldTone };
+      }
+
+      function pickMainVowelIndex(chars) {
+        const vowels = [];
+        for (let i = 0; i < chars.length; i++) {
+          const info = CHAR_TO_VT[chars[i]];
+          if (!info) continue;
+          // Skip 'u' in 'qu' and 'i' in 'gi' when followed by another vowel
+          const prev = i > 0 ? chars[i - 1].toLowerCase() : '';
+          const nextIsVowel = i + 1 < chars.length && !!CHAR_TO_VT[chars[i + 1]];
+          if (info.base === 'u' && prev === 'q' && nextIsVowel) continue;
+          if (info.base === 'i' && prev === 'g' && nextIsVowel) continue;
+          vowels.push({ i, base: info.base });
+        }
+        if (!vowels.length) return -1;
+        if (vowels.length === 1) return vowels[0].i;
+        // Prefer modified vowel (ê, ô, ơ, ư, â, ă)
+        const mod = vowels.find((v) => 'êôơưâă'.includes(v.base));
+        if (mod) return mod.i;
+        const hasCoda = vowels[vowels.length - 1].i < chars.length - 1;
+        if (vowels.length === 2) return hasCoda ? vowels[1].i : vowels[0].i;
+        return vowels[1].i;
+      }
+
+      function applyToneToWord(word, toneIndex) {
+        const chars = [...word];
+        const { clean, oldTone } = stripAllViTones(chars);
+        // Auto-normalize Vietnamese ie + coda (e.g. tiengs -> tiếng)
+        for (let i = 0; i < clean.length - 2; i++) {
+          const c0 = CHAR_TO_VT[clean[i]];
+          const c1 = CHAR_TO_VT[clean[i + 1]];
+          const c2 = clean[i + 2];
+          if (c0 && c1 && c0.base === 'i' && c1.base === 'e' && /[ntcmgp]/i.test(c2)) {
+            clean[i + 1] = buildViChar('ê', 0, c1.upper);
+          }
+        }
+        const target = pickMainVowelIndex(clean);
+        if (target === -1) return null;
+        if (toneIndex === 0) return { result: clean.join(''), undone: false };
+        if (oldTone === toneIndex) return { result: clean.join(''), undone: true };
+        const info = CHAR_TO_VT[clean[target]];
+        clean[target] = buildViChar(info.base, toneIndex, info.upper);
+        return { result: clean.join(''), undone: false };
+      }
+
+      function stepViTelex(word, ch) {
+        const low = ch.toLowerCase();
+        if (!word) {
+          if (low === 'w') return ch === 'W' ? 'Ư' : 'ư';
+          return ch;
+        }
+        const chars = [...word];
+        const last = chars[chars.length - 1];
+
+        // dd -> đ, đd -> dd
+        if (low === 'd') {
+          if (last === 'd' || last === 'D') {
+            chars[chars.length - 1] = last === 'D' ? 'Đ' : 'đ';
+            setStatus('VI · Telex', t('st_transformed') + ' (dd → đ)');
+            return chars.join('');
+          }
+          if (last === 'đ' || last === 'Đ') {
+            chars[chars.length - 1] = last === 'Đ' ? 'D' : 'd';
+            return chars.join('') + ch;
+          }
+        }
+
+        // Circumflex double vowel: aa->â, ee->ê, oo->ô
+        if (low === 'a' || low === 'e' || low === 'o') {
+          const map = { a: 'â', e: 'ê', o: 'ô' };
+          for (let i = chars.length - 1; i >= 0; i--) {
+            const info = CHAR_TO_VT[chars[i]];
+            if (!info) continue;
+            if (info.base === low) {
+              chars[i] = buildViChar(map[low], info.tone, info.upper);
+              setStatus('VI · Telex', t('st_transformed') + ' (' + low + low + ' → ' + map[low] + ')');
+              return chars.join('');
+            }
+            if (info.base === map[low]) {
+              chars[i] = buildViChar(low, info.tone, info.upper);
+              return chars.join('') + ch;
+            }
+          }
+        }
+
+        // Horn / breve: w -> ă, ơ, ư (and standalone w -> ư)
+        if (low === 'w') {
+          let changed = false;
+          for (let i = chars.length - 1; i >= 0; i--) {
+            const info = CHAR_TO_VT[chars[i]];
+            if (!info) continue;
+            if (info.base === 'a') { chars[i] = buildViChar('ă', info.tone, info.upper); changed = true; break; }
+            if (info.base === 'o') { chars[i] = buildViChar('ơ', info.tone, info.upper); changed = true; break; }
+            if (info.base === 'u') { chars[i] = buildViChar('ư', info.tone, info.upper); changed = true; break; }
+            if (info.base === 'ư') { chars[i] = buildViChar('u', info.tone, info.upper); return chars.join('') + ch; }
+          }
+          if (changed) {
+            setStatus('VI · Telex', t('st_transformed') + ' (w)');
+            return chars.join('');
+          }
+          return word + (ch === 'W' ? 'Ư' : 'ư');
+        }
+
+        // Tones: s, f, r, x, j, z
+        if (Object.prototype.hasOwnProperty.call(TONE_KEY, low)) {
+          const applied = applyToneToWord(word, TONE_KEY[low]);
+          if (applied) {
+            if (applied.undone) return applied.result + ch;
+            flashKeycap('ae', 'is-lit-vi');
+            setStatus('VI · Telex', t('st_transformed') + ' (' + applied.result + ')');
+            return applied.result;
+          }
+        }
+
+        return word + ch;
+      }
+
+      function transformTextChar(fullBefore, ch) {
+        if (!/^[a-zA-Z]$/.test(ch)) return fullBefore + ch;
+        const m = fullBefore.match(/([^\s,.;:!?()]+)$/);
+        const prefix = m ? fullBefore.slice(0, fullBefore.length - m[1].length) : fullBefore;
+        const word = m ? m[1] : '';
+        if (currentMode === 'DE') return prefix + stepSmartTelexDe(word, ch);
+        if (currentMode === 'VI') return prefix + stepViTelex(word, ch);
+        return fullBefore + ch;
+      }
+
+      sandboxInput.addEventListener('beforeinput', (e) => {
+        if (e.inputType !== 'insertText' || !e.data || e.data.length !== 1) return;
+        if (currentMode === 'EN') return;
+        if (!/^[a-zA-Z]$/.test(e.data)) return;
+        const start = sandboxInput.selectionStart ?? sandboxInput.value.length;
+        const end = sandboxInput.selectionEnd ?? sandboxInput.value.length;
+        const before = sandboxInput.value.slice(0, start);
+        const after = sandboxInput.value.slice(end);
+        const nextBefore = transformTextChar(before, e.data);
+        if (nextBefore !== before + e.data) {
+          e.preventDefault();
+          sandboxInput.value = nextBefore + after;
+          sandboxInput.setSelectionRange(nextBefore.length, nextBefore.length);
+          lookupFromText(sandboxInput.value);
+        }
+      });
+
+      sandboxInput.addEventListener('input', () => {
+        lookupFromText(sandboxInput.value);
+      });
+
+      // Ctrl + Shift release cycles DE -> VI -> EN while focused in sandbox
+      let ctrlShiftArmed = false;
+      sandboxInput.addEventListener('keydown', (e) => {
+        if ((e.key === 'Shift' && e.ctrlKey) || (e.key === 'Control' && e.shiftKey)) {
+          ctrlShiftArmed = true;
+        } else if (ctrlShiftArmed) {
+          ctrlShiftArmed = false;
+        }
+      });
+      sandboxInput.addEventListener('keyup', (e) => {
+        if (ctrlShiftArmed && (e.key === 'Shift' || e.key === 'Control')) {
+          ctrlShiftArmed = false;
+          const order = ['DE', 'VI', 'EN'];
+          const next = order[(order.indexOf(currentMode) + 1) % order.length];
+          setMode(next);
+        }
+      });
+
+      document.getElementById('sandbox-clear').addEventListener('click', () => {
+        sandboxInput.value = '';
+        sandboxInput.focus();
+        setMode(currentMode);
+      });
+
+      /* Clickable sample chips play through the real JS engine character by character */
+      let chipTimer = null;
+      document.querySelectorAll('[data-sample]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          clearInterval(chipTimer);
+          const mode = chip.dataset.sampleMode || 'DE';
+          const raw = chip.dataset.sample;
+          setMode(mode, true);
+          sandboxInput.value = '';
+          let idx = 0;
+          const runStep = () => {
+            if (idx >= raw.length) {
+              clearInterval(chipTimer);
+              lookupFromText(sandboxInput.value);
+              return;
+            }
+            const ch = raw[idx++];
+            sandboxInput.value = transformTextChar(sandboxInput.value, ch);
+            lookupFromText(sandboxInput.value);
+          };
+          runStep();
+          chipTimer = setInterval(runStep, 55);
+        });
+      });
+
+      document.querySelectorAll('[data-lookup]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const entry = DICT.find((d) => d.word === btn.dataset.lookup);
+          if (entry) {
+            renderDictEntry(entry);
+            sandboxInput.value = entry.art + ' ' + entry.word;
+          }
+        });
+      });
+
+      /* ---------- 4. Showcase viewer + reduced-motion video sync ---------- */
+      const slides = [...document.querySelectorAll('.showcase-slide')];
+      const tabs = [...document.querySelectorAll('.showcase-tab')];
+      const slideTitle = document.getElementById('slide-title');
+      const slideDesc = document.getElementById('slide-desc');
+
+      function updateSlideMeta(index) {
+        currentSlide = Math.max(0, Math.min(slides.length - 1, index));
+        slides.forEach((s, i) => s.classList.toggle('is-active', i === currentSlide));
+        tabs.forEach((tb, i) => tb.setAttribute('aria-current', i === currentSlide ? 'true' : 'false'));
+        slideTitle.textContent = t('s' + currentSlide + '_title');
+        slideDesc.textContent = t('s' + currentSlide + '_desc');
+      }
+
+      tabs.forEach((tb, i) => tb.addEventListener('click', () => updateSlideMeta(i)));
+      document.getElementById('slide-prev').addEventListener('click', () => updateSlideMeta((currentSlide + slides.length - 1) % slides.length));
+      document.getElementById('slide-next').addEventListener('click', () => updateSlideMeta((currentSlide + 1) % slides.length));
+
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+      document.querySelectorAll('video[autoplay]').forEach((v) => {
+        const sync = () => {
+          if (calm.matches) { v.removeAttribute('autoplay'); v.pause(); v.load(); }
+          else { v.play().catch(() => {}); }
+        };
+        sync();
+        calm.addEventListener('change', sync);
+      });
+
+      /* ---------- 5. Download edition switcher & SHA-256 copy ---------- */
+      const EDITIONS = {
+        standalone: {
+          filename: 'GVAKey-win-x64-standalone.exe',
+          url: 'https://github.com/toilanguyen2910/GVAKey/releases/download/v1.1.0/GVAKey-win-x64-standalone.exe',
+          hash: '435C5076C07D019B027B08A08C4F4420E06A12453496C61CC70EAA69B34CACA7',
+          vt: 'https://www.virustotal.com/gui/file/435c5076c07d019b027b08a08c4f4420e06a12453496c61cc70eaa69b34caca7',
+          descKey: 'ed_standalone_desc'
+        },
+        portable: {
+          filename: 'GVAKey-win-x64-portable.exe',
+          url: 'https://github.com/toilanguyen2910/GVAKey/releases/download/v1.1.0/GVAKey-win-x64-portable.exe',
+          hash: '0A8CB30AE853198B3237542BE24BAFF08150231A1152DF2792A182F7EE7F089C',
+          vt: 'https://www.virustotal.com/gui/file/0a8cb30ae853198b3237542be24baff08150231a1152df2792a182f7ee7f089c',
+          descKey: 'ed_portable_desc'
+        }
+      };
+
+      const edFilename = document.getElementById('ed-filename');
+      const edDesc = document.getElementById('ed-desc');
+      const edDownloadLink = document.getElementById('ed-download-link');
+      const edVtLink = document.getElementById('ed-vt-link');
+      const edHashText = document.getElementById('ed-hash-text');
+      const edCopyBtn = document.getElementById('ed-copy-btn');
+      const edPsCmd = document.getElementById('ed-ps-cmd');
+
+      function updateEditionView(key) {
+        currentEdition = key;
+        const ed = EDITIONS[key];
+        document.querySelectorAll('[data-edition]').forEach((b) => {
+          b.setAttribute('aria-pressed', b.dataset.edition === key ? 'true' : 'false');
+        });
+        edFilename.textContent = ed.filename;
+        edDesc.textContent = t(ed.descKey);
+        edDownloadLink.href = ed.url;
+        edVtLink.href = ed.vt;
+        edHashText.textContent = ed.hash;
+        edCopyBtn.dataset.copy = ed.hash;
+        edPsCmd.textContent = 'Get-FileHash .\\' + ed.filename + ' -Algorithm SHA256';
+      }
+
+      document.querySelectorAll('[data-edition]').forEach((btn) => {
+        btn.addEventListener('click', () => updateEditionView(btn.dataset.edition));
+      });
+
+      document.querySelectorAll('[data-copy]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const val = btn.dataset.copy;
+          const prevLabel = btn.textContent;
+          try {
+            await navigator.clipboard.writeText(val);
+          } catch {
+            const ta = document.createElement('textarea');
+            ta.value = val;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+          btn.textContent = t('copied');
+          setTimeout(() => { btn.textContent = prevLabel; }, 1600);
+        });
+      });
+
+      /* ---------- 6. Scroll reveal observer (never leaves content stuck hidden) ---------- */
+      const revealEls = [...document.querySelectorAll('[data-reveal]')];
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-in');
+              io.unobserve(entry.target);
+            }
+          }
+        }, { rootMargin: '0px 0px -4% 0px', threshold: 0.01 });
+        revealEls.forEach((el) => io.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add('is-in'));
+      }
+    })();
+  </script>
+</body>
+</html>

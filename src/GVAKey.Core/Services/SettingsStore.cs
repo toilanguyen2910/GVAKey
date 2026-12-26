@@ -35,28 +35,129 @@ public static class SettingsStore
             string json = File.ReadAllText(path);
             var loaded = JsonSerializer.Deserialize<GvaSettings>(json, JsonOptions);
             if (loaded is null)
+            {
+                TryBackupCorruptFile(path);
                 return new GvaSettings();
+            }
 
-            loaded.ExcludedApps ??= [];
-            loaded.Macros ??= GvaSettings.CreateDefaultMacros();
-            loaded.WallpaperScrimOpacity = Math.Clamp(loaded.WallpaperScrimOpacity, 0.30, 0.95);
-            loaded.WallpaperBlurRadius = Math.Clamp(loaded.WallpaperBlurRadius, 0.0, 24.0);
-            return loaded;
+            return Sanitize(loaded);
         }
-        catch
+        catch (JsonException)
+        {
+            TryBackupCorruptFile(path);
+            return new GvaSettings();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
         {
             return new GvaSettings();
         }
     }
 
+    public static bool TrySave(GvaSettings settings, string? customPath = null)
+    {
+        if (settings is null)
+            return false;
+
+        string? tmpPath = null;
+        try
+        {
+            string path = customPath ?? GetSettingsPath();
+            if (string.IsNullOrWhiteSpace(path) || Directory.Exists(path))
+                return false;
+
+            string? dir = Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(dir))
+                Directory.CreateDirectory(dir);
+
+            string json = JsonSerializer.Serialize(settings, JsonOptions);
+            tmpPath = path + ".tmp";
+            File.WriteAllText(tmpPath, json);
+            File.Move(tmpPath, path, overwrite: true);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
+        {
+            if (tmpPath is not null)
+            {
+                try
+                {
+                    if (File.Exists(tmpPath))
+                        File.Delete(tmpPath);
+                }
+                catch (IOException)
+                {
+                }
+                catch (UnauthorizedAccessException)
+                {
+                }
+            }
+            return false;
+        }
+    }
+
     public static void Save(GvaSettings settings, string? customPath = null)
     {
-        string path = customPath ?? GetSettingsPath();
-        string? dir = Path.GetDirectoryName(path);
-        if (!string.IsNullOrEmpty(dir))
-            Directory.CreateDirectory(dir);
+        _ = TrySave(settings, customPath);
+    }
 
-        string json = JsonSerializer.Serialize(settings, JsonOptions);
-        File.WriteAllText(path, json);
+    private static GvaSettings Sanitize(GvaSettings loaded)
+    {
+        if (!Enum.IsDefined(loaded.ActiveMode))
+            loaded.ActiveMode = InputMode.German;
+        if (!Enum.IsDefined(loaded.GermanLayout))
+            loaded.GermanLayout = GermanLayoutMode.SmartTelex;
+        if (!Enum.IsDefined(loaded.VietnameseMethod))
+            loaded.VietnameseMethod = VietnameseInputMethod.Telex;
+        if (!Enum.IsDefined(loaded.SwitchHotkey))
+            loaded.SwitchHotkey = SwitchHotkeyMode.CtrlShift;
+
+        if (string.IsNullOrWhiteSpace(loaded.UiLanguage))
+            loaded.UiLanguage = "vi";
+        if (string.IsNullOrWhiteSpace(loaded.SelectedWallpaper))
+            loaded.SelectedWallpaper = "01-braun-studio";
+        loaded.CustomWallpaperPath ??= string.Empty;
+
+        loaded.WallpaperScrimOpacity = double.IsFinite(loaded.WallpaperScrimOpacity)
+            ? Math.Clamp(loaded.WallpaperScrimOpacity, 0.30, 0.95)
+            : 0.78;
+        loaded.WallpaperBlurRadius = double.IsFinite(loaded.WallpaperBlurRadius)
+            ? Math.Clamp(loaded.WallpaperBlurRadius, 0.0, 24.0)
+            : 4.0;
+
+        loaded.ExcludedApps = loaded.ExcludedApps is null
+            ? []
+            : loaded.ExcludedApps
+                .Where(app => !string.IsNullOrWhiteSpace(app))
+                .Select(app => app.Trim())
+                .ToList();
+
+        if (loaded.Macros is null)
+        {
+            loaded.Macros = GvaSettings.CreateDefaultMacros();
+        }
+        else
+        {
+            loaded.Macros = loaded.Macros
+                .Where(m => m is not null && !string.IsNullOrWhiteSpace(m.Trigger))
+                .Select(m =>
+                {
+                    m.Replacement ??= string.Empty;
+                    return m;
+                })
+                .ToList();
+        }
+
+        return loaded;
+    }
+
+    private static void TryBackupCorruptFile(string path)
+    {
+        try
+        {
+            File.Copy(path, path + ".bak", overwrite: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
+        {
+        }
     }
 }

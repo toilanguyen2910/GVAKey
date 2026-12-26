@@ -12,10 +12,14 @@ public sealed class TrayIconService : IDisposable
     private static extern bool DestroyIcon(nint hIcon);
 
     private readonly Forms.NotifyIcon _notifyIcon;
+    private readonly Forms.ContextMenuStrip _contextMenu;
     private readonly Forms.ToolStripMenuItem _itemDe;
     private readonly Forms.ToolStripMenuItem _itemVi;
     private readonly Forms.ToolStripMenuItem _itemEn;
+    private readonly Forms.Timer _clickTimer;
     private Drawing.Icon? _currentIcon;
+    private long _lastDoubleClickTick;
+    private bool _disposed;
 
     public event Action<InputMode>? ModeSelected;
     public event Action? CycleRequested;
@@ -26,40 +30,70 @@ public sealed class TrayIconService : IDisposable
 
     public TrayIconService()
     {
-        var menu = new Forms.ContextMenuStrip();
+        _contextMenu = new Forms.ContextMenuStrip();
         _itemDe = new Forms.ToolStripMenuItem("DE · Deutsch", null, (_, _) => ModeSelected?.Invoke(InputMode.German));
         _itemVi = new Forms.ToolStripMenuItem("VI · Tiếng Việt", null, (_, _) => ModeSelected?.Invoke(InputMode.Vietnamese));
         _itemEn = new Forms.ToolStripMenuItem("EN · English", null, (_, _) => ModeSelected?.Invoke(InputMode.English));
 
-        menu.Items.Add(_itemDe);
-        menu.Items.Add(_itemVi);
-        menu.Items.Add(_itemEn);
-        menu.Items.Add(new Forms.ToolStripSeparator());
-        menu.Items.Add("Tra nhanh der/die/das (Ctrl+Alt+D)", null, (_, _) => QuickLookupRequested?.Invoke());
-        menu.Items.Add("Thanh ký tự Đức (Ctrl+Alt+K)", null, (_, _) => CharBarRequested?.Invoke());
-        menu.Items.Add("Mở GVAKey", null, (_, _) => OpenMainRequested?.Invoke());
-        menu.Items.Add(new Forms.ToolStripSeparator());
-        menu.Items.Add("Thoát", null, (_, _) => ExitRequested?.Invoke());
+        _contextMenu.Items.Add(_itemDe);
+        _contextMenu.Items.Add(_itemVi);
+        _contextMenu.Items.Add(_itemEn);
+        _contextMenu.Items.Add(new Forms.ToolStripSeparator());
+        _contextMenu.Items.Add("Tra nhanh der/die/das (Ctrl+Alt+D)", null, (_, _) => QuickLookupRequested?.Invoke());
+        _contextMenu.Items.Add("Thanh ký tự Đức (Ctrl+Alt+K)", null, (_, _) => CharBarRequested?.Invoke());
+        _contextMenu.Items.Add("Mở GVAKey", null, (_, _) => OpenMainRequested?.Invoke());
+        _contextMenu.Items.Add(new Forms.ToolStripSeparator());
+        _contextMenu.Items.Add("Thoát", null, (_, _) => ExitRequested?.Invoke());
+
+        _clickTimer = new Forms.Timer
+        {
+            Interval = Math.Max(150, Forms.SystemInformation.DoubleClickTime)
+        };
+        _clickTimer.Tick += (_, _) =>
+        {
+            _clickTimer.Stop();
+            if (!_disposed)
+                CycleRequested?.Invoke();
+        };
 
         _notifyIcon = new Forms.NotifyIcon
         {
             Text = "GVAKey — German · Vietnamese · English",
-            ContextMenuStrip = menu,
+            ContextMenuStrip = _contextMenu,
             Visible = true
         };
 
         _notifyIcon.MouseClick += (_, e) =>
         {
-            if (e.Button == Forms.MouseButtons.Left)
-                CycleRequested?.Invoke();
+            if (_disposed || e.Button != Forms.MouseButtons.Left)
+                return;
+
+            // Ignore the trailing MouseClick WinForms raises right after DoubleClick.
+            if (Environment.TickCount64 - _lastDoubleClickTick < Forms.SystemInformation.DoubleClickTime)
+                return;
+
+            _clickTimer.Stop();
+            _clickTimer.Start();
         };
-        _notifyIcon.DoubleClick += (_, _) => OpenMainRequested?.Invoke();
+
+        _notifyIcon.DoubleClick += (_, _) =>
+        {
+            if (_disposed)
+                return;
+
+            _clickTimer.Stop();
+            _lastDoubleClickTick = Environment.TickCount64;
+            OpenMainRequested?.Invoke();
+        };
 
         UpdateMode(InputMode.German);
     }
 
     public void UpdateMode(InputMode mode)
     {
+        if (_disposed)
+            return;
+
         _itemDe.Checked = mode == InputMode.German;
         _itemVi.Checked = mode == InputMode.Vietnamese;
         _itemEn.Checked = mode == InputMode.English;
@@ -139,8 +173,17 @@ public sealed class TrayIconService : IDisposable
 
     public void Dispose()
     {
+        if (_disposed)
+            return;
+        _disposed = true;
+
+        _clickTimer.Stop();
+        _clickTimer.Dispose();
         _notifyIcon.Visible = false;
+        _notifyIcon.ContextMenuStrip = null;
+        _contextMenu.Dispose();
         _notifyIcon.Dispose();
         _currentIcon?.Dispose();
+        _currentIcon = null;
     }
 }

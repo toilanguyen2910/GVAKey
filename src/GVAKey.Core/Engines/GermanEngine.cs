@@ -1,48 +1,102 @@
+using System.Text;
 using GVAKey.Core.Models;
 
 namespace GVAKey.Core.Engines;
 
 public sealed class GermanEngine
 {
-    private readonly record struct LastTransform(
-        char FirstOriginal,
-        char SecondOriginal,
-        char OutputChar);
+    private enum TransformKind
+    {
+        Umlaut,
+        Eszett
+    }
 
-    // Lowercase stems where "ue" / "oe" / "ae" are pronounced separately and must NOT become umlauts.
-    private static readonly string[] ExceptionSuffixes =
+    private readonly record struct DisplayUnit(char DisplayChar, string RawText);
+
+    private sealed class TransformRecord
+    {
+        public int DisplayIndex { get; set; }
+        public char FirstOriginal { get; init; }
+        public char SecondOriginal { get; init; }
+        public char OutputChar { get; init; }
+        public TransformKind Kind { get; init; }
+    }
+
+    // Lowercase stems where "ue" / "oe" / "ae" are pronounced separately (hiatus) and must NOT become umlauts.
+    private static readonly string[] UmlautExceptionStems =
     [
         "aktue", "manue", "eventue", "virtue", "visue", "ritue", "individue",
         "intellektue", "sexue", "spiritue", "kontextue", "konzeptue", "gradue",
-        "zuer", "zuein", "abenteue", "poet", "poes", "koeff", "koex",
-        "israe", "michae", "raphae", "aero", "maestro"
+        "textue", "punktue", "prozentue", "habitue", "mutue", "sensue", "usue",
+        "duell", "duett", "statue", "baguette", "influe", "kongrue", "silhoue",
+        "zuerst", "zuerk", "zuein", "zueig", "abenteue",
+        "poet", "poes", "koeff", "koex", "koeduk", "aloe", "oboe", "goethe", "soeben",
+        "israe", "michae", "raphae", "aero", "maestro", "paella", "reggae"
     ];
 
+    // Lowercase word-initial prefixes where "sz" must NOT become ß (e.g. Szene, Szenario, szenisch, SZENE).
+    private static readonly string[] SzExceptionPrefixes =
+    [
+        "szen"
+    ];
+
+    // Lowercase stems where vowel + "sz" crosses a morpheme/loanword boundary and must NOT become ß.
+    private static readonly string[] SzExceptionStems =
+    [
+        "diszi", "faszi", "oszi", "eszenz", "eszett",
+        "eszeit", "eszimmer", "esziel", "eszug", "eszentrum", "eszeichen",
+        "auszi", "auszu", "ausza", "auszä", "auszei",
+        "loszi", "loszu", "losza", "loszä", "loszei",
+        "hausz"
+    ];
+
+    private readonly List<DisplayUnit> _units = [];
+    private readonly List<TransformRecord> _transforms = [];
+    private TransformRecord? _immediateTransform;
+    private bool _justUndone;
     private string _rawWord = string.Empty;
     private string _displayedWord = string.Empty;
-    private LastTransform? _lastTransform;
-    private bool _justUndone;
 
     public string RawWord => _rawWord;
     public string DisplayedWord => _displayedWord;
 
     public void Reset()
     {
+        _units.Clear();
+        _transforms.Clear();
+        _immediateTransform = null;
+        _justUndone = false;
         _rawWord = string.Empty;
         _displayedWord = string.Empty;
-        _lastTransform = null;
-        _justUndone = false;
     }
 
     public void HandleBackspace()
     {
-        if (_displayedWord.Length > 0)
-            _displayedWord = _displayedWord[..^1];
-        if (_rawWord.Length > 0)
-            _rawWord = _rawWord[..^1];
-        _lastTransform = null;
-        _justUndone = false;
+        _ = HandleBackspaceWithResult();
     }
+
+    public KeyStrokeResult HandleBackspaceWithResult()
+    {
+        if (_units.Count > 0)
+        {
+            _units.RemoveAt(_units.Count - 1);
+            int newCount = _units.Count;
+            _transforms.RemoveAll(t => t.DisplayIndex >= newCount);
+            RebuildStrings();
+        }
+
+        _immediateTransform = null;
+        _justUndone = false;
+        return KeyStrokeResult.PassThrough;
+    }
+
+    public static bool IsUsSafeDisplacedPunctuation(char ch) =>
+        ch is '[' or '{' or ';' or ':' or '\'' or '"' or '-' or '_';
+
+    public bool IsRemappedKey(char ch, GvaSettings settings, bool rightAltHeld) =>
+        settings.GermanLayout == GermanLayoutMode.GermanKeymapUsSafe &&
+        !rightAltHeld &&
+        IsUsSafeDisplacedPunctuation(ch);
 
     public static bool TryGlobalRightAlt(char keyChar, bool shift, out string output)
     {
@@ -69,9 +123,8 @@ public sealed class GermanEngine
         if (rightAltHeld && settings.EnableRightAltGlobal &&
             TryGlobalRightAlt(ch, char.IsUpper(ch), out string altOut))
         {
-            _rawWord += ch;
-            _displayedWord += altOut;
-            _lastTransform = null;
+            AppendUnit(altOut[0], ch.ToString());
+            _immediateTransform = null;
             _justUndone = false;
             return KeyStrokeResult.Replace(0, altOut);
         }
@@ -87,11 +140,10 @@ public sealed class GermanEngine
     private KeyStrokeResult ProcessGermanKeymap(char ch, GvaSettings settings, bool rightAltHeld)
     {
         // Right Alt on displaced US punctuation keys passes through raw US punctuation (E-Mail, U-Bahn, quotes).
-        if (rightAltHeld && ch is '[' or '{' or ';' or ':' or '\'' or '"' or '-' or '_')
+        if (rightAltHeld && IsUsSafeDisplacedPunctuation(ch))
         {
-            _rawWord += ch;
-            _displayedWord += ch;
-            _lastTransform = null;
+            AppendUnit(ch, ch.ToString());
+            _immediateTransform = null;
             _justUndone = false;
             return KeyStrokeResult.Replace(0, ch.ToString());
         }
@@ -99,9 +151,8 @@ public sealed class GermanEngine
         if (rightAltHeld && settings.EnableRightAltGlobal &&
             TryGlobalRightAlt(ch, char.IsUpper(ch), out string altOut))
         {
-            _rawWord += ch;
-            _displayedWord += altOut;
-            _lastTransform = null;
+            AppendUnit(altOut[0], ch.ToString());
+            _immediateTransform = null;
             _justUndone = false;
             return KeyStrokeResult.Replace(0, altOut);
         }
@@ -123,181 +174,303 @@ public sealed class GermanEngine
             _ => null
         };
 
-        _rawWord += ch;
-        _lastTransform = null;
+        _immediateTransform = null;
         _justUndone = false;
 
         if (mapped.HasValue)
         {
-            _displayedWord += mapped.Value;
+            AppendUnit(mapped.Value, ch.ToString());
             return KeyStrokeResult.Replace(0, mapped.Value.ToString());
         }
 
-        _displayedWord += ch;
+        AppendUnit(ch, ch.ToString());
         return KeyStrokeResult.PassThrough;
     }
 
     private KeyStrokeResult ProcessSmartTelex(char ch, GvaSettings settings)
     {
-        char lowerCh = char.ToLowerInvariant(ch);
-
-        // Repeat-key undo: aee -> ae, oee -> oe, uee -> ue, szz -> sz, sss -> ss
-        if (_lastTransform is { } prev &&
-            _displayedWord.Length > 0 &&
-            _displayedWord[^1] == prev.OutputChar &&
-            lowerCh == char.ToLowerInvariant(prev.SecondOriginal))
-        {
-            string restored = new([prev.FirstOriginal, prev.SecondOriginal]);
-            _displayedWord = _displayedWord[..^1] + restored;
-            _rawWord += ch;
-            _lastTransform = null;
-            _justUndone = true;
-            return KeyStrokeResult.Replace(1, restored);
-        }
+        if (TryApplyRepeatUndo(ch, out var undoResult))
+            return undoResult;
 
         if (_justUndone)
         {
-            _rawWord += ch;
-            _displayedWord += ch;
+            AppendUnit(ch, ch.ToString());
             _justUndone = false;
             return KeyStrokeResult.PassThrough;
         }
 
-        // Retroactive exception restoration: e.g. "Pö" + "t" -> "Poet", "Pö" + "s" -> "Poes" (for Poesie)
-        if (_lastTransform is { } restorePrev &&
-            _displayedWord.Length > 0 &&
-            _displayedWord[^1] == restorePrev.OutputChar)
-        {
-            string candidateWithNext = (_rawWord + ch).ToLowerInvariant();
-            if (IsExceptionStem(candidateWithNext))
-            {
-                string restoredWithNext = new([restorePrev.FirstOriginal, restorePrev.SecondOriginal, ch]);
-                _displayedWord = _displayedWord[..^1] + restoredWithNext;
-                _rawWord += ch;
-                _lastTransform = null;
-                _justUndone = false;
-                return KeyStrokeResult.Replace(1, restoredWithNext);
-            }
-        }
+        if (TryRetroactiveExceptionRestore(ch, checkUmlaut: true, checkSz: true, out var restoreResult))
+            return restoreResult;
 
-        if (_displayedWord.Length > 0)
+        char lowerCh = char.ToLowerInvariant(ch);
+        if (_units.Count > 0)
         {
-            char prevChar = _displayedWord[^1];
+            char prevChar = _units[^1].DisplayChar;
             char prevLower = char.ToLowerInvariant(prevChar);
-            char beforePrevLower = _displayedWord.Length >= 2
-                ? char.ToLowerInvariant(_displayedWord[^2])
+            char beforePrevLower = _units.Count >= 2
+                ? char.ToLowerInvariant(_units[^2].DisplayChar)
                 : '\0';
 
             // 1. Vowel + e -> ä / ö / ü
             if (lowerCh == 'e' && prevLower is 'a' or 'o' or 'u')
             {
-                bool blockedByDiphthong = prevLower == 'u' && beforePrevLower is 'a' or 'e' or 'q';
+                bool blockedByDiphthong = prevLower == 'u' && beforePrevLower is 'a' or 'e' or 'q' or 'ä';
                 string candidateRawLower = (_rawWord + ch).ToLowerInvariant();
-                bool blockedByException = IsExceptionStem(candidateRawLower);
+                bool blockedByException = MatchesAnyStem(candidateRawLower, UmlautExceptionStems);
 
                 if (!blockedByDiphthong && !blockedByException)
-                {
-                    char umlaut = (prevLower, char.IsUpper(prevChar)) switch
-                    {
-                        ('a', true) => 'Ä',
-                        ('a', false) => 'ä',
-                        ('o', true) => 'Ö',
-                        ('o', false) => 'ö',
-                        ('u', true) => 'Ü',
-                        _ => 'ü'
-                    };
-
-                    _displayedWord = _displayedWord[..^1] + umlaut;
-                    _rawWord += ch;
-                    _lastTransform = new LastTransform(prevChar, ch, umlaut);
-                    return KeyStrokeResult.Replace(1, umlaut.ToString());
-                }
+                    return ApplyUmlautTransform(prevChar, prevLower, ch);
             }
 
             // 2. s + z -> ß / ẞ (and optional s + s -> ß)
-            if (prevLower == 's' && (lowerCh == 'z' || (settings.EnableSsToEszett && lowerCh == 's')))
-            {
-                char eszett = char.IsUpper(prevChar) && char.IsUpper(ch) ? 'ẞ' : 'ß';
-                _displayedWord = _displayedWord[..^1] + eszett;
-                _rawWord += ch;
-                _lastTransform = new LastTransform(prevChar, ch, eszett);
-                return KeyStrokeResult.Replace(1, eszett.ToString());
-            }
+            if (TryApplyEszettTransform(prevChar, prevLower, ch, allowSs: settings.EnableSsToEszett, out var szResult))
+                return szResult;
         }
 
-        _rawWord += ch;
-        _displayedWord += ch;
-        _lastTransform = null;
+        AppendUnit(ch, ch.ToString());
+        _immediateTransform = null;
         return KeyStrokeResult.PassThrough;
     }
 
     private KeyStrokeResult ProcessVietTelex(char ch)
     {
-        char lowerCh = char.ToLowerInvariant(ch);
-
-        // Repeat-key undo: aww -> aw, oww -> ow, uww -> uw, szz -> sz
-        if (_lastTransform is { } prev &&
-            _displayedWord.Length > 0 &&
-            _displayedWord[^1] == prev.OutputChar &&
-            lowerCh == char.ToLowerInvariant(prev.SecondOriginal))
-        {
-            string restored = new([prev.FirstOriginal, prev.SecondOriginal]);
-            _displayedWord = _displayedWord[..^1] + restored;
-            _rawWord += ch;
-            _lastTransform = null;
-            _justUndone = true;
-            return KeyStrokeResult.Replace(1, restored);
-        }
+        if (TryApplyRepeatUndo(ch, out var undoResult))
+            return undoResult;
 
         if (_justUndone)
         {
-            _rawWord += ch;
-            _displayedWord += ch;
+            AppendUnit(ch, ch.ToString());
             _justUndone = false;
             return KeyStrokeResult.PassThrough;
         }
 
-        if (_displayedWord.Length > 0)
+        if (TryRetroactiveExceptionRestore(ch, checkUmlaut: false, checkSz: true, out var restoreResult))
+            return restoreResult;
+
+        char lowerCh = char.ToLowerInvariant(ch);
+        if (_units.Count > 0)
         {
-            char prevChar = _displayedWord[^1];
+            char prevChar = _units[^1].DisplayChar;
             char prevLower = char.ToLowerInvariant(prevChar);
 
             if (lowerCh == 'w' && prevLower is 'a' or 'o' or 'u')
-            {
-                char umlaut = (prevLower, char.IsUpper(prevChar)) switch
-                {
-                    ('a', true) => 'Ä',
-                    ('a', false) => 'ä',
-                    ('o', true) => 'Ö',
-                    ('o', false) => 'ö',
-                    ('u', true) => 'Ü',
-                    _ => 'ü'
-                };
-                _displayedWord = _displayedWord[..^1] + umlaut;
-                _rawWord += ch;
-                _lastTransform = new LastTransform(prevChar, ch, umlaut);
-                return KeyStrokeResult.Replace(1, umlaut.ToString());
-            }
+                return ApplyUmlautTransform(prevChar, prevLower, ch);
 
-            if (prevLower == 's' && lowerCh == 'z')
-            {
-                char eszett = char.IsUpper(prevChar) && char.IsUpper(ch) ? 'ẞ' : 'ß';
-                _displayedWord = _displayedWord[..^1] + eszett;
-                _rawWord += ch;
-                _lastTransform = new LastTransform(prevChar, ch, eszett);
-                return KeyStrokeResult.Replace(1, eszett.ToString());
-            }
+            if (TryApplyEszettTransform(prevChar, prevLower, ch, allowSs: false, out var szResult))
+                return szResult;
         }
 
-        _rawWord += ch;
-        _displayedWord += ch;
-        _lastTransform = null;
+        AppendUnit(ch, ch.ToString());
+        _immediateTransform = null;
         return KeyStrokeResult.PassThrough;
     }
 
-    private static bool IsExceptionStem(string lowerRawCandidate)
+    private bool TryApplyRepeatUndo(char ch, out KeyStrokeResult result)
     {
-        foreach (string stem in ExceptionSuffixes)
+        result = KeyStrokeResult.PassThrough;
+        if (_immediateTransform is not { } prev ||
+            _units.Count == 0 ||
+            _units[^1].DisplayChar != prev.OutputChar ||
+            char.ToLowerInvariant(ch) != char.ToLowerInvariant(prev.SecondOriginal))
+        {
+            return false;
+        }
+
+        int idx = _units.Count - 1;
+        _units[idx] = new DisplayUnit(prev.FirstOriginal, prev.FirstOriginal.ToString());
+        _units.Add(new DisplayUnit(prev.SecondOriginal, new string([prev.SecondOriginal, ch])));
+        _transforms.Remove(prev);
+        _immediateTransform = null;
+        _justUndone = true;
+        RebuildStrings();
+
+        string restored = new([prev.FirstOriginal, prev.SecondOriginal]);
+        result = KeyStrokeResult.Replace(1, restored);
+        return true;
+    }
+
+    private bool TryRetroactiveExceptionRestore(
+        char ch,
+        bool checkUmlaut,
+        bool checkSz,
+        out KeyStrokeResult result)
+    {
+        result = KeyStrokeResult.PassThrough;
+        if (_transforms.Count == 0)
+            return false;
+
+        string candidateLower = (_rawWord + ch).ToLowerInvariant();
+        TransformKind? kindToRestore = null;
+
+        if (checkSz && IsSzException(candidateLower))
+            kindToRestore = TransformKind.Eszett;
+        else if (checkUmlaut && MatchesAnyStem(candidateLower, UmlautExceptionStems))
+            kindToRestore = TransformKind.Umlaut;
+
+        if (kindToRestore is null)
+            return false;
+
+        int matchIndex = -1;
+        for (int i = _transforms.Count - 1; i >= 0; i--)
+        {
+            var candidate = _transforms[i];
+            if (candidate.Kind == kindToRestore.Value &&
+                candidate.DisplayIndex < _units.Count &&
+                _units[candidate.DisplayIndex].DisplayChar == candidate.OutputChar)
+            {
+                matchIndex = i;
+                break;
+            }
+        }
+
+        if (matchIndex < 0)
+            return false;
+
+        var record = _transforms[matchIndex];
+        int oldDisplayedLength = _units.Count;
+        int replaceIndex = record.DisplayIndex;
+
+        _units[replaceIndex] = new DisplayUnit(record.FirstOriginal, record.FirstOriginal.ToString());
+        _units.Insert(replaceIndex + 1, new DisplayUnit(record.SecondOriginal, record.SecondOriginal.ToString()));
+        _units.Add(new DisplayUnit(ch, ch.ToString()));
+
+        _transforms.RemoveAt(matchIndex);
+        foreach (var t in _transforms)
+        {
+            if (t.DisplayIndex > replaceIndex)
+                t.DisplayIndex++;
+        }
+
+        _immediateTransform = null;
+        _justUndone = false;
+        RebuildStrings();
+
+        int backspaces = oldDisplayedLength - replaceIndex;
+        string replacement = _displayedWord[replaceIndex..];
+        result = KeyStrokeResult.Replace(backspaces, replacement);
+        return true;
+    }
+
+    private KeyStrokeResult ApplyUmlautTransform(char prevChar, char prevLower, char triggerChar)
+    {
+        char umlaut = MapUmlaut(prevLower, char.IsUpper(prevChar));
+        int idx = _units.Count - 1;
+        string combinedRaw = _units[idx].RawText + triggerChar;
+        _units[idx] = new DisplayUnit(umlaut, combinedRaw);
+
+        var record = new TransformRecord
+        {
+            DisplayIndex = idx,
+            FirstOriginal = prevChar,
+            SecondOriginal = triggerChar,
+            OutputChar = umlaut,
+            Kind = TransformKind.Umlaut
+        };
+        _transforms.Add(record);
+        _immediateTransform = record;
+        RebuildStrings();
+
+        return KeyStrokeResult.Replace(1, umlaut.ToString());
+    }
+
+    private bool TryApplyEszettTransform(
+        char prevChar,
+        char prevLower,
+        char triggerChar,
+        bool allowSs,
+        out KeyStrokeResult result)
+    {
+        result = KeyStrokeResult.PassThrough;
+        char lowerCh = char.ToLowerInvariant(triggerChar);
+        if (prevLower != 's' || (lowerCh != 'z' && !(allowSs && lowerCh == 's')))
+            return false;
+
+        // Mixed TitleCase "S" + lowercase "z"/"s" (e.g. "Szene", "Szenario") never becomes ß.
+        if (char.IsUpper(prevChar) && !char.IsUpper(triggerChar))
+            return false;
+
+        // Duden §25: inside a word, ß only follows a vowel (standalone "sz"/"SZ" still allowed).
+        if (_units.Count >= 2 && !IsGermanVowel(_units[^2].DisplayChar))
+            return false;
+
+        string candidateLower = (_rawWord + triggerChar).ToLowerInvariant();
+        if (IsSzException(candidateLower))
+            return false;
+
+        char eszett = char.IsUpper(prevChar) && char.IsUpper(triggerChar) ? 'ẞ' : 'ß';
+        int idx = _units.Count - 1;
+        string combinedRaw = _units[idx].RawText + triggerChar;
+        _units[idx] = new DisplayUnit(eszett, combinedRaw);
+
+        var record = new TransformRecord
+        {
+            DisplayIndex = idx,
+            FirstOriginal = prevChar,
+            SecondOriginal = triggerChar,
+            OutputChar = eszett,
+            Kind = TransformKind.Eszett
+        };
+        _transforms.Add(record);
+        _immediateTransform = record;
+        RebuildStrings();
+
+        result = KeyStrokeResult.Replace(1, eszett.ToString());
+        return true;
+    }
+
+    private void AppendUnit(char displayChar, string rawText)
+    {
+        _units.Add(new DisplayUnit(displayChar, rawText));
+        RebuildStrings();
+    }
+
+    private void RebuildStrings()
+    {
+        if (_units.Count == 0)
+        {
+            _displayedWord = string.Empty;
+            _rawWord = string.Empty;
+            return;
+        }
+
+        var disp = new StringBuilder(_units.Count);
+        var raw = new StringBuilder(_units.Count + 4);
+        foreach (var u in _units)
+        {
+            disp.Append(u.DisplayChar);
+            raw.Append(u.RawText);
+        }
+
+        _displayedWord = disp.ToString();
+        _rawWord = raw.ToString();
+    }
+
+    private static char MapUmlaut(char prevLower, bool isUpper) => (prevLower, isUpper) switch
+    {
+        ('a', true) => 'Ä',
+        ('a', false) => 'ä',
+        ('o', true) => 'Ö',
+        ('o', false) => 'ö',
+        ('u', true) => 'Ü',
+        _ => 'ü'
+    };
+
+    private static bool IsGermanVowel(char ch) =>
+        char.ToLowerInvariant(ch) is 'a' or 'e' or 'i' or 'o' or 'u' or 'ä' or 'ö' or 'ü';
+
+    private static bool IsSzException(string lowerRawCandidate)
+    {
+        foreach (string prefix in SzExceptionPrefixes)
+        {
+            if (lowerRawCandidate.StartsWith(prefix, StringComparison.Ordinal))
+                return true;
+        }
+        return MatchesAnyStem(lowerRawCandidate, SzExceptionStems);
+    }
+
+    private static bool MatchesAnyStem(string lowerRawCandidate, string[] stems)
+    {
+        foreach (string stem in stems)
         {
             if (lowerRawCandidate.EndsWith(stem, StringComparison.Ordinal))
                 return true;

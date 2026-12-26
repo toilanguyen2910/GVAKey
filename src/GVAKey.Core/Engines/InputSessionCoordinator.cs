@@ -22,8 +22,17 @@ public sealed class InputSessionCoordinator
 
     public void HandleBackspace()
     {
-        _german.HandleBackspace();
-        _vietnamese.HandleBackspace();
+        _ = HandleBackspaceWithResult();
+    }
+
+    public KeyStrokeResult HandleBackspaceWithResult()
+    {
+        return Settings.ActiveMode switch
+        {
+            InputMode.German => _german.HandleBackspaceWithResult(),
+            InputMode.Vietnamese => _vietnamese.HandleBackspaceWithResult(Settings.ModernTonePlacement),
+            _ => KeyStrokeResult.PassThrough
+        };
     }
 
     public InputMode CycleMode()
@@ -66,19 +75,42 @@ public sealed class InputSessionCoordinator
             return KeyStrokeResult.PassThrough;
         }
 
-        bool isRemappedKey =
-            (Settings.ActiveMode == InputMode.German &&
-             Settings.GermanLayout == GermanLayoutMode.GermanKeymapUsSafe &&
-             ch is '[' or '{' or ';' or ':' or '\'' or '"' or '-' or '_') ||
-            (Settings.ActiveMode == InputMode.Vietnamese &&
-             Settings.EnableBracketsViet &&
-             Settings.VietnameseMethod == VietnameseInputMethod.Telex &&
-             ch is '[' or '{' or ']' or '}');
+        bool isRemappedKey = Settings.ActiveMode switch
+        {
+            InputMode.German => _german.IsRemappedKey(ch, Settings, rightAltHeld),
+            InputMode.Vietnamese => _vietnamese.IsRemappedKey(ch, Settings),
+            _ => false
+        };
 
         if (!isRemappedKey && IsWordBoundary(ch))
         {
-            var boundaryResult = ProcessWordBoundary(ch);
+            string? altBoundaryOutput = null;
+            if (rightAltHeld &&
+                Settings.EnableRightAltGlobal &&
+                Settings.ActiveMode == InputMode.German &&
+                GermanEngine.TryGlobalRightAlt(ch, char.IsUpper(ch), out string altQuote))
+            {
+                altBoundaryOutput = altQuote;
+            }
+
+            char effectiveBoundary = altBoundaryOutput is { Length: > 0 } ? altBoundaryOutput[0] : ch;
+            var boundaryResult = ProcessWordBoundary(effectiveBoundary);
             ResetWord();
+
+            if (!boundaryResult.Handled)
+            {
+                if (altBoundaryOutput is not null)
+                    return KeyStrokeResult.Replace(0, altBoundaryOutput);
+
+                if (rightAltHeld &&
+                    Settings.ActiveMode == InputMode.German &&
+                    Settings.GermanLayout == GermanLayoutMode.GermanKeymapUsSafe &&
+                    GermanEngine.IsUsSafeDisplacedPunctuation(ch))
+                {
+                    return KeyStrokeResult.Replace(0, ch.ToString());
+                }
+            }
+
             return boundaryResult;
         }
 
@@ -108,7 +140,7 @@ public sealed class InputSessionCoordinator
         {
             var macro = FindMatchingMacro(rawWord);
             if (macro is not null)
-                return KeyStrokeResult.Replace(displayedWord.Length, macro.Replacement + boundaryChar);
+                return KeyStrokeResult.Replace(displayedWord.Length, (macro.Replacement ?? string.Empty) + boundaryChar);
         }
 
         // 2. Vietnamese invalid-syllable English auto-restore on boundary.
@@ -120,9 +152,12 @@ public sealed class InputSessionCoordinator
 
     private MacroEntry? FindMatchingMacro(string rawWord)
     {
+        if (Settings.Macros is null)
+            return null;
+
         foreach (var entry in Settings.Macros)
         {
-            if (!entry.Enabled || string.IsNullOrWhiteSpace(entry.Trigger))
+            if (entry is null || !entry.Enabled || string.IsNullOrWhiteSpace(entry.Trigger))
                 continue;
 
             var comparison = entry.CaseSensitive

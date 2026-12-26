@@ -5,13 +5,12 @@ using System.Windows.Interop;
 using GVAKey.App.Interop;
 using GVAKey.App.Services;
 using Button = System.Windows.Controls.Button;
-using Forms = System.Windows.Forms;
 
 namespace GVAKey.App.Views;
 
 public partial class CharBarWindow : Window
 {
-    private static readonly string[] GermanChars = ["ä", "ö", "ü", "Ä", "Ö", "Ü", "ß", "ẞ", "€", "„", "“"];
+    private static readonly string[] GermanChars = ["ä", "ö", "ü", "Ä", "Ö", "Ü", "ß", "ẞ", "€", "„", "“", "§"];
     private readonly Action<string> _injectText;
     private int _animGen;
 
@@ -38,7 +37,8 @@ public partial class CharBarWindow : Window
             KeyGrid.Children.Add(btn);
         }
 
-        var wa = Forms.Screen.PrimaryScreen?.WorkingArea ?? new System.Drawing.Rectangle(0, 0, 1920, 1080);
+        // SystemParameters.WorkArea is already expressed in WPF 96-DPI DIPs (matches Window.Left/Top).
+        var wa = SystemParameters.WorkArea;
         Left = wa.Left + (wa.Width - Width) / 2.0;
         Top = wa.Bottom - Height - 36;
     }

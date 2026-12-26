@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace GVAKey.App.Services;
 
-public sealed class TtsService
+public sealed class TtsService : IDisposable
 {
     private const int SVSFlagsAsync = 1;
     private const int SVSFPurgeBeforeSpeak = 2;
@@ -12,11 +12,12 @@ public sealed class TtsService
 
     private object? _voice;
     private bool _initialized;
+    private bool _disposed;
 
     public bool SpeakGerman(string text, out string? statusNote)
     {
         statusNote = null;
-        if (string.IsNullOrWhiteSpace(text))
+        if (_disposed || string.IsNullOrWhiteSpace(text))
             return false;
 
         try
@@ -37,7 +38,12 @@ public sealed class TtsService
             }
             return true;
         }
-        catch
+        catch (COMException)
+        {
+            statusNote = "Không thể phát âm — hãy kiểm tra Windows Speech";
+            return false;
+        }
+        catch (InvalidOperationException)
         {
             statusNote = "Không thể phát âm — hãy kiểm tra Windows Speech";
             return false;
@@ -46,7 +52,7 @@ public sealed class TtsService
 
     private void EnsureInitialized()
     {
-        if (_initialized)
+        if (_initialized || _disposed)
             return;
         _initialized = true;
 
@@ -58,38 +64,105 @@ public sealed class TtsService
         if (_voice is null)
             return;
 
+        object? voicesObj = null;
         try
         {
             dynamic spVoice = _voice;
-            dynamic voices = spVoice.GetVoices();
+            voicesObj = spVoice.GetVoices();
+            if (voicesObj is null)
+                return;
+
+            dynamic voices = voicesObj;
             int count = (int)voices.Count;
             for (int i = 0; i < count; i++)
             {
-                dynamic token = voices.Item(i);
-                string desc = (string)token.GetDescription();
-                string lang = string.Empty;
-                try { lang = (string)token.GetAttribute("Language"); } catch { }
+                object? tokenObj = voices.Item(i);
+                if (tokenObj is null)
+                    continue;
 
-                bool isGerman =
-                    string.Equals(lang, "407", StringComparison.OrdinalIgnoreCase) ||
-                    desc.Contains("German", StringComparison.OrdinalIgnoreCase) ||
-                    desc.Contains("Deutsch", StringComparison.OrdinalIgnoreCase) ||
-                    desc.Contains("Hedda", StringComparison.OrdinalIgnoreCase) ||
-                    desc.Contains("Katja", StringComparison.OrdinalIgnoreCase) ||
-                    desc.Contains("Stefan", StringComparison.OrdinalIgnoreCase);
-
-                if (isGerman)
+                try
                 {
-                    spVoice.Voice = token;
-                    HasGermanVoice = true;
-                    ActiveVoiceName = desc;
-                    break;
+                    dynamic token = tokenObj;
+                    string desc = (string)token.GetDescription();
+                    string lang = string.Empty;
+                    try
+                    {
+                        lang = (string)token.GetAttribute("Language");
+                    }
+                    catch (COMException)
+                    {
+                        // Token has no Language attribute.
+                    }
+
+                    bool isGerman =
+                        string.Equals(lang, "407", StringComparison.OrdinalIgnoreCase) ||
+                        desc.Contains("German", StringComparison.OrdinalIgnoreCase) ||
+                        desc.Contains("Deutsch", StringComparison.OrdinalIgnoreCase) ||
+                        desc.Contains("Hedda", StringComparison.OrdinalIgnoreCase) ||
+                        desc.Contains("Katja", StringComparison.OrdinalIgnoreCase) ||
+                        desc.Contains("Stefan", StringComparison.OrdinalIgnoreCase);
+
+                    if (isGerman)
+                    {
+                        spVoice.Voice = tokenObj;
+                        HasGermanVoice = true;
+                        ActiveVoiceName = desc;
+                        break;
+                    }
+                }
+                finally
+                {
+                    ReleaseComSafe(tokenObj);
                 }
             }
         }
         catch (COMException)
         {
             // Keep default system voice fallback.
+        }
+        finally
+        {
+            ReleaseComSafe(voicesObj);
+        }
+    }
+
+    public void Dispose()
+    {
+        if (_disposed)
+            return;
+        _disposed = true;
+
+        object? voice = _voice;
+        _voice = null;
+        if (voice is null)
+            return;
+
+        try
+        {
+            dynamic spVoice = voice;
+            spVoice.Speak(string.Empty, SVSFlagsAsync | SVSFPurgeBeforeSpeak);
+        }
+        catch (COMException)
+        {
+            // Best-effort purge during shutdown.
+        }
+        finally
+        {
+            ReleaseComSafe(voice);
+        }
+    }
+
+    private static void ReleaseComSafe(object? comObj)
+    {
+        if (comObj is not null && Marshal.IsComObject(comObj))
+        {
+            try
+            {
+                Marshal.ReleaseComObject(comObj);
+            }
+            catch (COMException)
+            {
+            }
         }
     }
 }

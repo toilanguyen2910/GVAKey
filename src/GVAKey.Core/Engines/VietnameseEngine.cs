@@ -5,31 +5,56 @@ namespace GVAKey.Core.Engines;
 
 public sealed class VietnameseEngine
 {
+    private enum CharModifier
+    {
+        None = 0,
+        Circumflex = 1,
+        Breve = 2,
+        Horn = 3,
+        Stroke = 4
+    }
+
+    private enum ToneMark
+    {
+        Remove = -1,
+        None = 0,
+        Acute = 1,
+        Grave = 2,
+        Hook = 3,
+        Tilde = 4,
+        DotBelow = 5
+    }
+
+    private readonly record struct RhymeRule(bool AllowOpen, string[] AllowedCodas);
+    private readonly record struct RawKeystroke(int OwnerCharIndex, char Key);
+
     private sealed class SyllableChar
     {
         public char BaseChar { get; set; }
         public bool IsUpper { get; set; }
-        public int Modifier { get; set; } // 0=none, 1=circumflex(â/ê/ô), 2=breve(ă), 3=horn(ơ/ư), 4=stroke(đ)
-        public int Tone { get; set; }     // 0=none, 1=sắc, 2=huyền, 3=hỏi, 4=ngã, 5=nặng
+        public CharModifier Modifier { get; set; }
+        public ToneMark Tone { get; set; }
         public bool CreatedByStandaloneW { get; set; }
+        public bool CreatedByBracket { get; set; }
+        public char SourceBracket { get; set; }
 
         public bool IsVowel => BaseChar is 'a' or 'e' or 'i' or 'o' or 'u' or 'y';
     }
 
-    private static readonly Dictionary<(char Base, int Mod), string> VowelMap = new()
+    private static readonly Dictionary<(char Base, CharModifier Mod), string> VowelMap = new()
     {
-        [('a', 0)] = "aáàảãạ",
-        [('a', 1)] = "âấầẩẫậ",
-        [('a', 2)] = "ăắằẳẵặ",
-        [('e', 0)] = "eéèẻẽẹ",
-        [('e', 1)] = "êếềểễệ",
-        [('i', 0)] = "iíìỉĩị",
-        [('o', 0)] = "oóòỏõọ",
-        [('o', 1)] = "ôốồổỗộ",
-        [('o', 3)] = "ơớờởỡợ",
-        [('u', 0)] = "uúùủũụ",
-        [('u', 3)] = "ưứừửữự",
-        [('y', 0)] = "yýỳỷỹỵ"
+        [('a', CharModifier.None)] = "aáàảãạ",
+        [('a', CharModifier.Circumflex)] = "âấầẩẫậ",
+        [('a', CharModifier.Breve)] = "ăắằẳẵặ",
+        [('e', CharModifier.None)] = "eéèẻẽẹ",
+        [('e', CharModifier.Circumflex)] = "êếềểễệ",
+        [('i', CharModifier.None)] = "iíìỉĩị",
+        [('o', CharModifier.None)] = "oóòỏõọ",
+        [('o', CharModifier.Circumflex)] = "ôốồổỗộ",
+        [('o', CharModifier.Horn)] = "ơớờởỡợ",
+        [('u', CharModifier.None)] = "uúùủũụ",
+        [('u', CharModifier.Horn)] = "ưứừửữự",
+        [('y', CharModifier.None)] = "yýỳỷỹỵ"
     };
 
     private static readonly HashSet<string> ValidOnsets = new(StringComparer.Ordinal)
@@ -49,10 +74,90 @@ public sealed class VietnameseEngine
         "c", "ch", "p", "t"
     };
 
+    private static readonly string[] NoCodas = [];
+    private static readonly string[] AllCodas = ["c", "ch", "m", "n", "ng", "nh", "p", "t"];
+    private static readonly string[] VelarLabialDentalCodas = ["c", "m", "n", "ng", "p", "t"];
+    private static readonly string[] PalatalCodas = ["ch", "m", "n", "nh", "p", "t"];
+
+    private static readonly Dictionary<string, RhymeRule> ValidRhymes = new(StringComparer.Ordinal)
+    {
+        // Single vowels
+        ["a"] = new(true, AllCodas),
+        ["ă"] = new(false, VelarLabialDentalCodas),
+        ["â"] = new(false, VelarLabialDentalCodas),
+        ["e"] = new(true, VelarLabialDentalCodas),
+        ["ê"] = new(true, PalatalCodas),
+        ["i"] = new(true, PalatalCodas),
+        ["o"] = new(true, VelarLabialDentalCodas),
+        ["ô"] = new(true, VelarLabialDentalCodas),
+        ["ơ"] = new(true, ["m", "n", "p", "t"]),
+        ["u"] = new(true, VelarLabialDentalCodas),
+        ["ư"] = new(true, VelarLabialDentalCodas),
+        ["y"] = new(true, NoCodas),
+
+        // Open-only diphthongs
+        ["ai"] = new(true, NoCodas),
+        ["ao"] = new(true, NoCodas),
+        ["au"] = new(true, NoCodas),
+        ["âu"] = new(true, NoCodas),
+        ["ay"] = new(true, NoCodas),
+        ["ây"] = new(true, NoCodas),
+        ["eo"] = new(true, NoCodas),
+        ["êu"] = new(true, NoCodas),
+        ["ia"] = new(true, NoCodas),
+        ["iu"] = new(true, NoCodas),
+        ["oi"] = new(true, NoCodas),
+        ["ôi"] = new(true, NoCodas),
+        ["ơi"] = new(true, NoCodas),
+        ["ua"] = new(true, NoCodas),
+        ["ưa"] = new(true, NoCodas),
+        ["ui"] = new(true, NoCodas),
+        ["ưi"] = new(true, NoCodas),
+        ["ưu"] = new(true, NoCodas),
+
+        // Coda-taking / mixed diphthongs
+        ["iê"] = new(false, VelarLabialDentalCodas),
+        ["yê"] = new(false, ["m", "n", "ng", "t"]),
+        ["oa"] = new(true, AllCodas),
+        ["oă"] = new(false, VelarLabialDentalCodas),
+        ["oe"] = new(true, ["n", "t"]),
+        ["uâ"] = new(false, ["n", "ng", "t"]),
+        ["uê"] = new(true, ["ch", "n", "nh", "t"]),
+        ["uô"] = new(false, VelarLabialDentalCodas),
+        ["uơ"] = new(true, NoCodas),
+        ["ươ"] = new(false, VelarLabialDentalCodas),
+        ["uy"] = new(true, ["ch", "n", "nh", "p", "t"]),
+
+        // Triphthongs
+        ["iêu"] = new(true, NoCodas),
+        ["yêu"] = new(true, NoCodas),
+        ["oai"] = new(true, NoCodas),
+        ["oay"] = new(true, NoCodas),
+        ["oao"] = new(true, NoCodas),
+        ["oeo"] = new(true, NoCodas),
+        ["uay"] = new(true, NoCodas),
+        ["uây"] = new(true, NoCodas),
+        ["uôi"] = new(true, NoCodas),
+        ["ươi"] = new(true, NoCodas),
+        ["ươu"] = new(true, NoCodas),
+        ["uya"] = new(true, NoCodas),
+        ["uyu"] = new(true, NoCodas),
+        ["uyê"] = new(false, ["n", "t"])
+    };
+
+    private static readonly HashSet<string> LabialMedialRhymes = new(StringComparer.Ordinal)
+    {
+        "oa", "oă", "oe", "oai", "oay", "oao", "oeo",
+        "uâ", "uê", "uơ", "uy", "uay", "uây", "uya", "uyu", "uyê"
+    };
+
     private readonly List<SyllableChar> _chars = [];
+    private readonly List<RawKeystroke> _rawLog = [];
     private string _rawWord = string.Empty;
     private string _displayedWord = string.Empty;
     private bool _lockedRaw;
+    private bool _explicitUndo;
+    private bool _lastModernTone = true;
 
     public string RawWord => _rawWord;
     public string DisplayedWord => _displayedWord;
@@ -60,47 +165,77 @@ public sealed class VietnameseEngine
     public void Reset()
     {
         _chars.Clear();
+        _rawLog.Clear();
         _rawWord = string.Empty;
         _displayedWord = string.Empty;
         _lockedRaw = false;
+        _explicitUndo = false;
     }
+
+    public bool IsRemappedKey(char ch, GvaSettings settings) =>
+        settings.EnableBracketsViet &&
+        settings.VietnameseMethod == VietnameseInputMethod.Telex &&
+        ch is '[' or '{' or ']' or '}';
 
     public void HandleBackspace()
     {
-        if (_chars.Count > 0)
-            _chars.RemoveAt(_chars.Count - 1);
-        if (_rawWord.Length > 0)
-            _rawWord = _rawWord[..^1];
-        _displayedWord = Render(_chars);
+        _ = HandleBackspaceWithResult();
+    }
+
+    public KeyStrokeResult HandleBackspaceWithResult() =>
+        HandleBackspaceWithResult(_lastModernTone);
+
+    public KeyStrokeResult HandleBackspaceWithResult(bool modernTone)
+    {
+        _lastModernTone = modernTone;
         if (_chars.Count == 0)
+            return KeyStrokeResult.PassThrough;
+
+        string before = _displayedWord;
+        _chars.RemoveAt(_chars.Count - 1);
+        _rawLog.RemoveAll(e => e.OwnerCharIndex >= _chars.Count);
+
+        if (_chars.Count == 0)
+        {
+            _rawLog.Clear();
+            _rawWord = string.Empty;
+            _displayedWord = string.Empty;
             _lockedRaw = false;
+            _explicitUndo = false;
+            return KeyStrokeResult.PassThrough;
+        }
+
+        _explicitUndo = false;
+        if (!_lockedRaw && HasAnyTone())
+            ReapplyTonePosition(modernTone);
+
+        RebuildRawWord();
+        string after = Render(_chars);
+        _displayedWord = after;
+
+        if (before.Length > 0 && after == before[..^1])
+            return KeyStrokeResult.PassThrough;
+
+        return BuildDiff(before);
     }
 
     public KeyStrokeResult ProcessChar(char ch, GvaSettings settings)
     {
+        _lastModernTone = settings.ModernTonePlacement;
         string before = _displayedWord;
-        _rawWord += ch;
+
+        if (settings.EnableBracketsViet && settings.VietnameseMethod == VietnameseInputMethod.Telex &&
+            ch is '[' or '{' or ']' or '}')
+        {
+            return ProcessBracketShortcut(ch, before, settings.ModernTonePlacement);
+        }
 
         if (_lockedRaw)
         {
+            _explicitUndo = false;
             AppendLiteral(ch);
+            RebuildRawWord();
             return BuildDiffOrPass(before);
-        }
-
-        if (settings.EnableBracketsViet && settings.VietnameseMethod == VietnameseInputMethod.Telex)
-        {
-            if (ch is '[' or '{')
-            {
-                _chars.Add(new SyllableChar { BaseChar = 'o', IsUpper = ch == '{', Modifier = 3 });
-                ReapplyTonePosition(settings.ModernTonePlacement);
-                return BuildDiff(before);
-            }
-            if (ch is ']' or '}')
-            {
-                _chars.Add(new SyllableChar { BaseChar = 'u', IsUpper = ch == '}', Modifier = 3 });
-                ReapplyTonePosition(settings.ModernTonePlacement);
-                return BuildDiff(before);
-            }
         }
 
         bool transformed = settings.VietnameseMethod == VietnameseInputMethod.Telex
@@ -109,11 +244,14 @@ public sealed class VietnameseEngine
 
         if (!transformed)
         {
+            _explicitUndo = false;
             AppendLiteral(ch);
+            TryAutoCompoundUoAfterAppend(ch, settings.ModernTonePlacement);
             if (HasAnyTone())
                 ReapplyTonePosition(settings.ModernTonePlacement);
         }
 
+        RebuildRawWord();
         string after = Render(_chars);
         if (after == before + ch)
         {
@@ -129,72 +267,129 @@ public sealed class VietnameseEngine
         if (!settings.EnableEnglishRestore)
             return KeyStrokeResult.PassThrough;
 
+        if (_explicitUndo)
+            return KeyStrokeResult.PassThrough;
+
         if (_displayedWord.Length == 0 || _displayedWord == _rawWord)
             return KeyStrokeResult.PassThrough;
 
         if (IsValidVietnameseSyllable())
             return KeyStrokeResult.PassThrough;
 
-        int backspaces = _displayedWord.Length;
-        string restored = _rawWord + boundaryChar;
-        return KeyStrokeResult.Replace(backspaces, restored);
+        return KeyStrokeResult.Replace(_displayedWord.Length, _rawWord + boundaryChar);
+    }
+
+    private KeyStrokeResult ProcessBracketShortcut(char ch, string before, bool modernTone)
+    {
+        if (_chars.Count > 0 &&
+            _chars[^1].CreatedByBracket &&
+            _chars[^1].SourceBracket == ch)
+        {
+            int idx = _chars.Count - 1;
+            _chars[idx] = new SyllableChar
+            {
+                BaseChar = ch,
+                IsUpper = false
+            };
+            _rawLog.Add(new RawKeystroke(idx, ch));
+            _lockedRaw = true;
+            RebuildRawWord();
+            _explicitUndo = IsExactImmediateUndo();
+            return BuildDiff(before);
+        }
+
+        if (_lockedRaw)
+        {
+            _explicitUndo = false;
+            AppendLiteral(ch);
+            RebuildRawWord();
+            return BuildDiffOrPass(before);
+        }
+
+        _explicitUndo = false;
+        int newIdx = _chars.Count;
+        _chars.Add(new SyllableChar
+        {
+            BaseChar = ch is '[' or '{' ? 'o' : 'u',
+            IsUpper = ch is '{' or '}',
+            Modifier = CharModifier.Horn,
+            CreatedByBracket = true,
+            SourceBracket = ch
+        });
+        _rawLog.Add(new RawKeystroke(newIdx, ch));
+        ReapplyTonePosition(modernTone);
+        RebuildRawWord();
+        return BuildDiff(before);
     }
 
     private bool TryApplyTelex(char ch, GvaSettings settings)
     {
         char lower = char.ToLowerInvariant(ch);
 
-        int tone = lower switch
+        // Standalone-w double-key undo (ww -> w, WW -> W) works even before onset validation.
+        if (lower == 'w' &&
+            _chars.Count > 0 &&
+            _chars[^1].CreatedByStandaloneW &&
+            _chars[^1].BaseChar == 'u' &&
+            _chars[^1].Modifier == CharModifier.Horn)
         {
-            's' => 1,
-            'f' => 2,
-            'r' => 3,
-            'x' => 4,
-            'j' => 5,
-            'z' => -1,
-            _ => 0
+            int idx = _chars.Count - 1;
+            bool wasUpper = _chars[idx].IsUpper;
+            _chars[idx] = new SyllableChar
+            {
+                BaseChar = 'w',
+                IsUpper = wasUpper
+            };
+            _rawLog.Add(new RawKeystroke(idx, ch));
+            _lockedRaw = true;
+            RebuildRawWord();
+            _explicitUndo = IsExactImmediateUndo();
+            return true;
+        }
+
+        if (!HasValidVietnameseStructureSoFar())
+            return false;
+
+        ToneMark tone = lower switch
+        {
+            's' => ToneMark.Acute,
+            'f' => ToneMark.Grave,
+            'r' => ToneMark.Hook,
+            'x' => ToneMark.Tilde,
+            'j' => ToneMark.DotBelow,
+            'z' => ToneMark.Remove,
+            _ => ToneMark.None
         };
-        if (tone != 0 && HasAnyVowel())
+        if (tone != ToneMark.None && HasAnyVowel())
             return ApplyTone(tone, ch, settings.ModernTonePlacement);
 
         if (lower == 'd')
-        {
-            int dIdx = FindFirstChar('d');
-            if (dIdx == 0)
-            {
-                var target = _chars[0];
-                if (target.Modifier == 4)
-                {
-                    target.Modifier = 0;
-                    AppendLiteral(ch);
-                    _lockedRaw = true;
-                    return true;
-                }
-                target.Modifier = 4;
-                return true;
-            }
-            return false;
-        }
+            return ApplyDStroke(ch);
 
         if (lower is 'a' or 'e' or 'o')
         {
             int vIdx = FindLastVowel(lower);
             if (vIdx >= 0)
             {
+                // Preserve Vietnamese oao / oeo triphthongs (ôa and ôe never exist).
+                if (lower == 'o' && HasInterveningVowel(vIdx, 'a', 'e'))
+                    return false;
+
                 var target = _chars[vIdx];
-                if (target.Modifier == 1)
+                if (target.Modifier == CharModifier.Circumflex)
                 {
-                    target.Modifier = 0;
+                    target.Modifier = CharModifier.None;
                     AppendLiteral(ch);
                     _lockedRaw = true;
+                    RebuildRawWord();
+                    _explicitUndo = IsExactImmediateUndo();
                     return true;
                 }
-                if (target.Modifier is 0 or 2 or 3)
-                {
-                    target.Modifier = 1;
-                    ReapplyTonePosition(settings.ModernTonePlacement);
-                    return true;
-                }
+
+                target.Modifier = CharModifier.Circumflex;
+                _rawLog.Add(new RawKeystroke(vIdx, ch));
+                ReapplyTonePosition(settings.ModernTonePlacement);
+                return true;
             }
             return false;
         }
@@ -207,17 +402,20 @@ public sealed class VietnameseEngine
 
     private bool TryApplyVni(char ch, GvaSettings settings)
     {
-        int tone = ch switch
+        if (!HasValidVietnameseStructureSoFar())
+            return false;
+
+        ToneMark tone = ch switch
         {
-            '1' => 1,
-            '2' => 2,
-            '3' => 3,
-            '4' => 4,
-            '5' => 5,
-            '0' => -1,
-            _ => 0
+            '1' => ToneMark.Acute,
+            '2' => ToneMark.Grave,
+            '3' => ToneMark.Hook,
+            '4' => ToneMark.Tilde,
+            '5' => ToneMark.DotBelow,
+            '0' => ToneMark.Remove,
+            _ => ToneMark.None
         };
-        if (tone != 0 && HasAnyVowel())
+        if (tone != ToneMark.None && HasAnyVowel())
             return ApplyTone(tone, ch, settings.ModernTonePlacement);
 
         if (ch == '6')
@@ -226,14 +424,18 @@ public sealed class VietnameseEngine
             if (idx >= 0)
             {
                 var target = _chars[idx];
-                if (target.Modifier == 1)
+                if (target.Modifier == CharModifier.Circumflex)
                 {
-                    target.Modifier = 0;
+                    target.Modifier = CharModifier.None;
                     AppendLiteral(ch);
                     _lockedRaw = true;
+                    RebuildRawWord();
+                    _explicitUndo = IsExactImmediateUndo();
                     return true;
                 }
-                target.Modifier = 1;
+
+                target.Modifier = CharModifier.Circumflex;
+                _rawLog.Add(new RawKeystroke(idx, ch));
                 ReapplyTonePosition(settings.ModernTonePlacement);
                 return true;
             }
@@ -241,7 +443,8 @@ public sealed class VietnameseEngine
         }
 
         if (ch == '7')
-            return ApplyHornOnly(ch, settings.ModernTonePlacement);
+            return TryApplyUoPairHorn(ch, settings.ModernTonePlacement) ||
+                   TryApplySingleHornOrBreve(ch, allowBreve: false, settings.ModernTonePlacement);
 
         if (ch == '8')
         {
@@ -249,14 +452,18 @@ public sealed class VietnameseEngine
             if (idx >= 0)
             {
                 var target = _chars[idx];
-                if (target.Modifier == 2)
+                if (target.Modifier == CharModifier.Breve)
                 {
-                    target.Modifier = 0;
+                    target.Modifier = CharModifier.None;
                     AppendLiteral(ch);
                     _lockedRaw = true;
+                    RebuildRawWord();
+                    _explicitUndo = IsExactImmediateUndo();
                     return true;
                 }
-                target.Modifier = 2;
+
+                target.Modifier = CharModifier.Breve;
+                _rawLog.Add(new RawKeystroke(idx, ch));
                 ReapplyTonePosition(settings.ModernTonePlacement);
                 return true;
             }
@@ -264,108 +471,93 @@ public sealed class VietnameseEngine
         }
 
         if (ch == '9')
-        {
-            int dIdx = FindFirstChar('d');
-            if (dIdx == 0)
-            {
-                var target = _chars[0];
-                if (target.Modifier == 4)
-                {
-                    target.Modifier = 0;
-                    AppendLiteral(ch);
-                    _lockedRaw = true;
-                    return true;
-                }
-                target.Modifier = 4;
-                return true;
-            }
-            return false;
-        }
+            return ApplyDStroke(ch);
 
         return false;
     }
 
-    private bool ApplyHornOrBreve(char literalKey, bool allowStandaloneW, bool modernTone)
+    private bool ApplyDStroke(char literalKey)
     {
-        if (_chars.Count > 0 && _chars[^1].CreatedByStandaloneW && _chars[^1].BaseChar == 'u' && _chars[^1].Modifier == 3)
+        if (_chars.Count == 0 || _chars[0].BaseChar != 'd')
+            return false;
+
+        var target = _chars[0];
+        if (target.Modifier == CharModifier.Stroke)
         {
-            bool wasUpper = _chars[^1].IsUpper;
-            _chars.RemoveAt(_chars.Count - 1);
-            _chars.Add(new SyllableChar { BaseChar = 'w', IsUpper = wasUpper });
+            target.Modifier = CharModifier.None;
+            AppendLiteral(literalKey);
             _lockedRaw = true;
+            RebuildRawWord();
+            _explicitUndo = IsExactImmediateUndo();
             return true;
         }
 
-        int uoIndex = FindUoPairIndex();
-        if (uoIndex >= 0)
+        target.Modifier = CharModifier.Stroke;
+        _rawLog.Add(new RawKeystroke(0, literalKey));
+        return true;
+    }
+
+    private bool ApplyHornOrBreve(char literalKey, bool allowStandaloneW, bool modernTone)
+    {
+        if (TryApplyUoPairHorn(literalKey, modernTone))
+            return true;
+
+        // ua + w -> ưa (except qu + a + w -> quă)
+        int uaIndex = FindPairIndex('u', 'a');
+        if (uaIndex >= 0 && !(uaIndex > 0 && _chars[uaIndex - 1].BaseChar == 'q'))
         {
-            bool isQu = uoIndex > 0 && _chars[uoIndex - 1].BaseChar == 'q';
-            if (!isQu)
+            var uChar = _chars[uaIndex];
+            if (uChar.Modifier == CharModifier.Horn)
             {
-                var uChar = _chars[uoIndex];
-                var oChar = _chars[uoIndex + 1];
-                if (uChar.Modifier == 3 && oChar.Modifier == 3)
-                {
-                    uChar.Modifier = 0;
-                    oChar.Modifier = 0;
-                    AppendLiteral(literalKey);
-                    _lockedRaw = true;
-                    return true;
-                }
-                uChar.Modifier = 3;
-                oChar.Modifier = 3;
-                ReapplyTonePosition(modernTone);
+                uChar.Modifier = CharModifier.None;
+                AppendLiteral(literalKey);
+                _lockedRaw = true;
+                RebuildRawWord();
+                _explicitUndo = IsExactImmediateUndo();
                 return true;
             }
+
+            uChar.Modifier = CharModifier.Horn;
+            _rawLog.Add(new RawKeystroke(uaIndex, literalKey));
+            ReapplyTonePosition(modernTone);
+            return true;
         }
 
         int oaIndex = FindPairIndex('o', 'a');
         if (oaIndex >= 0)
         {
             var aChar = _chars[oaIndex + 1];
-            if (aChar.Modifier == 2)
+            if (aChar.Modifier == CharModifier.Breve)
             {
-                aChar.Modifier = 0;
+                aChar.Modifier = CharModifier.None;
                 AppendLiteral(literalKey);
                 _lockedRaw = true;
+                RebuildRawWord();
+                _explicitUndo = IsExactImmediateUndo();
                 return true;
             }
-            aChar.Modifier = 2;
+
+            aChar.Modifier = CharModifier.Breve;
+            _rawLog.Add(new RawKeystroke(oaIndex + 1, literalKey));
             ReapplyTonePosition(modernTone);
             return true;
         }
 
-        for (int i = _chars.Count - 1; i >= 0; i--)
-        {
-            var c = _chars[i];
-            if (c.BaseChar == 'u' && i > 0 && _chars[i - 1].BaseChar == 'q' && i + 1 < _chars.Count && _chars[i + 1].IsVowel)
-                continue;
+        if (TryApplySingleHornOrBreve(literalKey, allowBreve: true, modernTone))
+            return true;
 
-            if (c.BaseChar is 'a' or 'o' or 'u')
-            {
-                int desiredMod = c.BaseChar == 'a' ? 2 : 3;
-                if (c.Modifier == desiredMod)
-                {
-                    c.Modifier = 0;
-                    AppendLiteral(literalKey);
-                    _lockedRaw = true;
-                    return true;
-                }
-                c.Modifier = desiredMod;
-                ReapplyTonePosition(modernTone);
-                return true;
-            }
-        }
-
-        if (allowStandaloneW)
+        // Standalone w -> ư only when no vowel precedes it (or right after "gi" onset).
+        if (allowStandaloneW && (!HasAnyVowel() || IsExactGiOnset()))
         {
+            int newIdx = _chars.Count;
             _chars.Add(new SyllableChar
             {
                 BaseChar = 'u',
                 IsUpper = char.IsUpper(literalKey),
-                Modifier = 3,
+                Modifier = CharModifier.Horn,
                 CreatedByStandaloneW = true
             });
+            _rawLog.Add(new RawKeystroke(newIdx, literalKey));
             ReapplyTonePosition(modernTone);
             return true;
         }
@@ -373,59 +565,136 @@ public sealed class VietnameseEngine
         return false;
     }
 
-    private bool ApplyHornOnly(char literalKey, bool modernTone)
+    private bool TryApplyUoPairHorn(char literalKey, bool modernTone)
     {
-        int uoIndex = FindUoPairIndex();
-        if (uoIndex >= 0 && !(uoIndex > 0 && _chars[uoIndex - 1].BaseChar == 'q'))
+        int uoIndex = FindPairIndex('u', 'o');
+        if (uoIndex < 0 || (uoIndex > 0 && _chars[uoIndex - 1].BaseChar == 'q'))
+            return false;
+
+        var uChar = _chars[uoIndex];
+        var oChar = _chars[uoIndex + 1];
+        bool hasTrailing = uoIndex + 1 < _chars.Count - 1;
+
+        if (uChar.Modifier == CharModifier.Horn && oChar.Modifier == CharModifier.Horn)
         {
-            var uChar = _chars[uoIndex];
-            var oChar = _chars[uoIndex + 1];
-            if (uChar.Modifier == 3 && oChar.Modifier == 3)
-            {
-                uChar.Modifier = 0;
-                oChar.Modifier = 0;
-                AppendLiteral(literalKey);
-                _lockedRaw = true;
-                return true;
-            }
-            uChar.Modifier = 3;
-            oChar.Modifier = 3;
+            uChar.Modifier = CharModifier.None;
+            oChar.Modifier = CharModifier.None;
+            AppendLiteral(literalKey);
+            _lockedRaw = true;
+            RebuildRawWord();
+            _explicitUndo = IsExactImmediateUndo();
+            return true;
+        }
+
+        if (uChar.Modifier == CharModifier.None && oChar.Modifier == CharModifier.Horn && !hasTrailing)
+        {
+            oChar.Modifier = CharModifier.None;
+            AppendLiteral(literalKey);
+            _lockedRaw = true;
+            RebuildRawWord();
+            _explicitUndo = IsExactImmediateUndo();
+            return true;
+        }
+
+        if (uChar.Modifier == CharModifier.Horn && oChar.Modifier == CharModifier.None)
+        {
+            oChar.Modifier = CharModifier.Horn;
+            _rawLog.Add(new RawKeystroke(uoIndex + 1, literalKey));
             ReapplyTonePosition(modernTone);
             return true;
         }
 
+        if (hasTrailing)
+        {
+            uChar.Modifier = CharModifier.Horn;
+            oChar.Modifier = CharModifier.Horn;
+        }
+        else
+        {
+            // Open syllable (thuơ, thuở, huơ, khuơ): horn only 'o' until a coda/glide follows.
+            oChar.Modifier = CharModifier.Horn;
+        }
+
+        _rawLog.Add(new RawKeystroke(uoIndex + 1, literalKey));
+        ReapplyTonePosition(modernTone);
+        return true;
+    }
+
+    private bool TryApplySingleHornOrBreve(char literalKey, bool allowBreve, bool modernTone)
+    {
         for (int i = _chars.Count - 1; i >= 0; i--)
         {
             var c = _chars[i];
-            if (c.BaseChar == 'u' && i > 0 && _chars[i - 1].BaseChar == 'q' && i + 1 < _chars.Count && _chars[i + 1].IsVowel)
+            if (c.BaseChar == 'u' && i > 0 && _chars[i - 1].BaseChar == 'q')
                 continue;
 
-            if (c.BaseChar is 'o' or 'u')
+            bool matches = allowBreve
+                ? c.BaseChar is 'a' or 'o' or 'u'
+                : c.BaseChar is 'o' or 'u';
+            if (!matches)
+                continue;
+
+            CharModifier desired = c.BaseChar == 'a' ? CharModifier.Breve : CharModifier.Horn;
+            if (c.Modifier == desired)
             {
-                if (c.Modifier == 3)
-                {
-                    c.Modifier = 0;
-                    AppendLiteral(literalKey);
-                    _lockedRaw = true;
-                    return true;
-                }
-                c.Modifier = 3;
-                ReapplyTonePosition(modernTone);
+                c.Modifier = CharModifier.None;
+                AppendLiteral(literalKey);
+                _lockedRaw = true;
+                RebuildRawWord();
+                _explicitUndo = IsExactImmediateUndo();
                 return true;
             }
+
+            c.Modifier = desired;
+            _rawLog.Add(new RawKeystroke(i, literalKey));
+            ReapplyTonePosition(modernTone);
+            return true;
         }
 
         return false;
     }
 
-    private bool ApplyTone(int newTone, char literalKey, bool modernTone)
+    private void TryAutoCompoundUoAfterAppend(char appendedChar, bool modernTone)
     {
-        int existingTone = GetCurrentTone();
-        if (newTone == -1)
+        if (char.ToLowerInvariant(appendedChar) is not ('c' or 'm' or 'n' or 'p' or 't' or 'i' or 'u'))
+            return;
+
+        int uoIndex = FindPairIndex('u', 'o');
+        if (uoIndex < 0 || uoIndex + 2 != _chars.Count - 1)
+            return;
+        if (uoIndex > 0 && _chars[uoIndex - 1].BaseChar == 'q')
+            return;
+
+        var uChar = _chars[uoIndex];
+        var oChar = _chars[uoIndex + 1];
+
+        // uơ + coda/glide -> ươ (e.g. thuowng -> thương, huowu -> hươu)
+        if (uChar.Modifier == CharModifier.None && oChar.Modifier == CharModifier.Horn)
         {
-            if (existingTone == 0)
+            uChar.Modifier = CharModifier.Horn;
+            ReapplyTonePosition(modernTone);
+            return;
+        }
+
+        // ưo + coda/glide -> ươ when ư came from explicit u+w / u+7 (not standalone w like "won")
+        if (uChar.Modifier == CharModifier.Horn &&
+            !uChar.CreatedByStandaloneW &&
+            oChar.Modifier == CharModifier.None)
+        {
+            oChar.Modifier = CharModifier.Horn;
+            ReapplyTonePosition(modernTone);
+        }
+    }
+
+    private bool ApplyTone(ToneMark newTone, char literalKey, bool modernTone)
+    {
+        ToneMark existingTone = GetCurrentTone();
+        if (newTone == ToneMark.Remove)
+        {
+            if (existingTone == ToneMark.None)
                 return false;
             ClearAllTones();
+            _rawLog.Add(new RawKeystroke(_chars.Count - 1, literalKey));
             return true;
         }
 
@@ -434,6 +703,8 @@ public sealed class VietnameseEngine
             ClearAllTones();
             AppendLiteral(literalKey);
             _lockedRaw = true;
+            RebuildRawWord();
+            _explicitUndo = IsExactImmediateUndo();
             return true;
         }
 
@@ -443,13 +714,14 @@ public sealed class VietnameseEngine
             return false;
 
         _chars[targetIndex].Tone = newTone;
+        _rawLog.Add(new RawKeystroke(_chars.Count - 1, literalKey));
         return true;
     }
 
     private void ReapplyTonePosition(bool modernTone)
     {
-        int tone = GetCurrentTone();
-        if (tone == 0)
+        ToneMark tone = GetCurrentTone();
+        if (tone == ToneMark.None)
             return;
 
         ClearAllTones();
@@ -460,8 +732,25 @@ public sealed class VietnameseEngine
 
     private int FindToneTargetIndex(bool modernTone)
     {
-        List<int> vowels = [];
+        int firstVowel = -1;
+        int lastVowel = -1;
         for (int i = 0; i < _chars.Count; i++)
+        {
+            if (_chars[i].IsVowel)
+            {
+                if (firstVowel < 0) firstVowel = i;
+                lastVowel = i;
+            }
+        }
+
+        if (firstVowel < 0)
+            return -1;
+
+        int vowelCount = lastVowel - firstVowel + 1;
+        int nucleusStart = GetNucleusStart(firstVowel, vowelCount);
+
+        List<int> vowels = [];
+        for (int i = nucleusStart; i <= lastVowel; i++)
         {
             if (_chars[i].IsVowel)
                 vowels.Add(i);
@@ -469,23 +758,13 @@ public sealed class VietnameseEngine
 
         if (vowels.Count == 0)
             return -1;
-
-        if (vowels.Count >= 2)
-        {
-            int first = vowels[0];
-            if (_chars[first].BaseChar == 'u' && first > 0 && _chars[first - 1].BaseChar == 'q')
-                vowels.RemoveAt(0);
-            else if (_chars[first].BaseChar == 'i' && first > 0 && _chars[first - 1].BaseChar == 'g')
-                vowels.RemoveAt(0);
-        }
-
         if (vowels.Count == 1)
             return vowels[0];
 
         int modifiedIdx = -1;
         foreach (int idx in vowels)
         {
-            if (_chars[idx].Modifier is 1 or 2 or 3)
+            if (_chars[idx].Modifier is CharModifier.Circumflex or CharModifier.Breve or CharModifier.Horn)
                 modifiedIdx = idx;
         }
         if (modifiedIdx >= 0)
@@ -494,19 +773,18 @@ public sealed class VietnameseEngine
         if (vowels.Count >= 3)
             return vowels[1];
 
-        int v0 = vowels[0];
-        int v1 = vowels[1];
-        bool hasCoda = v1 < _chars.Count - 1;
+        int firstIdx = vowels[0];
+        int secondIdx = vowels[1];
+        bool hasCoda = secondIdx < _chars.Count - 1;
         if (hasCoda)
-            return v1;
+            return secondIdx;
 
-        char c0 = _chars[v0].BaseChar;
-        char c1 = _chars[v1].BaseChar;
+        char firstBase = _chars[firstIdx].BaseChar;
+        char secondBase = _chars[secondIdx].BaseChar;
+        if ((firstBase == 'o' && secondBase is 'a' or 'e') || (firstBase == 'u' && secondBase == 'y'))
+            return modernTone ? secondIdx : firstIdx;
 
-        if ((c0 == 'o' && c1 is 'a' or 'e') || (c0 == 'u' && c1 == 'y'))
-            return modernTone ? v1 : v0;
-
-        return v0;
+        return firstIdx;
     }
 
     public bool IsValidVietnameseSyllable()
@@ -514,9 +792,153 @@ public sealed class VietnameseEngine
         if (_chars.Count == 0)
             return true;
 
+        if (_chars.Any(c => c.BaseChar is 'f' or 'j' or 'w' or 'z' || !char.IsLetter(c.BaseChar)))
+            return false;
+
+        if (!TryLocateVowelSpan(out int firstVowel, out int lastVowel))
+            return false;
+
+        int vowelCount = lastVowel - firstVowel + 1;
+        if (vowelCount > 3)
+            return false;
+
+        int nucleusStart = GetNucleusStart(firstVowel, vowelCount);
+        string onset = BuildOnset(nucleusStart);
+        if (!ValidOnsets.Contains(onset))
+            return false;
+
+        string coda = BuildCoda(lastVowel);
+        if (!ValidCodas.Contains(coda))
+            return false;
+
+        if (StopCodas.Contains(coda))
+        {
+            ToneMark tone = GetCurrentTone();
+            if (tone is not (ToneMark.Acute or ToneMark.DotBelow))
+                return false;
+        }
+
+        string rhyme = BuildUnmarkedRhyme(nucleusStart, lastVowel);
+        if (!IsValidOnsetRhymeCombination(onset, rhyme, coda))
+            return false;
+
+        return IsValidRhymeAndCoda(onset, rhyme, coda);
+    }
+
+    private bool HasValidVietnameseStructureSoFar()
+    {
+        if (_chars.Count == 0)
+            return true;
+
         int firstVowel = -1;
         int lastVowel = -1;
+        for (int i = 0; i < _chars.Count; i++)
+        {
+            if (_chars[i].IsVowel)
+            {
+                if (firstVowel < 0) firstVowel = i;
+                lastVowel = i;
+            }
+        }
 
+        if (firstVowel < 0)
+        {
+            string partialOnset = BuildOnset(_chars.Count);
+            return ValidOnsets.Contains(partialOnset) || partialOnset == "q";
+        }
+
+        for (int i = firstVowel; i <= lastVowel; i++)
+        {
+            if (!_chars[i].IsVowel)
+                return false;
+        }
+
+        int vowelCount = lastVowel - firstVowel + 1;
+        int nucleusStart = GetNucleusStart(firstVowel, vowelCount);
+        string onset = BuildOnset(nucleusStart);
+        if (!ValidOnsets.Contains(onset))
+            return false;
+
+        string coda = BuildCoda(lastVowel);
+        return ValidCodas.Contains(coda);
+    }
+
+    private bool IsValidOnsetRhymeCombination(string onset, string rhyme, string coda)
+    {
+        if (rhyme.Length == 0)
+            return false;
+
+        char firstRhymeChar = rhyme[0];
+        bool isFrontVowel = firstRhymeChar is 'e' or 'ê' or 'i' or 'y';
+        bool isLabialMedial = LabialMedialRhymes.Contains(rhyme);
+
+        switch (onset)
+        {
+            case "c":
+                if (isFrontVowel || isLabialMedial)
+                    return false;
+                break;
+            case "k":
+                if (!isFrontVowel || isLabialMedial)
+                    return false;
+                break;
+            case "gh":
+            case "ngh":
+                if (firstRhymeChar is not ('e' or 'ê' or 'i'))
+                    return false;
+                break;
+            case "g":
+                if (firstRhymeChar is 'e' or 'ê' or 'y')
+                    return false;
+                break;
+            case "ng":
+                if (isFrontVowel)
+                    return false;
+                break;
+            case "b":
+                if (isLabialMedial && !(rhyme == "uy" && coda.Length > 0))
+                    return false;
+                break;
+            case "m":
+            case "ph":
+            case "v":
+            case "p":
+                if (isLabialMedial)
+                    return false;
+                break;
+        }
+
+        return true;
+    }
+
+    private static bool IsValidRhymeAndCoda(string onset, string rhyme, string coda)
+    {
+        // Special orthographic fusions with qu- and gi-:
+        // qu + y + (ch/nh/p/t) = quỳnh, quýt, quỵt, quých, quỵp; qu + yu = quỵu
+        if (onset == "qu")
+        {
+            if (rhyme == "y")
+                return coda.Length == 0 || coda is "ch" or "n" or "nh" or "p" or "t";
+            if (rhyme == "yu")
+                return coda.Length == 0;
+        }
+
+        // gi + ê + (c/ng) represents fused gi + iê (giếng, giềng, giêng, giếc)
+        if (onset == "gi" && rhyme == "ê" && coda is "c" or "ng")
+            return true;
+
+        if (!ValidRhymes.TryGetValue(rhyme, out var rule))
+            return false;
+
+        return coda.Length == 0
+            ? rule.AllowOpen
+            : Array.IndexOf(rule.AllowedCodas, coda) >= 0;
+    }
+
+    private bool TryLocateVowelSpan(out int firstVowel, out int lastVowel)
+    {
+        firstVowel = -1;
+        lastVowel = -1;
         for (int i = 0; i < _chars.Count; i++)
         {
             if (_chars[i].IsVowel)
@@ -535,57 +957,102 @@ public sealed class VietnameseEngine
                 return false;
         }
 
-        int vowelCount = lastVowel - firstVowel + 1;
-        if (vowelCount > 3)
-            return false;
+        return true;
+    }
 
-        int nucleusStart = firstVowel;
-        if (vowelCount >= 2)
+    private int GetNucleusStart(int firstVowel, int vowelCount)
+    {
+        if (vowelCount >= 2 && firstVowel == 1)
         {
-            if (_chars[firstVowel].BaseChar == 'u' && firstVowel == 1 && _chars[0].BaseChar == 'q')
-                nucleusStart = firstVowel + 1;
-            else if (_chars[firstVowel].BaseChar == 'i' && firstVowel == 1 && _chars[0].BaseChar == 'g')
-                nucleusStart = firstVowel + 1;
+            if (_chars[firstVowel].BaseChar == 'u' && _chars[0].BaseChar == 'q')
+                return firstVowel + 1;
+            if (_chars[firstVowel].BaseChar == 'i' && _chars[0].BaseChar == 'g')
+                return firstVowel + 1;
         }
 
-        var onsetSb = new StringBuilder();
+        return firstVowel;
+    }
+
+    private string BuildOnset(int nucleusStart)
+    {
+        var sb = new StringBuilder(nucleusStart);
         for (int i = 0; i < nucleusStart; i++)
         {
-            if (_chars[i].BaseChar == 'd' && _chars[i].Modifier == 4)
-                onsetSb.Append('đ');
-            else
-                onsetSb.Append(_chars[i].BaseChar);
+            sb.Append(_chars[i].BaseChar == 'd' && _chars[i].Modifier == CharModifier.Stroke
+                ? 'đ'
+                : _chars[i].BaseChar);
         }
-        if (!ValidOnsets.Contains(onsetSb.ToString()))
-            return false;
+        return sb.ToString();
+    }
 
-        var codaSb = new StringBuilder();
+    private string BuildCoda(int lastVowel)
+    {
+        var sb = new StringBuilder(_chars.Count - lastVowel);
         for (int i = lastVowel + 1; i < _chars.Count; i++)
-            codaSb.Append(_chars[i].BaseChar);
-        string coda = codaSb.ToString();
-        if (!ValidCodas.Contains(coda))
-            return false;
+            sb.Append(_chars[i].BaseChar);
+        return sb.ToString();
+    }
 
-        if (StopCodas.Contains(coda))
+    private string BuildUnmarkedRhyme(int nucleusStart, int lastVowel)
+    {
+        var sb = new StringBuilder(lastVowel - nucleusStart + 1);
+        for (int i = nucleusStart; i <= lastVowel; i++)
         {
-            int tone = GetCurrentTone();
-            if (tone is not (1 or 5))
-                return false;
+            var c = _chars[i];
+            if (VowelMap.TryGetValue((c.BaseChar, c.Modifier), out string? table))
+                sb.Append(table[0]);
+            else
+                sb.Append(c.BaseChar);
         }
+        return sb.ToString();
+    }
 
-        if (_chars.Any(c => c.BaseChar is 'f' or 'j' or 'w' or 'z'))
+    private bool IsExactImmediateUndo()
+    {
+        if (_rawWord.Length < 2)
             return false;
 
-        return true;
+        string displayed = Render(_chars);
+        return char.ToLowerInvariant(_rawWord[^1]) == char.ToLowerInvariant(_rawWord[^2]) &&
+               string.Equals(displayed, _rawWord[..^1], StringComparison.Ordinal);
+    }
+
+    private bool IsExactGiOnset() =>
+        _chars.Count == 2 && _chars[0].BaseChar == 'g' && _chars[1].BaseChar == 'i';
+
+    private bool HasInterveningVowel(int startIdx, char v1, char v2)
+    {
+        for (int i = startIdx + 1; i < _chars.Count; i++)
+        {
+            if (_chars[i].BaseChar == v1 || _chars[i].BaseChar == v2)
+                return true;
+        }
+        return false;
     }
 
     private void AppendLiteral(char ch)
     {
+        int newIdx = _chars.Count;
         _chars.Add(new SyllableChar
         {
             BaseChar = char.ToLowerInvariant(ch),
             IsUpper = char.IsUpper(ch)
         });
+        _rawLog.Add(new RawKeystroke(newIdx, ch));
+    }
+
+    private void RebuildRawWord()
+    {
+        if (_rawLog.Count == 0)
+        {
+            _rawWord = string.Empty;
+            return;
+        }
+
+        var sb = new StringBuilder(_rawLog.Count);
+        foreach (var entry in _rawLog)
+            sb.Append(entry.Key);
+        _rawWord = sb.ToString();
     }
 
     private KeyStrokeResult BuildDiffOrPass(string before)
@@ -601,13 +1068,13 @@ public sealed class VietnameseEngine
     {
         string after = Render(_chars);
         _displayedWord = after;
-        int lcp = 0;
-        int max = Math.Min(before.Length, after.Length);
-        while (lcp < max && before[lcp] == after[lcp])
-            lcp++;
+        int commonPrefixLength = 0;
+        int maxLen = Math.Min(before.Length, after.Length);
+        while (commonPrefixLength < maxLen && before[commonPrefixLength] == after[commonPrefixLength])
+            commonPrefixLength++;
 
-        int backspaces = before.Length - lcp;
-        string suffix = after[lcp..];
+        int backspaces = before.Length - commonPrefixLength;
+        string suffix = after[commonPrefixLength..];
         return KeyStrokeResult.Replace(backspaces, suffix);
     }
 
@@ -617,13 +1084,13 @@ public sealed class VietnameseEngine
         foreach (var c in chars)
         {
             char rendered;
-            if (c.BaseChar == 'd' && c.Modifier == 4)
+            if (c.BaseChar == 'd' && c.Modifier == CharModifier.Stroke)
             {
                 rendered = c.IsUpper ? 'Đ' : 'đ';
             }
             else if (VowelMap.TryGetValue((c.BaseChar, c.Modifier), out string? table))
             {
-                rendered = table[c.Tone];
+                rendered = table[(int)c.Tone];
                 if (c.IsUpper)
                     rendered = char.ToUpperInvariant(rendered);
             }
@@ -637,23 +1104,13 @@ public sealed class VietnameseEngine
     }
 
     private bool HasAnyVowel() => _chars.Any(c => c.IsVowel);
-    private bool HasAnyTone() => _chars.Any(c => c.Tone != 0);
-    private int GetCurrentTone() => _chars.FirstOrDefault(c => c.Tone != 0)?.Tone ?? 0;
+    private bool HasAnyTone() => _chars.Any(c => c.Tone != ToneMark.None);
+    private ToneMark GetCurrentTone() => _chars.FirstOrDefault(c => c.Tone != ToneMark.None)?.Tone ?? ToneMark.None;
 
     private void ClearAllTones()
     {
         foreach (var c in _chars)
-            c.Tone = 0;
-    }
-
-    private int FindFirstChar(char lowerBase)
-    {
-        for (int i = 0; i < _chars.Count; i++)
-        {
-            if (_chars[i].BaseChar == lowerBase)
-                return i;
-        }
-        return -1;
+            c.Tone = ToneMark.None;
     }
 
     private int FindLastVowel(char lowerBase)
@@ -675,8 +1132,6 @@ public sealed class VietnameseEngine
         }
         return -1;
     }
-
-    private int FindUoPairIndex() => FindPairIndex('u', 'o');
 
     private int FindPairIndex(char first, char second)
     {

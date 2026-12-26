@@ -11,6 +11,7 @@ using GVAKey.Core.Models;
 using GVAKey.Core.Services;
 using Application = System.Windows.Application;
 using Clipboard = System.Windows.Clipboard;
+using DataObject = System.Windows.DataObject;
 
 namespace GVAKey.App;
 
@@ -18,20 +19,26 @@ public partial class App : Application
 {
     private const string MutexName = @"Local\GVAKey_SingleInstance_Mutex";
     private const string ShowEventName = @"Local\GVAKey_ShowWindow_Event";
+    private const string ElevatedRelaunchArg = "--elevated-relaunch";
 
     private Mutex? _instanceMutex;
+    private bool _ownsMutex;
     private EventWaitHandle? _showEvent;
     private RegisteredWaitHandle? _showWaitHandle;
+    private bool _isShuttingDown;
+    private bool _cleanupDone;
+    private bool _isQaMode;
+    private bool _quickLookupCapturing;
 
     private GvaSettings _settings = new();
-    private GermanDictionaryService _dictionary = null!;
-    private TtsService _tts = null!;
-    private KeyboardHookService _hook = null!;
-    private TrayIconService _tray = null!;
-    private OsdWindow _osd = null!;
-    private CharBarWindow _charBar = null!;
-    private QuickLookupWindow _quickLookup = null!;
-    private MainWindow _mainWindow = null!;
+    private GermanDictionaryService? _dictionary;
+    private TtsService? _tts;
+    private KeyboardHookService? _hook;
+    private TrayIconService? _tray;
+    private OsdWindow? _osd;
+    private CharBarWindow? _charBar;
+    private QuickLookupWindow? _quickLookup;
+    private MainWindow? _mainWindow;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -40,19 +47,28 @@ public partial class App : Application
         // Automated visual QA screenshot mode — skips global hooks, tray, and single-instance lock.
         if (e.Args.Length >= 2 && string.Equals(e.Args[0], "--screenshot-qa", StringComparison.OrdinalIgnoreCase))
         {
+            _isQaMode = true;
             RunScreenshotQa(e.Args[1]);
             return;
         }
 
-        _instanceMutex = new Mutex(true, MutexName, out bool isFirstInstance);
-        if (!isFirstInstance)
+        bool isElevatedRelaunch = e.Args.Any(
+            a => string.Equals(a, ElevatedRelaunchArg, StringComparison.OrdinalIgnoreCase));
+
+        if (!TryAcquireSingleInstanceMutex(isElevatedRelaunch))
         {
             try
             {
                 using var existing = EventWaitHandle.OpenExisting(ShowEventName);
                 existing.Set();
             }
-            catch { }
+            catch (WaitHandleCannotBeOpenedException)
+            {
+            }
+            catch (UnauthorizedAccessException)
+            {
+            }
+
             Shutdown(0);
             return;
         }
@@ -60,7 +76,11 @@ public partial class App : Application
         _showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ShowEventName);
         _showWaitHandle = ThreadPool.RegisterWaitForSingleObject(
             _showEvent,
-            (_, _) => Dispatcher.BeginInvoke(ShowMainWindow),
+            (_, _) =>
+            {
+                if (!_isShuttingDown)
+                    Dispatcher.BeginInvoke(ShowMainWindow);
+            },
             null,
             Timeout.Infinite,
             executeOnlyOnce: false);
@@ -74,26 +94,54 @@ public partial class App : Application
         _quickLookup = new QuickLookupWindow(_dictionary, _tts);
         _tray = new TrayIconService();
 
-        _mainWindow = new MainWindow(_settings, _hook, _dictionary, _tts, _charBar, _quickLookup, ExitApplication);
+        _mainWindow = new MainWindow(
+            _settings,
+            _hook,
+            _dictionary,
+            _tts,
+            _charBar,
+            _quickLookup,
+            ExitApplication,
+            RestartAsAdministrator);
         MainWindow = _mainWindow;
 
-        _hook.ModeChanged += mode => Dispatcher.BeginInvoke(() => OnModeChanged(mode));
-        _hook.KeycapTriggered += ch => Dispatcher.BeginInvoke(() => _mainWindow.HighlightKeycap(ch));
-        _hook.QuickLookupRequested += () => Dispatcher.BeginInvoke(OpenQuickLookupWithSelection);
-        _hook.CharBarToggleRequested += () => Dispatcher.BeginInvoke(ToggleCharBar);
+        _hook.ModeChanged += mode =>
+        {
+            if (!_isShuttingDown)
+                Dispatcher.BeginInvoke(() => OnModeChanged(mode));
+        };
+        _hook.KeycapTriggered += ch =>
+        {
+            if (!_isShuttingDown && _mainWindow is { CanHighlightKeycaps: true } mw)
+                Dispatcher.BeginInvoke(() => mw.HighlightKeycap(ch));
+        };
+        _hook.QuickLookupRequested += () =>
+        {
+            if (!_isShuttingDown)
+                Dispatcher.BeginInvoke(() => _ = OpenQuickLookupAsync(captureSelection: true));
+        };
+        _hook.CharBarToggleRequested += () =>
+        {
+            if (!_isShuttingDown)
+                Dispatcher.BeginInvoke(ToggleCharBar);
+        };
 
         _tray.ModeSelected += mode => Dispatcher.BeginInvoke(() =>
         {
+            if (_isShuttingDown || _hook is null)
+                return;
             _hook.SetMode(mode);
             SettingsStore.Save(_settings);
         });
         _tray.CycleRequested += () => Dispatcher.BeginInvoke(() =>
         {
+            if (_isShuttingDown || _hook is null)
+                return;
             _hook.CycleMode();
             SettingsStore.Save(_settings);
         });
         _tray.OpenMainRequested += () => Dispatcher.BeginInvoke(ShowMainWindow);
-        _tray.QuickLookupRequested += () => Dispatcher.BeginInvoke(OpenQuickLookupWithSelection);
+        _tray.QuickLookupRequested += () => Dispatcher.BeginInvoke(() => _ = OpenQuickLookupAsync(captureSelection: false));
         _tray.CharBarRequested += () => Dispatcher.BeginInvoke(ToggleCharBar);
         _tray.ExitRequested += () => Dispatcher.BeginInvoke(ExitApplication);
 
@@ -104,16 +152,106 @@ public partial class App : Application
             ShowMainWindow();
     }
 
+    protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
+    {
+        CleanupResources();
+        base.OnSessionEnding(e);
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        CleanupResources();
+        base.OnExit(e);
+    }
+
+    private bool TryAcquireSingleInstanceMutex(bool isElevatedRelaunch)
+    {
+        var mutex = new Mutex(initiallyOwned: false, MutexName);
+        int maxAttempts = isElevatedRelaunch ? 25 : 2;
+        int waitMs = isElevatedRelaunch ? 100 : 50;
+
+        for (int attempt = 0; attempt < maxAttempts; attempt++)
+        {
+            try
+            {
+                if (mutex.WaitOne(attempt == 0 && !isElevatedRelaunch ? 0 : waitMs, exitContext: false))
+                {
+                    _instanceMutex = mutex;
+                    _ownsMutex = true;
+                    return true;
+                }
+            }
+            catch (AbandonedMutexException)
+            {
+                _instanceMutex = mutex;
+                _ownsMutex = true;
+                return true;
+            }
+        }
+
+        mutex.Dispose();
+        return false;
+    }
+
+    private bool RestartAsAdministrator()
+    {
+        if (_isShuttingDown)
+            return false;
+
+        _mainWindow?.FlushPendingSaves();
+        SettingsStore.Save(_settings);
+
+        // Release mutex ownership before spawning the elevated instance so it can acquire immediately.
+        if (_instanceMutex is not null && _ownsMutex)
+        {
+            try
+            {
+                _instanceMutex.ReleaseMutex();
+                _ownsMutex = false;
+            }
+            catch (ApplicationException)
+            {
+            }
+        }
+
+        if (StartupAndElevationService.RestartAsAdministrator(ElevatedRelaunchArg))
+        {
+            ExitApplication();
+            return true;
+        }
+
+        // User cancelled UAC or launch failed — re-acquire mutex to preserve single-instance guard.
+        if (_instanceMutex is not null && !_ownsMutex)
+        {
+            try
+            {
+                _ownsMutex = _instanceMutex.WaitOne(0, exitContext: false);
+            }
+            catch (AbandonedMutexException)
+            {
+                _ownsMutex = true;
+            }
+        }
+
+        return false;
+    }
+
     private void OnModeChanged(InputMode mode)
     {
-        _tray.UpdateMode(mode);
-        _mainWindow.SyncModeUi(mode);
+        if (_isShuttingDown)
+            return;
+
+        _tray?.UpdateMode(mode);
+        _mainWindow?.SyncModeUi(mode);
         if (_settings.ShowOsdOnSwitch)
-            _osd.ShowMode(mode, _settings);
+            _osd?.ShowMode(mode, _settings);
     }
 
     private void ShowMainWindow()
     {
+        if (_isShuttingDown || _mainWindow is null)
+            return;
+
         if (!_mainWindow.IsVisible)
             _mainWindow.Show();
         if (_mainWindow.WindowState == WindowState.Minimized)
@@ -123,54 +261,191 @@ public partial class App : Application
 
     private void ToggleCharBar()
     {
+        if (_isShuttingDown || _charBar is null)
+            return;
+
         if (_charBar.IsVisible)
             _charBar.HideAnimated();
         else
             _charBar.ShowAnimated();
     }
 
-    private void OpenQuickLookupWithSelection()
+    private async Task OpenQuickLookupAsync(bool captureSelection)
     {
+        if (_isShuttingDown || _quickLookup is null)
+            return;
+
+        if (!captureSelection)
+        {
+            _quickLookup.OpenWithQuery(string.Empty);
+            return;
+        }
+
+        if (_quickLookupCapturing)
+            return;
+
+        _quickLookupCapturing = true;
         string captured = string.Empty;
+        bool hasText = false;
+        string previousText = string.Empty;
+        bool sentinelWritten = false;
+
         try
         {
-            bool hadText = Clipboard.ContainsText();
-            string previousText = hadText ? Clipboard.GetText() : string.Empty;
-            string sentinel = $"__GVAKEY_SENTINEL_{Guid.NewGuid():N}__";
-            Clipboard.SetText(sentinel);
-            NativeMethods.SendCtrlC();
-            Thread.Sleep(75);
-            string current = Clipboard.ContainsText() ? Clipboard.GetText() : string.Empty;
-            if (!string.Equals(current, sentinel, StringComparison.Ordinal))
-                captured = current;
+            try
+            {
+                hasText = Clipboard.ContainsText();
+                bool hasNonText =
+                    Clipboard.ContainsImage() ||
+                    Clipboard.ContainsFileDropList() ||
+                    Clipboard.ContainsAudio();
 
-            if (hadText)
-                Clipboard.SetText(previousText);
-            else
-                Clipboard.Clear();
+                if (!hasNonText && !hasText)
+                {
+                    var existingObj = Clipboard.GetDataObject();
+                    var formats = existingObj?.GetFormats();
+                    if (formats is { Length: > 0 })
+                        hasNonText = true;
+                }
+
+                // Preserve non-text clipboard items (images, Explorer files, etc.) without overwriting.
+                if (hasNonText)
+                {
+                    if (!_isShuttingDown)
+                        _quickLookup.OpenWithQuery(string.Empty);
+                    return;
+                }
+
+                previousText = hasText ? Clipboard.GetText() : string.Empty;
+                string sentinel = $"__GVAKEY_SENTINEL_{Guid.NewGuid():N}__";
+                SetClipboardTextNoHistory(sentinel);
+                sentinelWritten = true;
+
+                NativeMethods.SendCtrlC();
+                await Task.Delay(80);
+
+                if (!_isShuttingDown)
+                {
+                    string current = Clipboard.ContainsText() ? Clipboard.GetText() : string.Empty;
+                    if (!string.Equals(current, sentinel, StringComparison.Ordinal))
+                        captured = current;
+                }
+            }
+            catch (ExternalException)
+            {
+                // Clipboard temporarily locked by another process — open empty popup safely.
+            }
+            finally
+            {
+                if (sentinelWritten)
+                {
+                    for (int attempt = 0; attempt < 4; attempt++)
+                    {
+                        try
+                        {
+                            if (hasText)
+                                SetClipboardTextNoHistory(previousText);
+                            else
+                                Clipboard.Clear();
+                            break;
+                        }
+                        catch (ExternalException)
+                        {
+                            if (attempt == 3)
+                                break;
+                            await Task.Delay(25);
+                        }
+                    }
+                }
+            }
+
+            if (!_isShuttingDown)
+                _quickLookup.OpenWithQuery(captured);
         }
-        catch
+        finally
         {
-            // Clipboard temporarily locked by another process — open empty popup safely.
+            _quickLookupCapturing = false;
         }
+    }
 
-        _quickLookup.OpenWithQuery(captured);
+    private static void SetClipboardTextNoHistory(string text)
+    {
+        using var noHistory = new MemoryStream(BitConverter.GetBytes(0));
+        using var noCloud = new MemoryStream(BitConverter.GetBytes(0));
+        var data = new DataObject();
+        data.SetText(text);
+        data.SetData("CanIncludeInClipboardHistory", noHistory);
+        data.SetData("CanUploadToCloudClipboard", noCloud);
+        Clipboard.SetDataObject(data, copy: true);
     }
 
     private void ExitApplication()
     {
-        SettingsStore.Save(_settings);
-        _showWaitHandle?.Unregister(null);
-        _showEvent?.Dispose();
-        _hook.Dispose();
-        _tray.Dispose();
-        _osd.Close();
-        _charBar.Close();
-        _quickLookup.Close();
-        _mainWindow.ForceClose();
-        _instanceMutex?.ReleaseMutex();
-        _instanceMutex?.Dispose();
+        CleanupResources();
         Shutdown(0);
+    }
+
+    private void CleanupResources()
+    {
+        if (_cleanupDone)
+            return;
+        _cleanupDone = true;
+        _isShuttingDown = true;
+
+        if (!_isQaMode)
+        {
+            _mainWindow?.FlushPendingSaves();
+            SettingsStore.Save(_settings);
+        }
+
+        if (_showWaitHandle is not null)
+        {
+            using var unregistered = new ManualResetEvent(false);
+            if (_showWaitHandle.Unregister(unregistered))
+                unregistered.WaitOne(500);
+            _showWaitHandle = null;
+        }
+
+        _showEvent?.Dispose();
+        _showEvent = null;
+
+        _hook?.Dispose();
+        _hook = null;
+
+        _tray?.Dispose();
+        _tray = null;
+
+        _tts?.Dispose();
+        _tts = null;
+
+        _osd?.Close();
+        _osd = null;
+
+        _charBar?.Close();
+        _charBar = null;
+
+        _quickLookup?.Close();
+        _quickLookup = null;
+
+        _mainWindow?.ForceClose();
+        _mainWindow = null;
+
+        if (_instanceMutex is not null)
+        {
+            if (_ownsMutex)
+            {
+                try
+                {
+                    _instanceMutex.ReleaseMutex();
+                }
+                catch (ApplicationException)
+                {
+                }
+                _ownsMutex = false;
+            }
+            _instanceMutex.Dispose();
+            _instanceMutex = null;
+        }
     }
 
     private void RunScreenshotQa(string outputDir)
@@ -226,14 +501,13 @@ public partial class App : Application
             FlushDispatcher();
             RenderElementToPng(_quickLookup, Path.Combine(outputDir, "popup-lookup.png"));
 
-            _quickLookup.Close();
-            _charBar.Close();
-            _mainWindow.ForceClose();
+            CleanupResources();
             Shutdown(0);
         }
         catch (Exception ex)
         {
             Console.Error.WriteLine(ex.ToString());
+            CleanupResources();
             Shutdown(1);
         }
     }

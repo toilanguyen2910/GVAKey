@@ -11,24 +11,38 @@ public sealed class KeyboardHookService : IDisposable
     private readonly InputSessionCoordinator _coordinator;
     private readonly NativeMethods.LowLevelHookProc _kbProc;
     private readonly NativeMethods.LowLevelHookProc _mouseProc;
+    private readonly NativeMethods.WinEventDelegate _winEventProc;
 
     private nint _kbHook;
     private nint _mouseHook;
+    private nint _winEventHook;
     private bool _disposed;
 
-    private bool _ctrlDown;
-    private bool _shiftDown;
+    private bool _leftCtrlDown;
+    private bool _rightCtrlDown;
+    private bool _leftShiftDown;
+    private bool _rightShiftDown;
     private bool _leftAltDown;
     private bool _rightAltDown;
-    private bool _winDown;
+    private bool _leftWinDown;
+    private bool _rightWinDown;
+    private bool _altGrFakeCtrlDown;
     private bool _ctrlShiftArmed;
+    private bool _rightAltChordConsumed;
 
     private nint _lastForegroundHwnd;
-    private InputMode? _modeBeforeExclusion;
-    private bool _currentlyExcluded;
+    private nint _lastKeystrokeHwnd;
+    private bool _excludedOverride;
+
+    private bool CtrlDown => _leftCtrlDown || _rightCtrlDown;
+    private bool ShiftDown => _leftShiftDown || _rightShiftDown;
+    private bool WinDown => _leftWinDown || _rightWinDown;
+    private bool AnyAltDown => _leftAltDown || _rightAltDown;
 
     public InputSessionCoordinator Coordinator => _coordinator;
     public GvaSettings Settings => _coordinator.Settings;
+    public InputMode EffectiveMode => _excludedOverride ? InputMode.English : Settings.ActiveMode;
+    public bool IsKeyboardHookActive => _kbHook != nint.Zero;
 
     public event Action<InputMode>? ModeChanged;
     public event Action<char>? KeycapTriggered;
@@ -40,11 +54,12 @@ public sealed class KeyboardHookService : IDisposable
         _coordinator = new InputSessionCoordinator(settings);
         _kbProc = KeyboardCallback;
         _mouseProc = MouseCallback;
+        _winEventProc = WinEventCallback;
     }
 
     public void Start()
     {
-        if (_kbHook != nint.Zero)
+        if (_disposed || _kbHook != nint.Zero)
             return;
 
         using var process = Process.GetCurrentProcess();
@@ -52,13 +67,39 @@ public sealed class KeyboardHookService : IDisposable
         nint modHandle = NativeMethods.GetModuleHandle(module?.ModuleName);
 
         _kbHook = NativeMethods.SetWindowsHookEx(NativeMethods.WH_KEYBOARD_LL, _kbProc, modHandle, 0);
+        if (_kbHook == nint.Zero)
+        {
+            Trace.TraceError($"GVAKey: SetWindowsHookEx(WH_KEYBOARD_LL) failed with Win32 error {Marshal.GetLastWin32Error()}.");
+            return;
+        }
+
         _mouseHook = NativeMethods.SetWindowsHookEx(NativeMethods.WH_MOUSE_LL, _mouseProc, modHandle, 0);
+        if (_mouseHook == nint.Zero)
+        {
+            Trace.TraceWarning($"GVAKey: SetWindowsHookEx(WH_MOUSE_LL) failed with Win32 error {Marshal.GetLastWin32Error()}.");
+        }
+
+        _winEventHook = NativeMethods.SetWinEventHook(
+            NativeMethods.EVENT_SYSTEM_FOREGROUND,
+            NativeMethods.EVENT_SYSTEM_FOREGROUND,
+            nint.Zero,
+            _winEventProc,
+            0,
+            0,
+            NativeMethods.WINEVENT_OUTOFCONTEXT);
+
+        if (_winEventHook == nint.Zero)
+        {
+            Trace.TraceWarning($"GVAKey: SetWinEventHook(EVENT_SYSTEM_FOREGROUND) failed with Win32 error {Marshal.GetLastWin32Error()}.");
+        }
+
+        SyncModifiersFromOs();
+        HandleForegroundChanged(NativeMethods.GetForegroundWindow());
     }
 
     public void SetMode(InputMode mode, bool notify = true)
     {
-        _currentlyExcluded = false;
-        _modeBeforeExclusion = null;
+        _excludedOverride = false;
         _coordinator.SetMode(mode);
         if (notify)
             ModeChanged?.Invoke(mode);
@@ -66,10 +107,24 @@ public sealed class KeyboardHookService : IDisposable
 
     public void CycleMode()
     {
-        _currentlyExcluded = false;
-        _modeBeforeExclusion = null;
+        if (_excludedOverride)
+        {
+            _excludedOverride = false;
+            _coordinator.SetMode(InputMode.English);
+        }
+
         var next = _coordinator.CycleMode();
         ModeChanged?.Invoke(next);
+    }
+
+    public void RefreshForegroundExclusion()
+    {
+        if (_disposed)
+            return;
+
+        _lastForegroundHwnd = nint.Zero;
+        _lastKeystrokeHwnd = nint.Zero;
+        HandleForegroundChanged(NativeMethods.GetForegroundWindow());
     }
 
     public void SendCharacterDirect(string text)
@@ -78,153 +133,268 @@ public sealed class KeyboardHookService : IDisposable
         NativeMethods.SendBackspacesAndUnicode(0, text);
     }
 
+    private void WinEventCallback(
+        nint hWinEventHook,
+        uint eventType,
+        nint hwnd,
+        int idObject,
+        int idChild,
+        uint dwEventThread,
+        uint dwmsEventTime)
+    {
+        try
+        {
+            if (eventType == NativeMethods.EVENT_SYSTEM_FOREGROUND && hwnd != nint.Zero)
+                HandleForegroundChanged(hwnd);
+        }
+        catch
+        {
+            // Never allow managed exceptions to cross native Win32 callback boundaries.
+        }
+    }
+
     private nint MouseCallback(int nCode, nint wParam, nint lParam)
     {
-        if (nCode >= 0)
+        try
         {
-            int msg = (int)wParam;
-            if (msg is NativeMethods.WM_LBUTTONDOWN or NativeMethods.WM_RBUTTONDOWN or NativeMethods.WM_MBUTTONDOWN)
+            if (nCode >= 0)
             {
-                _coordinator.ResetWord();
+                int msg = (int)wParam;
+                if (msg is NativeMethods.WM_LBUTTONDOWN or NativeMethods.WM_RBUTTONDOWN or NativeMethods.WM_MBUTTONDOWN)
+                {
+                    _coordinator.ResetWord();
+                }
             }
         }
+        catch
+        {
+            // Never allow managed exceptions to break the Win32 hook chain.
+        }
+
         return NativeMethods.CallNextHookEx(_mouseHook, nCode, wParam, lParam);
     }
 
     private nint KeyboardCallback(int nCode, nint wParam, nint lParam)
     {
-        if (nCode < 0)
-            return NativeMethods.CallNextHookEx(_kbHook, nCode, wParam, lParam);
-
-        var info = Marshal.PtrToStructure<NativeMethods.KBDLLHOOKSTRUCT>(lParam);
-
-        // Ignore our own or lower-IL injected keystrokes to prevent recursion.
-        if ((info.flags & NativeMethods.LLKHF_INJECTED) != 0 ||
-            (info.flags & NativeMethods.LLKHF_LOWER_IL_INJECTED) != 0)
+        try
         {
-            return NativeMethods.CallNextHookEx(_kbHook, nCode, wParam, lParam);
-        }
+            if (nCode < 0)
+                return NativeMethods.CallNextHookEx(_kbHook, nCode, wParam, lParam);
 
-        int msg = (int)wParam;
-        bool isKeyDown = msg is NativeMethods.WM_KEYDOWN or NativeMethods.WM_SYSKEYDOWN;
-        bool isKeyUp = msg is NativeMethods.WM_KEYUP or NativeMethods.WM_SYSKEYUP;
-        uint vk = info.vkCode;
+            var info = Marshal.PtrToStructure<NativeMethods.KBDLLHOOKSTRUCT>(lParam);
 
-        UpdateModifierState(vk, isKeyDown, isKeyUp);
-
-        // 1. Release-triggered Ctrl + Shift mode switch (cancels if any other key was pressed).
-        if (Settings.SwitchHotkey == SwitchHotkeyMode.CtrlShift)
-        {
-            if (isKeyDown && vk is NativeMethods.VK_LCONTROL or NativeMethods.VK_RCONTROL or NativeMethods.VK_LSHIFT or NativeMethods.VK_RSHIFT)
+            // Ignore our own or lower-IL injected keystrokes to prevent recursion.
+            if ((info.flags & NativeMethods.LLKHF_INJECTED) != 0 ||
+                (info.flags & NativeMethods.LLKHF_LOWER_IL_INJECTED) != 0)
             {
-                if (_ctrlDown && _shiftDown && !_leftAltDown && !_rightAltDown && !_winDown)
-                    _ctrlShiftArmed = true;
                 return NativeMethods.CallNextHookEx(_kbHook, nCode, wParam, lParam);
             }
 
-            if (isKeyUp && vk is NativeMethods.VK_LCONTROL or NativeMethods.VK_RCONTROL or NativeMethods.VK_LSHIFT or NativeMethods.VK_RSHIFT)
+            int msg = (int)wParam;
+            bool isKeyDown = msg is NativeMethods.WM_KEYDOWN or NativeMethods.WM_SYSKEYDOWN;
+            bool isKeyUp = msg is NativeMethods.WM_KEYUP or NativeMethods.WM_SYSKEYUP;
+            uint vk = info.vkCode;
+
+            bool isModifierKey = IsModifierVk(vk);
+            UpdateModifierState(vk, info.scanCode, isKeyDown, isKeyUp);
+
+            if (isKeyUp && vk == NativeMethods.VK_RMENU)
+                _rightAltChordConsumed = false;
+
+            // 1. Release-triggered Ctrl + Shift mode switch (cancels if any other key was pressed).
+            if (Settings.SwitchHotkey == SwitchHotkeyMode.CtrlShift)
             {
-                if (_ctrlShiftArmed && (!_ctrlDown || !_shiftDown))
+                if (isKeyDown && vk is NativeMethods.VK_LCONTROL or NativeMethods.VK_RCONTROL or NativeMethods.VK_LSHIFT or NativeMethods.VK_RSHIFT)
                 {
+                    ClearStaleModifiersExcept(vk);
+                    if (CtrlDown && ShiftDown && !AnyAltDown && !WinDown)
+                        _ctrlShiftArmed = true;
+                    return NativeMethods.CallNextHookEx(_kbHook, nCode, wParam, lParam);
+                }
+
+                if (isKeyUp && vk is NativeMethods.VK_LCONTROL or NativeMethods.VK_RCONTROL or NativeMethods.VK_LSHIFT or NativeMethods.VK_RSHIFT)
+                {
+                    if (_ctrlShiftArmed && (!CtrlDown || !ShiftDown))
+                    {
+                        _ctrlShiftArmed = false;
+                        CycleMode();
+                    }
+                    return NativeMethods.CallNextHookEx(_kbHook, nCode, wParam, lParam);
+                }
+
+                if (isKeyDown)
                     _ctrlShiftArmed = false;
-                    CycleMode();
+            }
+
+            if (!isKeyDown || isModifierKey)
+                return NativeMethods.CallNextHookEx(_kbHook, nCode, wParam, lParam);
+
+            // Re-synchronize modifiers against OS async state on every non-modifier keydown so
+            // missed key-ups across UAC, Win+L, elevated windows, or AltGr can never stick.
+            SyncModifiersFromOs();
+
+            // 2. Alternative switch hotkeys (Alt+Z or Ctrl+Alt+G).
+            if (Settings.SwitchHotkey == SwitchHotkeyMode.AltZ &&
+                AnyAltDown && !CtrlDown && !WinDown && vk == 'Z')
+            {
+                NativeMethods.SendMenuMaskKey();
+                CycleMode();
+                return 1;
+            }
+
+            if (Settings.SwitchHotkey == SwitchHotkeyMode.CtrlAltG &&
+                CtrlDown && AnyAltDown && !WinDown && vk == 'G')
+            {
+                NativeMethods.SendMenuMaskKey();
+                CycleMode();
+                return 1;
+            }
+
+            // 3. Global utility hotkeys: Ctrl + Alt + D (Quick lookup), Ctrl + Alt + K (Char bar).
+            if (CtrlDown && AnyAltDown && !WinDown)
+            {
+                if (vk == 'D')
+                {
+                    NativeMethods.SendMenuMaskKey();
+                    QuickLookupRequested?.Invoke();
+                    return 1;
+                }
+                if (vk == 'K')
+                {
+                    NativeMethods.SendMenuMaskKey();
+                    CharBarToggleRequested?.Invoke();
+                    return 1;
+                }
+            }
+
+            // Cheap safety net if a focus switch beat the out-of-context WinEvent delivery.
+            // Track separately from _lastForegroundHwnd so WinEventCallback still evaluates per-app exclusion.
+            nint currentFg = NativeMethods.GetForegroundWindow();
+            if (currentFg != nint.Zero && currentFg != _lastKeystrokeHwnd)
+            {
+                _lastKeystrokeHwnd = currentFg;
+                _coordinator.ResetWord();
+            }
+
+            // Do not interfere with standard Ctrl / Win / Left-Alt shortcuts (Ctrl+C/V/A/Z, Alt+Tab, Ctrl+Enter, etc.).
+            if (CtrlDown || WinDown || _leftAltDown)
+            {
+                _coordinator.ResetWord();
+                return NativeMethods.CallNextHookEx(_kbHook, nCode, wParam, lParam);
+            }
+
+            // Navigation & editing keys reset buffer cleanly (except Backspace which pops one char).
+            if (vk == NativeMethods.VK_BACK)
+            {
+                if (!_excludedOverride)
+                {
+                    var bsResult = _coordinator.HandleBackspaceWithResult();
+                    if (bsResult.Handled)
+                    {
+                        if (NativeMethods.SendBackspacesAndUnicode(bsResult.Backspaces, bsResult.OutputText))
+                            return 1; // Suppress raw VK_BACK; replacement batch already erased and updated the word.
+
+                        _coordinator.ResetWord();
+                    }
                 }
                 return NativeMethods.CallNextHookEx(_kbHook, nCode, wParam, lParam);
             }
 
-            if (isKeyDown)
-                _ctrlShiftArmed = false;
-        }
-
-        if (!isKeyDown)
-            return NativeMethods.CallNextHookEx(_kbHook, nCode, wParam, lParam);
-
-        // 2. Alternative switch hotkeys (Alt+Z or Ctrl+Alt+G).
-        if (Settings.SwitchHotkey == SwitchHotkeyMode.AltZ &&
-            (_leftAltDown || _rightAltDown) && !_ctrlDown && !_winDown && vk == 'Z')
-        {
-            CycleMode();
-            return 1;
-        }
-
-        if (Settings.SwitchHotkey == SwitchHotkeyMode.CtrlAltG &&
-            _ctrlDown && (_leftAltDown || _rightAltDown) && !_winDown && vk == 'G')
-        {
-            CycleMode();
-            return 1;
-        }
-
-        // 3. Global utility hotkeys: Ctrl + Alt + D (Quick lookup), Ctrl + Alt + K (Char bar).
-        if (_ctrlDown && (_leftAltDown || _rightAltDown) && !_winDown)
-        {
-            if (vk == 'D')
+            if (vk is NativeMethods.VK_RETURN or NativeMethods.VK_TAB or NativeMethods.VK_ESCAPE or
+                NativeMethods.VK_LEFT or NativeMethods.VK_RIGHT or NativeMethods.VK_UP or NativeMethods.VK_DOWN or
+                NativeMethods.VK_HOME or NativeMethods.VK_END or NativeMethods.VK_PRIOR or NativeMethods.VK_NEXT or
+                NativeMethods.VK_DELETE)
             {
-                QuickLookupRequested?.Invoke();
-                return 1;
-            }
-            if (vk == 'K')
-            {
-                CharBarToggleRequested?.Invoke();
-                return 1;
-            }
-        }
-
-        // Track foreground window changes for buffer reset and smart per-app exclusion.
-        CheckForegroundAppExclusion();
-
-        // Navigation & editing keys reset buffer cleanly (except Backspace which pops one char).
-        if (vk == NativeMethods.VK_BACK)
-        {
-            _coordinator.HandleBackspace();
-            return NativeMethods.CallNextHookEx(_kbHook, nCode, wParam, lParam);
-        }
-
-        if (vk is NativeMethods.VK_RETURN or NativeMethods.VK_TAB or NativeMethods.VK_ESCAPE or
-            NativeMethods.VK_LEFT or NativeMethods.VK_RIGHT or NativeMethods.VK_UP or NativeMethods.VK_DOWN or
-            NativeMethods.VK_HOME or NativeMethods.VK_END or NativeMethods.VK_PRIOR or NativeMethods.VK_NEXT or
-            NativeMethods.VK_DELETE)
-        {
-            if (vk is NativeMethods.VK_TAB or NativeMethods.VK_RETURN)
-            {
-                char boundary = vk == NativeMethods.VK_TAB ? '\t' : '\n';
-                var boundaryRes = _coordinator.ProcessChar(boundary, rightAltHeld: false);
-                if (boundaryRes.Handled)
+                if (!_excludedOverride && vk is NativeMethods.VK_TAB or NativeMethods.VK_RETURN)
                 {
-                    // Replace displayed word + let replacement omit duplicate Enter/Tab (keep real key for Enter/Tab).
-                    string textOnly = boundaryRes.OutputText.TrimEnd('\n', '\t');
-                    NativeMethods.SendBackspacesAndUnicode(boundaryRes.Backspaces, textOnly);
+                    char boundary = vk == NativeMethods.VK_TAB ? '\t' : '\n';
+                    var boundaryRes = _coordinator.ProcessChar(boundary, rightAltHeld: false);
+                    if (boundaryRes.Handled)
+                    {
+                        string textOnly = boundaryRes.OutputText.Length > 0 && boundaryRes.OutputText[^1] == boundary
+                            ? boundaryRes.OutputText[..^1]
+                            : boundaryRes.OutputText;
+                        _coordinator.ResetWord();
+                        if (NativeMethods.SendBackspacesAndUnicode(boundaryRes.Backspaces, textOnly, (ushort)vk))
+                            return 1; // Suppress raw Enter/Tab since it was appended atomically after replacement.
+                        return NativeMethods.CallNextHookEx(_kbHook, nCode, wParam, lParam);
+                    }
                 }
+
+                _coordinator.ResetWord();
+                return NativeMethods.CallNextHookEx(_kbHook, nCode, wParam, lParam);
             }
-            _coordinator.ResetWord();
-            return NativeMethods.CallNextHookEx(_kbHook, nCode, wParam, lParam);
-        }
 
-        // Do not interfere with standard Ctrl / Win / Left-Alt shortcuts (Ctrl+C/V/A/Z, Alt+Tab, etc.).
-        if (_ctrlDown || _winDown || _leftAltDown)
+            bool capsLock = (NativeMethods.GetKeyState(NativeMethods.VK_CAPITAL) & 0x0001) != 0;
+            char? mappedChar = NativeMethods.VkToUsChar(vk, ShiftDown, capsLock);
+            if (mappedChar is null)
+            {
+                return NativeMethods.CallNextHookEx(_kbHook, nCode, wParam, lParam);
+            }
+
+            char ch = mappedChar.Value;
+            KeycapTriggered?.Invoke(ch);
+
+            // While temporarily excluded (e.g. IDE/terminal), behave like English without mutating Settings.ActiveMode.
+            if (_excludedOverride)
+            {
+                if (_rightAltDown && Settings.EnableRightAltGlobal &&
+                    GermanEngine.TryGlobalRightAlt(ch, char.IsUpper(ch), out string altOut))
+                {
+                    _coordinator.ResetWord();
+                    if (!NativeMethods.SendBackspacesAndUnicode(0, altOut))
+                        return NativeMethods.CallNextHookEx(_kbHook, nCode, wParam, lParam);
+
+                    MaskRightAltMenuActivation();
+                    return 1;
+                }
+
+                if (InputSessionCoordinator.IsWordBoundary(ch))
+                    _coordinator.ResetWord();
+
+                return NativeMethods.CallNextHookEx(_kbHook, nCode, wParam, lParam);
+            }
+
+            var result = _coordinator.ProcessChar(ch, rightAltHeld: _rightAltDown);
+            if (!result.Handled)
+                return NativeMethods.CallNextHookEx(_kbHook, nCode, wParam, lParam);
+
+            if (!NativeMethods.SendBackspacesAndUnicode(result.Backspaces, result.OutputText))
+            {
+                _coordinator.ResetWord();
+                return NativeMethods.CallNextHookEx(_kbHook, nCode, wParam, lParam);
+            }
+
+            if (_rightAltDown)
+                MaskRightAltMenuActivation();
+
+            return 1; // Suppress original raw keystroke
+        }
+        catch
         {
-            _coordinator.ResetWord();
             return NativeMethods.CallNextHookEx(_kbHook, nCode, wParam, lParam);
         }
-
-        bool capsLock = (NativeMethods.GetKeyState(NativeMethods.VK_CAPITAL) & 0x0001) != 0;
-        char? mappedChar = NativeMethods.VkToUsChar(vk, _shiftDown, capsLock);
-        if (mappedChar is null)
-        {
-            return NativeMethods.CallNextHookEx(_kbHook, nCode, wParam, lParam);
-        }
-
-        char ch = mappedChar.Value;
-        KeycapTriggered?.Invoke(ch);
-
-        var result = _coordinator.ProcessChar(ch, rightAltHeld: _rightAltDown);
-        if (!result.Handled)
-            return NativeMethods.CallNextHookEx(_kbHook, nCode, wParam, lParam);
-
-        NativeMethods.SendBackspacesAndUnicode(result.Backspaces, result.OutputText);
-        return 1; // Suppress original raw keystroke
     }
 
-    private void UpdateModifierState(uint vk, bool isDown, bool isUp)
+    private void MaskRightAltMenuActivation()
+    {
+        if (!_rightAltChordConsumed)
+        {
+            _rightAltChordConsumed = true;
+            NativeMethods.SendMenuMaskKey();
+        }
+    }
+
+    private static bool IsModifierVk(uint vk) =>
+        vk is NativeMethods.VK_LCONTROL or NativeMethods.VK_RCONTROL or
+            NativeMethods.VK_LSHIFT or NativeMethods.VK_RSHIFT or
+            NativeMethods.VK_LMENU or NativeMethods.VK_RMENU or
+            NativeMethods.VK_LWIN or NativeMethods.VK_RWIN;
+
+    private static bool IsKeyAsyncDown(int vk) =>
+        (NativeMethods.GetAsyncKeyState(vk) & 0x8000) != 0;
+
+    private void UpdateModifierState(uint vk, uint scanCode, bool isDown, bool isUp)
     {
         if (!isDown && !isUp)
             return;
@@ -232,76 +402,113 @@ public sealed class KeyboardHookService : IDisposable
         switch (vk)
         {
             case NativeMethods.VK_LCONTROL:
+                if (scanCode == NativeMethods.ALTGR_FAKE_CTRL_SCANCODE)
+                    _altGrFakeCtrlDown = isDown;
+                else
+                    _leftCtrlDown = isDown;
+                break;
             case NativeMethods.VK_RCONTROL:
-                _ctrlDown = isDown;
+                _rightCtrlDown = isDown;
                 break;
             case NativeMethods.VK_LSHIFT:
+                _leftShiftDown = isDown;
+                break;
             case NativeMethods.VK_RSHIFT:
-                _shiftDown = isDown;
+                _rightShiftDown = isDown;
                 break;
             case NativeMethods.VK_LMENU:
                 _leftAltDown = isDown;
                 break;
             case NativeMethods.VK_RMENU:
                 _rightAltDown = isDown;
+                if (!isDown)
+                    _altGrFakeCtrlDown = false;
                 break;
             case NativeMethods.VK_LWIN:
+                _leftWinDown = isDown;
+                break;
             case NativeMethods.VK_RWIN:
-                _winDown = isDown;
+                _rightWinDown = isDown;
                 break;
         }
     }
 
-    private void CheckForegroundAppExclusion()
+    private void ClearStaleModifiersExcept(uint currentVk)
     {
-        nint hwnd = NativeMethods.GetForegroundWindow();
-        if (hwnd == _lastForegroundHwnd || hwnd == nint.Zero)
+        if (currentVk != NativeMethods.VK_LCONTROL && _leftCtrlDown && !IsKeyAsyncDown(NativeMethods.VK_LCONTROL))
+            _leftCtrlDown = false;
+        if (currentVk != NativeMethods.VK_RCONTROL && _rightCtrlDown && !IsKeyAsyncDown(NativeMethods.VK_RCONTROL))
+            _rightCtrlDown = false;
+        if (currentVk != NativeMethods.VK_LSHIFT && _leftShiftDown && !IsKeyAsyncDown(NativeMethods.VK_LSHIFT))
+            _leftShiftDown = false;
+        if (currentVk != NativeMethods.VK_RSHIFT && _rightShiftDown && !IsKeyAsyncDown(NativeMethods.VK_RSHIFT))
+            _rightShiftDown = false;
+        if (currentVk != NativeMethods.VK_LMENU && _leftAltDown && !IsKeyAsyncDown(NativeMethods.VK_LMENU))
+            _leftAltDown = false;
+        if (currentVk != NativeMethods.VK_RMENU && _rightAltDown && !IsKeyAsyncDown(NativeMethods.VK_RMENU))
+        {
+            _rightAltDown = false;
+            _altGrFakeCtrlDown = false;
+        }
+        if (currentVk != NativeMethods.VK_LWIN && _leftWinDown && !IsKeyAsyncDown(NativeMethods.VK_LWIN))
+            _leftWinDown = false;
+        if (currentVk != NativeMethods.VK_RWIN && _rightWinDown && !IsKeyAsyncDown(NativeMethods.VK_RWIN))
+            _rightWinDown = false;
+    }
+
+    private void SyncModifiersFromOs()
+    {
+        _rightAltDown = IsKeyAsyncDown(NativeMethods.VK_RMENU);
+        if (!_rightAltDown)
+        {
+            _altGrFakeCtrlDown = false;
+            _rightAltChordConsumed = false;
+        }
+
+        _leftCtrlDown = !_altGrFakeCtrlDown && IsKeyAsyncDown(NativeMethods.VK_LCONTROL);
+        _rightCtrlDown = IsKeyAsyncDown(NativeMethods.VK_RCONTROL);
+        _leftShiftDown = IsKeyAsyncDown(NativeMethods.VK_LSHIFT);
+        _rightShiftDown = IsKeyAsyncDown(NativeMethods.VK_RSHIFT);
+        _leftAltDown = IsKeyAsyncDown(NativeMethods.VK_LMENU);
+        _leftWinDown = IsKeyAsyncDown(NativeMethods.VK_LWIN);
+        _rightWinDown = IsKeyAsyncDown(NativeMethods.VK_RWIN);
+
+        if (!CtrlDown || !ShiftDown)
+            _ctrlShiftArmed = false;
+    }
+
+    private void HandleForegroundChanged(nint hwnd)
+    {
+        if (hwnd == nint.Zero || hwnd == _lastForegroundHwnd)
             return;
 
         _lastForegroundHwnd = hwnd;
+        _lastKeystrokeHwnd = hwnd;
         _coordinator.ResetWord();
+        SyncModifiersFromOs();
 
-        if (!Settings.PerAppExclusionEnabled || Settings.ExcludedApps.Count == 0)
-            return;
-
-        try
+        bool shouldExclude = false;
+        if (Settings.PerAppExclusionEnabled && Settings.ExcludedApps.Count > 0)
         {
-            NativeMethods.GetWindowThreadProcessId(hwnd, out uint pid);
-            if (pid == 0)
-                return;
-
-            using var proc = Process.GetProcessById((int)pid);
-            string exeName = proc.ProcessName + ".exe";
-            bool isExcluded = Settings.ExcludedApps.Any(
-                app => string.Equals(app.Trim(), exeName, StringComparison.OrdinalIgnoreCase));
-
-            if (isExcluded && !_currentlyExcluded)
+            string? exeName = NativeMethods.TryGetProcessExecutableName(hwnd);
+            if (!string.IsNullOrEmpty(exeName))
             {
-                _modeBeforeExclusion = Settings.ActiveMode;
-                _currentlyExcluded = true;
-                if (Settings.ActiveMode != InputMode.English)
-                {
-                    _coordinator.SetMode(InputMode.English);
-                    ModeChanged?.Invoke(InputMode.English);
-                }
-            }
-            else if (!isExcluded && _currentlyExcluded)
-            {
-                _currentlyExcluded = false;
-                if (_modeBeforeExclusion is { } restore)
-                {
-                    _modeBeforeExclusion = null;
-                    if (Settings.ActiveMode != restore)
-                    {
-                        _coordinator.SetMode(restore);
-                        ModeChanged?.Invoke(restore);
-                    }
-                }
+                shouldExclude = Settings.ExcludedApps.Any(
+                    app => app is not null && string.Equals(app.Trim(), exeName, StringComparison.OrdinalIgnoreCase));
             }
         }
-        catch
+
+        if (shouldExclude && !_excludedOverride)
         {
-            // Protected system process — safely leave current mode untouched.
+            _excludedOverride = true;
+            if (Settings.ActiveMode != InputMode.English)
+                ModeChanged?.Invoke(InputMode.English);
+        }
+        else if (!shouldExclude && _excludedOverride)
+        {
+            _excludedOverride = false;
+            if (Settings.ActiveMode != InputMode.English)
+                ModeChanged?.Invoke(Settings.ActiveMode);
         }
     }
 
@@ -311,6 +518,11 @@ public sealed class KeyboardHookService : IDisposable
             return;
         _disposed = true;
 
+        if (_winEventHook != nint.Zero)
+        {
+            NativeMethods.UnhookWinEvent(_winEventHook);
+            _winEventHook = nint.Zero;
+        }
         if (_kbHook != nint.Zero)
         {
             NativeMethods.UnhookWindowsHookEx(_kbHook);

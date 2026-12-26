@@ -6,26 +6,8 @@ namespace GVAKey.Core.Tests;
 
 public sealed class GermanEngineTests
 {
-    private static string TypeSequence(GermanEngine engine, string input, GvaSettings settings, bool rightAlt = false)
-    {
-        var buffer = new List<char>();
-        foreach (char ch in input)
-        {
-            var res = engine.ProcessChar(ch, settings, rightAlt);
-            if (!res.Handled)
-            {
-                buffer.Add(ch);
-            }
-            else
-            {
-                int removeCount = Math.Min(res.Backspaces, buffer.Count);
-                if (removeCount > 0)
-                    buffer.RemoveRange(buffer.Count - removeCount, removeCount);
-                buffer.AddRange(res.OutputText);
-            }
-        }
-        return new string(buffer.ToArray());
-    }
+    private static string TypeSequence(GermanEngine engine, string input, GvaSettings settings, bool rightAlt = false) =>
+        TestTypingHarness.TypeGerman(engine, input, settings, rightAlt);
 
     [Theory]
     [InlineData("ueber", "über")]

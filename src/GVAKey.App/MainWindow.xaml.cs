@@ -31,15 +31,39 @@ public partial class MainWindow : Window
     private readonly CharBarWindow _charBar;
     private readonly QuickLookupWindow _quickLookup;
     private readonly Action _exitApp;
+    private readonly Func<bool>? _restartElevated;
+    private readonly DispatcherTimer _wallpaperSaveTimer;
+    private bool _hasPendingWallpaperSave;
+    private volatile bool _canHighlightKeycaps;
 
-    private sealed class KeycapVisual(Border card, ScaleTransform scale, SolidColorBrush bg, SolidColorBrush border)
+    private const long MaxCustomWallpaperBytes = 25L * 1024 * 1024;
+    private static readonly Dictionary<string, ImageSource> ThumbnailCache = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly Dictionary<string, ImageSource> BuiltInWallpaperCache = new(StringComparer.OrdinalIgnoreCase);
+
+    private sealed class KeycapVisual
     {
-        public Border Card { get; } = card;
-        public ScaleTransform Scale { get; } = scale;
-        public SolidColorBrush Bg { get; } = bg;
-        public SolidColorBrush Border { get; } = border;
-        public int Gen { get; set; }
-        public DispatcherTimer? Timer { get; set; }
+        public Border Card { get; }
+        public ScaleTransform Scale { get; }
+        public SolidColorBrush Bg { get; }
+        public SolidColorBrush Border { get; }
+        public DispatcherTimer Timer { get; }
+
+        public KeycapVisual(Border card, ScaleTransform scale, SolidColorBrush bg, SolidColorBrush border)
+        {
+            Card = card;
+            Scale = scale;
+            Bg = bg;
+            Border = border;
+            Timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(160) };
+            Timer.Tick += (_, _) =>
+            {
+                Timer.Stop();
+                if (!MotionHelper.IsReducedMotion)
+                    MotionHelper.AnimateScale(Scale, 1.0, 140);
+                MotionHelper.AnimateBrushColor(Border, KeycapIdleBorder, 160);
+                MotionHelper.AnimateBrushColor(Bg, KeycapIdleBg, 160);
+            };
+        }
     }
 
     private static readonly MediaColor KeycapIdleBg = MediaColor.FromRgb(0x25, 0x26, 0x2B);
@@ -47,13 +71,15 @@ public partial class MainWindow : Window
     private static readonly MediaColor KeycapActiveBg = MediaColor.FromRgb(0x2E, 0x29, 0x21);
     private static readonly MediaColor KeycapActiveBorder = MediaColor.FromRgb(0xD8, 0x92, 0x32);
 
-    private readonly Dictionary<char, KeycapVisual> _liveKeycaps = new();
+    private readonly Dictionary<char, List<KeycapVisual>> _liveKeycaps = new();
     private string _activeSection = "typing";
     private string _currentWallpaperKey = string.Empty;
     private int _wallpaperAnimGen;
     private string _dictFilter = "all";
     private bool _allowClose;
     private bool _initializing = true;
+
+    public bool CanHighlightKeycaps => _canHighlightKeycaps;
 
     private static readonly (string Id, string Label, string Uri)[] BuiltInWallpapers =
     [
@@ -70,7 +96,8 @@ public partial class MainWindow : Window
         TtsService tts,
         CharBarWindow charBar,
         QuickLookupWindow quickLookup,
-        Action exitApp)
+        Action exitApp,
+        Func<bool>? restartElevated = null)
     {
         InitializeComponent();
         _settings = settings;
@@ -80,6 +107,21 @@ public partial class MainWindow : Window
         _charBar = charBar;
         _quickLookup = quickLookup;
         _exitApp = exitApp;
+        _restartElevated = restartElevated;
+
+        _wallpaperSaveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(350) };
+        _wallpaperSaveTimer.Tick += (_, _) =>
+        {
+            _wallpaperSaveTimer.Stop();
+            if (_hasPendingWallpaperSave)
+            {
+                _hasPendingWallpaperSave = false;
+                SettingsStore.Save(_settings);
+            }
+        };
+
+        IsVisibleChanged += (_, _) => UpdateKeycapHighlightEligibility();
+        StateChanged += (_, _) => UpdateKeycapHighlightEligibility();
 
         Closing += (_, e) =>
         {
@@ -113,10 +155,35 @@ public partial class MainWindow : Window
         NativeMethods.ApplyDarkWindowChrome(hwnd);
     }
 
+    public void FlushPendingSaves()
+    {
+        _wallpaperSaveTimer.Stop();
+        if (_hasPendingWallpaperSave)
+        {
+            _hasPendingWallpaperSave = false;
+            SettingsStore.Save(_settings);
+        }
+    }
+
     public void ForceClose()
     {
+        FlushPendingSaves();
+        StopAllKeycapTimers();
+        _canHighlightKeycaps = false;
         _allowClose = true;
         Close();
+    }
+
+    private void UpdateKeycapHighlightEligibility() =>
+        _canHighlightKeycaps = IsVisible && WindowState != WindowState.Minimized && !_allowClose;
+
+    private void StopAllKeycapTimers()
+    {
+        foreach (var visuals in _liveKeycaps.Values)
+        {
+            foreach (var visual in visuals)
+                visual.Timer.Stop();
+        }
     }
 
     public void SwitchSection(string section)
@@ -210,31 +277,23 @@ public partial class MainWindow : Window
 
     public void HighlightKeycap(char ch)
     {
-        char key = char.ToLowerInvariant(ch);
-        if (!_liveKeycaps.TryGetValue(key, out var visual))
+        if (!IsVisible || WindowState == WindowState.Minimized || _allowClose)
             return;
 
-        int gen = ++visual.Gen;
-        if (!MotionHelper.IsReducedMotion)
-            MotionHelper.AnimateScale(visual.Scale, 0.97, 90);
-        MotionHelper.AnimateBrushColor(visual.Border, KeycapActiveBorder, 90);
-        MotionHelper.AnimateBrushColor(visual.Bg, KeycapActiveBg, 90);
+        char key = char.ToLowerInvariant(ch);
+        if (!_liveKeycaps.TryGetValue(key, out var visuals))
+            return;
 
-        visual.Timer?.Stop();
-        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(160) };
-        timer.Tick += (_, _) =>
+        foreach (var visual in visuals)
         {
-            timer.Stop();
-            if (gen != visual.Gen)
-                return;
-
             if (!MotionHelper.IsReducedMotion)
-                MotionHelper.AnimateScale(visual.Scale, 1.0, 140);
-            MotionHelper.AnimateBrushColor(visual.Border, KeycapIdleBorder, 160);
-            MotionHelper.AnimateBrushColor(visual.Bg, KeycapIdleBg, 160);
-        };
-        visual.Timer = timer;
-        timer.Start();
+                MotionHelper.AnimateScale(visual.Scale, 0.97, 90);
+            MotionHelper.AnimateBrushColor(visual.Border, KeycapActiveBorder, 90);
+            MotionHelper.AnimateBrushColor(visual.Bg, KeycapActiveBg, 90);
+
+            visual.Timer.Stop();
+            visual.Timer.Start();
+        }
     }
 
     private void LoadSettingsIntoUi()
@@ -273,57 +332,60 @@ public partial class MainWindow : Window
         ScrimValueText.Text = $"{(int)Math.Round(_settings.WallpaperScrimOpacity * 100)}%";
         BlurValueText.Text = $"{(int)Math.Round(_settings.WallpaperBlurRadius)} px";
 
-        CustomWallpaperPathText.Text = string.IsNullOrWhiteSpace(_settings.CustomWallpaperPath)
-            ? "Chưa chọn ảnh riêng"
-            : Path.GetFileName(_settings.CustomWallpaperPath);
+        CustomWallpaperPathText.Text = IsSafeLocalWallpaperPath(_settings.CustomWallpaperPath)
+            ? Path.GetFileName(_settings.CustomWallpaperPath)
+            : "Chưa chọn ảnh riêng";
     }
 
     private void BuildKeycapLegend()
     {
-        foreach (var visual in _liveKeycaps.Values)
-            visual.Timer?.Stop();
-
+        StopAllKeycapTimers();
         KeycapLegendPanel.Children.Clear();
         _liveKeycaps.Clear();
 
-        (string keys, string outChar, char liveKey)[] pairs = _settings.GermanLayout switch
+        (string keys, string outChar, char liveKey, string? secondary)[] pairs = _settings.GermanLayout switch
         {
             GermanLayoutMode.GermanKeymapUsSafe =>
             [
-                ("[", "ü", '['),
-                (";", "ö", ';'),
-                ("'", "ä", '\''),
-                ("-", "ß", '-'),
-                ("Shift+-", "ẞ", '_'),
-                ("RAlt+-", "- (gốc)", '-'),
-                ("RAlt+e", "€", 'e'),
-                ("RAlt+,", "„", ',')
+                ("[", "ü", '[', "RAlt+[ → ["),
+                (";", "ö", ';', "RAlt+; → ;"),
+                ("'", "ä", '\'', "RAlt+' → '"),
+                ("-", "ß", '-', "RAlt+- → -"),
+                ("Shift+-", "ẞ", '_', null),
+                ("RAlt+e", "€", 'e', null),
+                ("RAlt+,", "„", ',', null),
+                ("RAlt+.", "“", '.', null)
             ],
             GermanLayoutMode.VietTelex =>
             [
-                ("a + w", "ä", 'w'),
-                ("o + w", "ö", 'w'),
-                ("u + w", "ü", 'w'),
-                ("s + z", "ß", 'z'),
-                ("RAlt+a", "ä", 'a'),
-                ("RAlt+o", "ö", 'o'),
-                ("RAlt+e", "€", 'e'),
-                ("RAlt+,", "„", ',')
+                ("a + w", "ä", 'w', null),
+                ("o + w", "ö", 'w', null),
+                ("u + w", "ü", 'w', null),
+                ("s + z", "ß", 'z', null),
+                ("RAlt+a", "ä", 'a', null),
+                ("RAlt+o", "ö", 'o', null),
+                ("RAlt+e", "€", 'e', null),
+                ("RAlt+,", "„", ',', null)
             ],
             _ =>
             [
-                ("a + e", "ä", 'e'),
-                ("o + e", "ö", 'e'),
-                ("u + e", "ü", 'e'),
-                ("s + z", "ß", 'z'),
-                ("S + Z", "ẞ", 'z'),
-                ("RAlt+e", "€", 'e'),
-                ("RAlt+,", "„", ','),
-                ("RAlt+.", "“", '.')
+                ("a + e", "ä", 'e', null),
+                ("o + e", "ö", 'e', null),
+                ("u + e", "ü", 'e', null),
+                ("s + z", "ß", 'z', null),
+                ("S + Z", "ẞ", 'z', null),
+                ("RAlt+e", "€", 'e', null),
+                ("RAlt+,", "„", ',', null),
+                ("RAlt+.", "“", '.', null)
             ]
         };
 
-        foreach (var (keys, outChar, liveKey) in pairs)
+        var fontMono = (System.Windows.Media.FontFamily)FindResource("FontMono");
+        var brushPrimary = (SolidColorBrush)FindResource("BrushTextPrimary");
+        var brushSecondary = (SolidColorBrush)FindResource("BrushTextSecondary");
+        var brushMuted = (SolidColorBrush)FindResource("BrushTextMuted");
+
+        foreach (var (keys, outChar, liveKey, secondary) in pairs)
         {
             var bgBrush = new SolidColorBrush(KeycapIdleBg);
             var borderBrush = new SolidColorBrush(KeycapIdleBorder);
@@ -334,42 +396,75 @@ public partial class MainWindow : Window
                 BorderBrush = borderBrush,
                 BorderThickness = new Thickness(1, 1, 1, 2),
                 CornerRadius = new CornerRadius(7),
-                Padding = new Thickness(10, 8, 10, 8),
+                Padding = new Thickness(10, 7, 10, 7),
                 Margin = new Thickness(0, 0, 8, 8),
                 RenderTransformOrigin = new System.Windows.Point(0.5, 0.5),
                 RenderTransform = scale
             };
 
-            var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = System.Windows.HorizontalAlignment.Center };
+            var row = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                VerticalAlignment = VerticalAlignment.Center,
+                HorizontalAlignment = System.Windows.HorizontalAlignment.Center
+            };
             row.Children.Add(new TextBlock
             {
                 Text = keys,
-                FontFamily = (System.Windows.Media.FontFamily)FindResource("FontMono"),
+                FontFamily = fontMono,
                 FontSize = 11.5,
-                Foreground = (SolidColorBrush)FindResource("BrushTextSecondary"),
+                Foreground = brushSecondary,
                 VerticalAlignment = VerticalAlignment.Center
             });
             row.Children.Add(new TextBlock
             {
                 Text = "→",
                 FontSize = 11.5,
-                Foreground = (SolidColorBrush)FindResource("BrushTextMuted"),
+                Foreground = brushMuted,
                 Margin = new Thickness(6, 0, 6, 0),
                 VerticalAlignment = VerticalAlignment.Center
             });
             row.Children.Add(new TextBlock
             {
                 Text = outChar,
-                FontFamily = (System.Windows.Media.FontFamily)FindResource("FontMono"),
+                FontFamily = fontMono,
                 FontSize = 12.5,
                 FontWeight = FontWeights.Medium,
-                Foreground = (SolidColorBrush)FindResource("BrushTextPrimary"),
+                Foreground = brushPrimary,
                 VerticalAlignment = VerticalAlignment.Center
             });
 
-            cap.Child = row;
+            if (secondary is not null)
+            {
+                var contentStack = new StackPanel
+                {
+                    VerticalAlignment = VerticalAlignment.Center,
+                    HorizontalAlignment = System.Windows.HorizontalAlignment.Center
+                };
+                contentStack.Children.Add(row);
+                contentStack.Children.Add(new TextBlock
+                {
+                    Text = secondary,
+                    FontFamily = fontMono,
+                    FontSize = 9.5,
+                    Foreground = brushMuted,
+                    HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
+                    Margin = new Thickness(0, 3, 0, 0)
+                });
+                cap.Child = contentStack;
+            }
+            else
+            {
+                cap.Child = row;
+            }
+
             KeycapLegendPanel.Children.Add(cap);
-            _liveKeycaps.TryAdd(liveKey, new KeycapVisual(cap, scale, bgBrush, borderBrush));
+            if (!_liveKeycaps.TryGetValue(liveKey, out var list))
+            {
+                list = [];
+                _liveKeycaps[liveKey] = list;
+            }
+            list.Add(new KeycapVisual(cap, scale, bgBrush, borderBrush));
         }
     }
 
@@ -407,7 +502,7 @@ public partial class MainWindow : Window
             {
                 preview.Child = new System.Windows.Controls.Image
                 {
-                    Source = new BitmapImage(new Uri(uri)),
+                    Source = GetCachedBuiltInBitmap(ThumbnailCache, uri, decodePixelWidth: 240),
                     Stretch = Stretch.UniformToFill
                 };
             }
@@ -450,36 +545,87 @@ public partial class MainWindow : Window
         BlurValueText.Text = $"{(int)Math.Round(WallpaperBlur.Radius)} px";
     }
 
+    private static bool IsSafeLocalWallpaperPath(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+            return false;
+
+        if (!Path.IsPathFullyQualified(path))
+            return false;
+
+        if (path.StartsWith(@"\\", StringComparison.Ordinal) || path.StartsWith("//", StringComparison.Ordinal))
+            return false;
+
+        if (!Uri.TryCreate(path, UriKind.Absolute, out var uri) || !uri.IsFile || uri.IsUnc)
+            return false;
+
+        return true;
+    }
+
+    private static ImageSource GetCachedBuiltInBitmap(
+        Dictionary<string, ImageSource> cache,
+        string packUri,
+        int decodePixelWidth)
+    {
+        if (cache.TryGetValue(packUri, out var cached))
+            return cached;
+
+        var bmp = new BitmapImage();
+        bmp.BeginInit();
+        bmp.UriSource = new Uri(packUri, UriKind.Absolute);
+        bmp.CacheOption = BitmapCacheOption.OnLoad;
+        bmp.DecodePixelWidth = decodePixelWidth;
+        bmp.EndInit();
+        bmp.Freeze();
+        cache[packUri] = bmp;
+        return bmp;
+    }
+
+    private static BitmapImage? TryLoadCustomWallpaper(string? path)
+    {
+        if (!IsSafeLocalWallpaperPath(path) || !File.Exists(path))
+            return null;
+
+        try
+        {
+            var info = new FileInfo(path!);
+            if (info.Length <= 0 || info.Length > MaxCustomWallpaperBytes)
+                return null;
+
+            using var fs = new FileStream(path!, FileMode.Open, FileAccess.Read, FileShare.Read);
+            var bmp = new BitmapImage();
+            bmp.BeginInit();
+            bmp.StreamSource = fs;
+            bmp.CacheOption = BitmapCacheOption.OnLoad;
+            bmp.DecodePixelWidth = 1920;
+            bmp.EndInit();
+            bmp.Freeze();
+            return bmp;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or InvalidOperationException or FileFormatException)
+        {
+            return null;
+        }
+    }
+
     private (ImageSource? Source, string Key) ResolveWallpaper()
     {
         if (_settings.SelectedWallpaper == "none")
             return (null, "none");
 
-        if (_settings.SelectedWallpaper == "custom" &&
-            !string.IsNullOrWhiteSpace(_settings.CustomWallpaperPath) &&
-            File.Exists(_settings.CustomWallpaperPath))
+        if (_settings.SelectedWallpaper == "custom")
         {
-            try
-            {
-                var bmp = new BitmapImage();
-                bmp.BeginInit();
-                bmp.UriSource = new Uri(_settings.CustomWallpaperPath);
-                bmp.CacheOption = BitmapCacheOption.OnLoad;
-                bmp.EndInit();
-                return (bmp, "custom:" + _settings.CustomWallpaperPath);
-            }
-            catch
-            {
-                // Fallback to built-in studio wallpaper.
-            }
+            var customBmp = TryLoadCustomWallpaper(_settings.CustomWallpaperPath);
+            if (customBmp is not null)
+                return (customBmp, "custom:" + _settings.CustomWallpaperPath);
         }
 
         var match = BuiltInWallpapers.FirstOrDefault(w =>
             string.Equals(w.Id, _settings.SelectedWallpaper, StringComparison.OrdinalIgnoreCase));
         if (!string.IsNullOrEmpty(match.Uri))
-            return (new BitmapImage(new Uri(match.Uri)), match.Id);
+            return (GetCachedBuiltInBitmap(BuiltInWallpaperCache, match.Uri, decodePixelWidth: 1920), match.Id);
 
-        return (new BitmapImage(new Uri(BuiltInWallpapers[0].Uri)), BuiltInWallpapers[0].Id);
+        return (GetCachedBuiltInBitmap(BuiltInWallpaperCache, BuiltInWallpapers[0].Uri, decodePixelWidth: 1920), BuiltInWallpapers[0].Id);
     }
 
     private void ApplyWallpaper()
@@ -857,6 +1003,7 @@ public partial class MainWindow : Window
         _settings.PerAppExclusionEnabled = OptPerAppExclusion.IsChecked == true;
         _settings.StartMinimizedToTray = OptStartMinimized.IsChecked == true;
 
+        _hook.RefreshForegroundExclusion();
         SettingsStore.Save(_settings);
     }
 
@@ -866,8 +1013,15 @@ public partial class MainWindow : Window
             return;
 
         bool enabled = OptRunAtStartup.IsChecked == true;
+        if (!StartupAndElevationService.SetRunAtStartup(enabled))
+        {
+            _initializing = true;
+            OptRunAtStartup.IsChecked = !enabled;
+            _initializing = false;
+            return;
+        }
+
         _settings.RunAtStartup = enabled;
-        StartupAndElevationService.SetRunAtStartup(enabled);
         SettingsStore.Save(_settings);
     }
 
@@ -946,10 +1100,16 @@ public partial class MainWindow : Window
         var dialog = new OpenFileDialog
         {
             Title = "Chọn hình nền cho GVAKey",
-            Filter = "Hình ảnh (*.png;*.jpg;*.jpeg;*.webp;*.bmp)|*.png;*.jpg;*.jpeg;*.webp;*.bmp"
+            Filter = "Hình ảnh (*.png;*.jpg;*.jpeg;*.bmp)|*.png;*.jpg;*.jpeg;*.bmp"
         };
         if (dialog.ShowDialog() == true)
         {
+            if (TryLoadCustomWallpaper(dialog.FileName) is null)
+            {
+                CustomWallpaperPathText.Text = "Ảnh không hợp lệ hoặc vượt quá 25 MB";
+                return;
+            }
+
             _settings.CustomWallpaperPath = dialog.FileName;
             _settings.SelectedWallpaper = "custom";
             CustomWallpaperPathText.Text = Path.GetFileName(dialog.FileName);
@@ -967,7 +1127,10 @@ public partial class MainWindow : Window
         _settings.WallpaperScrimOpacity = Math.Clamp(ScrimSlider.Value, 0.30, 0.95);
         _settings.WallpaperBlurRadius = Math.Clamp(BlurSlider.Value, 0.0, 24.0);
         UpdateWallpaperAdjustments();
-        SettingsStore.Save(_settings);
+
+        _hasPendingWallpaperSave = true;
+        _wallpaperSaveTimer.Stop();
+        _wallpaperSaveTimer.Start();
     }
 
     private void SaveExcludedApps_Click(object sender, RoutedEventArgs e)
@@ -978,12 +1141,19 @@ public partial class MainWindow : Window
             .Where(s => s.Length > 0)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
+        _hook.RefreshForegroundExclusion();
         SettingsStore.Save(_settings);
     }
 
     private void Elevate_Click(object sender, RoutedEventArgs e)
     {
-        if (StartupAndElevationService.RestartAsAdministrator())
+        if (_restartElevated is not null)
+        {
+            _restartElevated();
+        }
+        else if (StartupAndElevationService.RestartAsAdministrator("--elevated-relaunch"))
+        {
             _exitApp();
+        }
     }
 }

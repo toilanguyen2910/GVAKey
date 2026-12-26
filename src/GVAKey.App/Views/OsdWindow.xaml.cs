@@ -5,7 +5,6 @@ using System.Windows.Threading;
 using GVAKey.App.Interop;
 using GVAKey.App.Services;
 using GVAKey.Core.Models;
-using Forms = System.Windows.Forms;
 using MediaColor = System.Windows.Media.Color;
 
 namespace GVAKey.App.Views;
@@ -58,7 +57,8 @@ public partial class OsdWindow : Window
         _animGen++;
         MotionHelper.AnimateBrushColor(LedBrush, led, 140);
 
-        var wa = Forms.Screen.PrimaryScreen?.WorkingArea ?? new System.Drawing.Rectangle(0, 0, 1920, 1080);
+        // SystemParameters.WorkArea is already expressed in WPF 96-DPI DIPs (matches Window.Left/Top).
+        var wa = SystemParameters.WorkArea;
         Left = wa.Right - Width - 20;
         Top = wa.Bottom - Height - 20;
 
