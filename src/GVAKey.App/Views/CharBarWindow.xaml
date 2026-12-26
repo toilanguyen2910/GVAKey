@@ -1,0 +1,30 @@
+<Window x:Class="GVAKey.App.Views.CharBarWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="496" Height="52"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        ResizeMode="NoResize">
+    <Border x:Name="BarRoot"
+            Background="#F019191B"
+            BorderBrush="#2EEDEDED"
+            BorderThickness="1"
+            CornerRadius="12"
+            Padding="8,6"
+            MouseLeftButtonDown="Border_MouseLeftButtonDown">
+        <Border.RenderTransform>
+            <TranslateTransform x:Name="BarTranslate" Y="0"/>
+        </Border.RenderTransform>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <Ellipse Width="6" Height="6" Fill="#D89232" Margin="4,0,8,0"/>
+            <UniformGrid x:Name="KeyGrid" Rows="1" VerticalAlignment="Center"/>
+            <Button Style="{StaticResource ChromeIconButton}" Width="28" Height="28" Margin="6,0,0,0" Click="Close_Click" ToolTip="Ẩn (Ctrl+Alt+K)">
+                <Path Data="M 4,4 L 10,10 M 10,4 L 4,10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" Width="14" Height="14" Stretch="None" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Button>
+        </StackPanel>
+    </Border>
+</Window>

@@ -1,0 +1,30 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>GVAKey</AssemblyName>
+    <RootNamespace>GVAKey.App</RootNamespace>
+    <Version>1.0.0</Version>
+    <Product>GVAKey</Product>
+    <Description>German, Vietnamese, and English keyboard utility for Windows</Description>
+    <ApplicationIcon>Assets\GVAKey.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GVAKey.Core\GVAKey.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\GVAKey.ico" />
+    <Resource Include="Assets\Wallpapers\*.jpg" />
+  </ItemGroup>
+
+</Project>

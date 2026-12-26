@@ -1,0 +1,113 @@
+namespace GVAKey.Core.Models;
+
+public enum InputMode
+{
+    English = 0,
+    German = 1,
+    Vietnamese = 2
+}
+
+public enum GermanLayoutMode
+{
+    SmartTelex = 0,
+    GermanKeymapUsSafe = 1,
+    VietTelex = 2
+}
+
+public enum VietnameseInputMethod
+{
+    Telex = 0,
+    Vni = 1
+}
+
+public enum SwitchHotkeyMode
+{
+    CtrlShift = 0,
+    AltZ = 1,
+    CtrlAltG = 2
+}
+
+public readonly record struct KeyStrokeResult(
+    bool Handled,
+    int Backspaces,
+    string OutputText)
+{
+    public static KeyStrokeResult PassThrough => new(false, 0, string.Empty);
+
+    public static KeyStrokeResult Replace(int backspaces, string outputText) =>
+        new(true, backspaces, outputText);
+}
+
+public sealed class MacroEntry
+{
+    public string Trigger { get; set; } = string.Empty;
+    public string Replacement { get; set; } = string.Empty;
+    public bool CaseSensitive { get; set; }
+    public bool Enabled { get; set; } = true;
+}
+
+public sealed class GermanDictEntry
+{
+    public string Word { get; set; } = string.Empty;
+    public string Article { get; set; } = string.Empty;
+    public string Plural { get; set; } = string.Empty;
+    public string MeaningVi { get; set; } = string.Empty;
+    public string MeaningEn { get; set; } = string.Empty;
+    public string Example { get; set; } = string.Empty;
+    public string Level { get; set; } = "A1";
+}
+
+public sealed class GvaSettings
+{
+    public InputMode ActiveMode { get; set; } = InputMode.German;
+    public GermanLayoutMode GermanLayout { get; set; } = GermanLayoutMode.SmartTelex;
+    public bool SwapYZInGermanKeymap { get; set; }
+    public bool EnableSsToEszett { get; set; }
+    public bool EnableRightAltGlobal { get; set; } = true;
+
+    public VietnameseInputMethod VietnameseMethod { get; set; } = VietnameseInputMethod.Telex;
+    public bool ModernTonePlacement { get; set; } = true;
+    public bool EnableEnglishRestore { get; set; } = true;
+    public bool EnableStandaloneW { get; set; } = true;
+    public bool EnableBracketsViet { get; set; }
+
+    public bool MacrosEnabled { get; set; } = true;
+    public bool MacrosInVietnamese { get; set; } = true;
+
+    public SwitchHotkeyMode SwitchHotkey { get; set; } = SwitchHotkeyMode.CtrlShift;
+    public bool ShowOsdOnSwitch { get; set; } = true;
+    public bool PerAppExclusionEnabled { get; set; } = true;
+    public bool RunAtStartup { get; set; }
+    public bool StartMinimizedToTray { get; set; }
+
+    public string UiLanguage { get; set; } = "vi";
+
+    public string SelectedWallpaper { get; set; } = "01-braun-studio";
+    public string CustomWallpaperPath { get; set; } = string.Empty;
+    public double WallpaperScrimOpacity { get; set; } = 0.78;
+    public double WallpaperBlurRadius { get; set; } = 4.0;
+
+    public List<string> ExcludedApps { get; set; } =
+    [
+        "Code.exe",
+        "WindowsTerminal.exe",
+        "cmd.exe",
+        "powershell.exe",
+        "pwsh.exe",
+        "devenv.exe"
+    ];
+
+    public List<MacroEntry> Macros { get; set; } = CreateDefaultMacros();
+
+    public static List<MacroEntry> CreateDefaultMacros() =>
+    [
+        new() { Trigger = "mfg", Replacement = "Mit freundlichen Grüßen", CaseSensitive = false, Enabled = true },
+        new() { Trigger = "lg", Replacement = "Liebe Grüße", CaseSensitive = false, Enabled = true },
+        new() { Trigger = "zB", Replacement = "zum Beispiel", CaseSensitive = false, Enabled = true },
+        new() { Trigger = "dh", Replacement = "das heißt", CaseSensitive = false, Enabled = true },
+        new() { Trigger = "vdiv", Replacement = "Vielen Dank im Voraus", CaseSensitive = false, Enabled = true },
+        new() { Trigger = "ggf", Replacement = "gegebenenfalls", CaseSensitive = false, Enabled = true },
+        new() { Trigger = "bzw", Replacement = "beziehungsweise", CaseSensitive = false, Enabled = true },
+        new() { Trigger = "usw", Replacement = "und so weiter", CaseSensitive = false, Enabled = true }
+    ];
+}
