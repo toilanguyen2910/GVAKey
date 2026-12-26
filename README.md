@@ -106,14 +106,14 @@ Typing German (`ä, ö, ü, ß`) on Windows with a US keyboard usually forces un
 
 ## Download · Tải về
 
-Get the latest Windows x64 binaries from [GitHub Releases (v1.1.0)](https://github.com/toilanguyen2910/GVAKey/releases/tag/v1.1.0) — or [try Smart Telex-DE in your browser first](https://toilanguyen2910.github.io/GVAKey/):
+Get the latest Windows x64 binaries from [GitHub Releases (v1.1.1)](https://github.com/toilanguyen2910/GVAKey/releases/tag/v1.1.1) — or [try Smart Telex-DE in your browser first](https://toilanguyen2910.github.io/GVAKey/):
 
 | Edition | Size | Best for / Phù hợp cho |
 | :--- | :---: | :--- |
 | **`GVAKey-win-x64-portable.exe`** | ~1.88 MB | Lightweight single file if [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) is already installed |
 | **`GVAKey-win-x64-standalone.exe`** | ~167 MB | Self-contained single file — runs on any Windows 10/11 PC with zero extra installs *(khuyên dùng nếu máy chưa có .NET 10)* |
 
-> **WinGet packaging:** Validated Windows Package Manager (`winget` 1.6.0) manifests for `1.1.0` are maintained in [`packaging/winget/`](packaging/winget/SUBMIT_WINGET.md) for submission to `microsoft/winget-pkgs`.
+> **WinGet packaging:** Validated Windows Package Manager (`winget` 1.6.0) manifests for `1.1.1` are maintained in [`packaging/winget/`](packaging/winget/SUBMIT_WINGET.md) for submission to `microsoft/winget-pkgs`.
 
 ### Windows SmartScreen Notice · Lưu ý cảnh báo SmartScreen
 
@@ -124,12 +124,12 @@ Because GVAKey is a free, open-source indie `.exe` distributed without a paid co
 
 ### Verify SHA-256 & VirusTotal · Kiểm tra mã băm SHA-256
 
-Official `v1.1.0` checksums (also published in [`SHA256SUMS.txt`](https://github.com/toilanguyen2910/GVAKey/releases/download/v1.1.0/SHA256SUMS.txt)):
+Official `v1.1.1` checksums (also published in [`SHA256SUMS.txt`](https://github.com/toilanguyen2910/GVAKey/releases/download/v1.1.1/SHA256SUMS.txt)):
 
 | File | SHA-256 | VirusTotal |
 | :--- | :--- | :--- |
-| `GVAKey-win-x64-portable.exe` | `0A8CB30AE853198B3237542BE24BAFF08150231A1152DF2792A182F7EE7F089C` | [Inspect hash on VirusTotal](https://www.virustotal.com/gui/file/0a8cb30ae853198b3237542be24baff08150231a1152df2792a182f7ee7f089c) |
-| `GVAKey-win-x64-standalone.exe` | `435C5076C07D019B027B08A08C4F4420E06A12453496C61CC70EAA69B34CACA7` | [Inspect hash on VirusTotal](https://www.virustotal.com/gui/file/435c5076c07d019b027b08a08c4f4420e06a12453496c61cc70eaa69b34caca7) |
+| `GVAKey-win-x64-portable.exe` | `319B8529705FAE54B5A9F64A6907C47FF8442D576EB092221244F18F6B23BDBE` | [Inspect hash on VirusTotal](https://www.virustotal.com/gui/file/319b8529705fae54b5a9f64a6907c47ff8442d576eb092221244f18f6b23bdbe) |
+| `GVAKey-win-x64-standalone.exe` | `F5F41412BEF01E579626EA179C72D66874D26890646ACC57EA8F18B74C94CCA1` | [Inspect hash on VirusTotal](https://www.virustotal.com/gui/file/f5f41412bef01e579626ea179c72d66874d26890646acc57ea8f18b74c94cca1) |
 
 *Note: VirusTotal links above look up each release binary by its exact SHA-256 hash. If a binary has not yet been indexed on VirusTotal, you can upload your downloaded `.exe` directly at [virustotal.com](https://www.virustotal.com/) to run a fresh multi-engine scan yourself.*
 
@@ -137,10 +137,10 @@ Verify locally in PowerShell before launching:
 
 ```powershell
 Get-FileHash .\GVAKey-win-x64-portable.exe -Algorithm SHA256
-# Expected: 0A8CB30AE853198B3237542BE24BAFF08150231A1152DF2792A182F7EE7F089C
+# Expected: 319B8529705FAE54B5A9F64A6907C47FF8442D576EB092221244F18F6B23BDBE
 
 Get-FileHash .\GVAKey-win-x64-standalone.exe -Algorithm SHA256
-# Expected: 435C5076C07D019B027B08A08C4F4420E06A12453496C61CC70EAA69B34CACA7
+# Expected: F5F41412BEF01E579626EA179C72D66874D26890646ACC57EA8F18B74C94CCA1
 ```
 
 ---
@@ -153,7 +153,7 @@ Requirements: Windows 10/11 (x64) and **.NET 10 SDK**.
 git clone https://github.com/toilanguyen2910/GVAKey.git
 cd GVAKey
 
-# Run unit tests (1,618 tests covering German Smart Telex-DE + Duden §25 sz guards,
+# Run unit tests (1,653 tests covering German Smart Telex-DE + Duden §25 sz guards,
 # Vietnamese Telex/VNI parity with UniKey/EVKey, 200+ English auto-restore words,
 # macros, dictionary, and atomic settings)
 dotnet test GVAKey.sln -c Release
@@ -181,11 +181,13 @@ GVAKey/
 │   ├── GVAKey.Core/        # Pure C# DE/VI engines, macro coordinator, offline JSON dictionary, settings store
 │   └── GVAKey.App/         # Native WPF UI, Win32 WH_KEYBOARD_LL/SendInput hook, tray, OSD, TTS, wallpapers
 ├── tests/
-│   └── GVAKey.Core.Tests/  # xUnit suite (1,618 tests: DE/VI parity, Duden §25 sz guards, 200+ EN auto-restore, macros, dictionary, atomic settings)
+│   └── GVAKey.Core.Tests/  # xUnit suite (1,653 tests: DE/VI parity, Duden §25 sz guards, live EN auto-restore, macros, dictionary, atomic settings)
 ├── packaging/
-│   └── winget/             # Validated winget 1.6.0 manifests (1.0.0 & 1.1.0) & submission guide
+│   └── winget/             # Validated winget 1.6.0 manifests (1.0.0, 1.1.0 & 1.1.1) & submission guide
 ├── docs/
 │   ├── index.html          # GitHub Pages landing page & live browser Smart Telex-DE demo
+│   ├── robots.txt          # Search engine crawl rules for GitHub Pages
+│   ├── sitemap.xml         # XML sitemap for Google Search Console
 │   ├── design-spec.md      # Technical & visual design specification
 │   ├── launch-kit.md       # Community announcement drafts (Reddit, HN, PH, VN, Shorts)
 │   └── github-actions-release.yml  # Ready-to-enable CI release workflow

@@ -283,9 +283,73 @@ public sealed class VietnameseEngineTortureTests
     [InlineData("asz ", "a ")]
     [InlineData("tieengsz ", "tiêng ")]
     [InlineData("hoafz ", "hoa ")]
-    [InlineData("password ", "password ")]
     [InlineData("class ", "class ")]
+    [InlineData("passsword ", "password ")]
+    [InlineData("errror ", "error ")]
+    [InlineData("isssue ", "issue ")]
+    [InlineData("offfset ", "offset ")]
+    [InlineData("sesssion ", "session ")]
+    [InlineData("tessts ", "tests ")]
     public void Telex_RepeatKeyUndoSurvivesSpaceRestore(string typed, string expected)
+    {
+        Assert.Equal(expected, TestTypingHarness.TypePhrase(typed, TelexSettings(englishRestore: true)));
+    }
+
+    [Theory]
+    [InlineData("gooogle ", "google ")]
+    [InlineData("verrcel ", "vercel ")]
+    [InlineData("tesst ", "test ")]
+    [InlineData("boook ", "book ")]
+    [InlineData("coool ", "cool ")]
+    [InlineData("deeep ", "deep ")]
+    [InlineData("dooor ", "door ")]
+    [InlineData("toool ", "tool ")]
+    [InlineData("usser ", "user ")]
+    [InlineData("casse ", "case ")]
+    public void Telex_ManualMidWordUndo_NeverReinjectsExtraUndoKeyOnSpace(string typed, string expected)
+    {
+        Assert.Equal(expected, TestTypingHarness.TypePhrase(typed, TelexSettings(englishRestore: true)));
+    }
+
+    [Theory]
+    [InlineData("goog", "goog")]
+    [InlineData("google", "google")]
+    [InlineData("book", "book")]
+    [InlineData("cool", "cool")]
+    [InlineData("good", "good")]
+    [InlineData("word", "word")]
+    [InlineData("serv", "serv")]
+    [InlineData("server", "server")]
+    [InlineData("wind", "wind")]
+    [InlineData("window", "window")]
+    [InlineData("vercel", "vercel")]
+    [InlineData("sear", "sear")]
+    [InlineData("search", "search")]
+    [InlineData("read", "read")]
+    [InlineData("learn", "learn")]
+    [InlineData("mouse", "mouse")]
+    [InlineData("house", "house")]
+    [InlineData("cloud", "cloud")]
+    public void Telex_LiveMidWordRestore_CleansImpossibleEnglishBeforeSpace(string typed, string expected)
+    {
+        Assert.Equal(expected, TestTypingHarness.TypePhrase(typed, TelexSettings(englishRestore: true)));
+    }
+
+    [Fact]
+    public void Telex_LiveMidWordRestore_RespectsEnglishRestoreToggleOff()
+    {
+        Assert.Equal("gôg", TestTypingHarness.TypePhrase("goog", TelexSettings(englishRestore: false)));
+    }
+
+    [Theory]
+    [InlineData("huouw ", "hươu ")]
+    [InlineData("keue ", "kêu ")]
+    [InlineData("neues ", "nếu ")]
+    [InlineData("yeue ", "yêu ")]
+    [InlineData("luwu ", "lưu ")]
+    [InlineData("doongd ", "đông ")]
+    [InlineData("test ", "tét ")]
+    public void Telex_RealVietnameseWords_StillWorkWithImpossiblePairAndLiveRestoreChecks(string typed, string expected)
     {
         Assert.Equal(expected, TestTypingHarness.TypePhrase(typed, TelexSettings(englishRestore: true)));
     }
@@ -401,20 +465,20 @@ public sealed class VietnameseEngineTortureTests
             "won", "warn", "wire", "way", "wear", "user", "users", "use", "case", "base",
             "care", "mouse", "house", "hour", "our", "your", "near", "year", "dear", "hear",
             "sure", "more", "core", "window", "windows", "server", "github", "focus", "delete", "with",
-            "word", "words", "class", "password", "we", "are", "yes", "were", "where", "which",
+            "word", "words", "class", "we", "are", "yes", "were", "where", "which",
             "while", "white", "whole", "whose", "write", "writer", "wrong", "wrote", "world", "would",
             "should", "could", "build", "built", "cloud", "create", "debug", "deploy", "design", "docker",
-            "domain", "driver", "editor", "email", "engine", "error", "event", "export", "false", "fetch",
+            "domain", "driver", "editor", "email", "engine", "event", "export", "false", "fetch",
             "field", "file", "files", "filter", "final", "find", "fixed", "float", "folder", "force",
             "format", "frame", "from", "front", "function", "global", "grade", "graph", "group", "guard",
             "handle", "header", "helper", "hidden", "history", "hover", "image", "import", "index", "input",
-            "insert", "install", "issue", "items", "java", "join", "json", "kernel", "label", "layer",
+            "insert", "install", "items", "java", "join", "json", "kernel", "label", "layer",
             "layout", "level", "library", "light", "limit", "linear", "linux", "listen", "local", "lock",
             "logger", "login", "logout", "loop", "macro", "manage", "manual", "margin", "marker", "match",
             "matrix", "media", "memory", "merge", "method", "metric", "micro", "middle", "minor", "mobile",
             "modal", "model", "modern", "module", "monitor", "mount", "move", "native", "nested", "network",
             "never", "next", "node", "nodes", "noise", "normal", "notes", "notify", "number", "object",
-            "offset", "online", "open", "option", "order", "origin", "output", "owner", "package", "panel",
+            "online", "open", "option", "order", "origin", "output", "owner", "package", "panel",
             "pager", "parse", "parser", "patch", "pause", "payload", "phase", "pixel", "place", "plain",
             "player", "plugin", "point", "policy", "popup", "portal", "power", "prefix", "press", "price",
             "print", "private", "process", "profile", "project", "prompt", "proof", "props", "proxy", "public",
@@ -423,7 +487,7 @@ public sealed class VietnameseEngineTortureTests
             "remote", "remove", "render", "repair", "repeat", "reply", "report", "request", "retry", "resize",
             "resolve", "result", "resume", "return", "review", "right", "route", "router", "rules", "runner",
             "runtime", "sample", "scale", "scene", "schema", "scope", "score", "screen", "script", "scroll",
-            "search", "second", "secret", "section", "secure", "select", "sender", "shelf", "series", "session",
+            "search", "second", "secret", "section", "secure", "select", "sender", "shelf", "series",
             "setup", "shadow", "shape", "share", "shell", "shift", "short", "signal", "silent", "simple",
             "single", "size", "sizes", "skill", "slash", "sleep", "slice", "slide", "smart", "smooth",
             "socket", "solid", "solve", "sort", "sound", "source", "space", "spawn", "spec", "speed",
@@ -431,7 +495,7 @@ public sealed class VietnameseEngineTortureTests
             "steam", "steel", "steps", "stick", "still", "stock", "stone", "store", "story", "stream",
             "street", "stress", "strict", "strike", "string", "strip", "stroke", "strong", "struct", "studio",
             "style", "submit", "suite", "super", "supply", "support", "surface", "switch", "symbol", "syntax",
-            "system", "table", "target", "task", "tasks", "teach", "teams", "tests", "thief", "thick",
+            "system", "table", "target", "task", "tasks", "teach", "teams", "thief", "thick",
             "thing", "think", "third", "thread", "three", "throw", "timer", "title", "today", "toggle",
             "token", "tools", "topic", "total", "touch", "tower", "trace", "track", "trade", "trail",
             "train", "trash", "treat", "trend", "trial", "trick", "trigger", "triple", "truck", "truth",

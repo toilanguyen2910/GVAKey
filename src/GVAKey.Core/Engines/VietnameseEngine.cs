@@ -249,6 +249,13 @@ public sealed class VietnameseEngine
             TryAutoCompoundUoAfterAppend(ch, settings.ModernTonePlacement);
             if (HasAnyTone())
                 ReapplyTonePosition(settings.ModernTonePlacement);
+
+            if (settings.EnableEnglishRestore &&
+                HasAnyVietnameseDiacritic() &&
+                IsPermanentlyInvalidVietnameseStructure())
+            {
+                RestoreRawInPlace();
+            }
         }
 
         RebuildRawWord();
@@ -268,6 +275,9 @@ public sealed class VietnameseEngine
             return KeyStrokeResult.PassThrough;
 
         if (_explicitUndo)
+            return KeyStrokeResult.PassThrough;
+
+        if (_lockedRaw && !HasAnyVietnameseDiacritic())
             return KeyStrokeResult.PassThrough;
 
         if (_displayedWord.Length == 0 || _displayedWord == _rawWord)
@@ -853,6 +863,9 @@ public sealed class VietnameseEngine
                 return false;
         }
 
+        if (ContainsImpossibleVietnameseVowelPair())
+            return false;
+
         int vowelCount = lastVowel - firstVowel + 1;
         int nucleusStart = GetNucleusStart(firstVowel, vowelCount);
         string onset = BuildOnset(nucleusStart);
@@ -1101,6 +1114,62 @@ public sealed class VietnameseEngine
             sb.Append(rendered);
         }
         return sb.ToString();
+    }
+
+    private bool HasAnyVietnameseDiacritic() =>
+        _chars.Any(c => c.Modifier != CharModifier.None || c.Tone != ToneMark.None);
+
+    private bool ContainsImpossibleVietnameseVowelPair()
+    {
+        for (int i = 0; i < _chars.Count - 1; i++)
+        {
+            char a = _chars[i].BaseChar;
+            char b = _chars[i + 1].BaseChar;
+            if ((a == 'e' && b is 'a' or 'i') ||
+                (a == 'a' && b == 'e') ||
+                (a == 'i' && b == 'i') ||
+                (a == 'y' && b == 'y'))
+                return true;
+
+            if (a == 'o' && b == 'u' && !(i > 0 && _chars[i - 1].BaseChar == 'u'))
+                return true;
+        }
+        return false;
+    }
+
+    private bool IsPermanentlyInvalidVietnameseStructure()
+    {
+        if (!HasAnyVowel())
+            return false;
+
+        if (!TryLocateVowelSpan(out _, out int lastVowel))
+            return true;
+
+        if (ContainsImpossibleVietnameseVowelPair())
+            return true;
+
+        string coda = BuildCoda(lastVowel);
+        return coda.Length > 0 && !ValidCodas.Contains(coda);
+    }
+
+    private void RestoreRawInPlace()
+    {
+        RebuildRawWord();
+        string raw = _rawWord;
+        _chars.Clear();
+        _rawLog.Clear();
+        for (int i = 0; i < raw.Length; i++)
+        {
+            char c = raw[i];
+            _chars.Add(new SyllableChar
+            {
+                BaseChar = char.ToLowerInvariant(c),
+                IsUpper = char.IsUpper(c)
+            });
+            _rawLog.Add(new RawKeystroke(i, c));
+        }
+        _lockedRaw = true;
+        _explicitUndo = false;
     }
 
     private bool HasAnyVowel() => _chars.Any(c => c.IsVowel);
