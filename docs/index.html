@@ -653,6 +653,11 @@
       object-position: top left;
       background: var(--bg);
     }
+    .showcase-slide video {
+      object-fit: contain;
+      object-position: center;
+      background: #0D0D0F;
+    }
     .showcase-slide.is-popup img {
       object-fit: contain;
       padding: 1.25rem;
@@ -1569,8 +1574,8 @@
       <div class="showcase-stage">
         <div class="showcase-viewport shutter" id="showcase-viewport" data-reveal>
           <article class="showcase-slide is-active" data-slide="0">
-            <video autoplay muted loop playsinline preload="metadata" poster="assets/main-typing.png" width="780" height="520" aria-hidden="true">
-              <source src="assets/gvakey-demo.mp4" type="video/mp4">
+            <video controls autoplay muted loop playsinline preload="metadata" poster="assets/main-typing.png" width="1920" height="1080">
+              <source src="assets/gvakey-promo-16x9.mp4" type="video/mp4">
             </video>
           </article>
           <article class="showcase-slide" data-slide="1">

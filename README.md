@@ -30,10 +30,10 @@
 </p>
 
 <p align="center">
-  <img src="assets/demo/gvakey-demo.gif" alt="GVAKey live demo — Smart Telex-DE typing, seamless VI switch, offline der/die/das lookup popup, and Braun wallpapers" width="88%"/>
+  <img src="assets/demo/gvakey-promo-16x9.gif" alt="GVAKey 16:9 promo demo — Smart Telex-DE typing, Ctrl+Shift 3-in-1 switch, offline der/die/das lookup popup, and Trust badges" width="90%"/>
 </p>
 <p align="center">
-  <sub>Smart Telex-DE (<code>ue → ü</code>, <code>sz → ß</code>, <code>neue</code> protected) · Seamless <code>Ctrl + Shift</code> switch (<code>DE / VI / EN</code>) · Offline <code>der / die / das</code> popup (<code>Ctrl + Alt + D</code>) · Built-in Braun wallpapers</sub>
+  <sub>Smart Telex-DE (<code>ue → ü</code>, <code>sz → ß</code>, <code>neue</code> protected) · Seamless <code>Ctrl + Shift</code> switch (<code>DE / VI / EN</code>) · Offline <code>der / die / das</code> popup (<code>Ctrl + Alt + D</code>) · <a href="https://toilanguyen2910.github.io/GVAKey/assets/gvakey-promo-16x9.mp4">Watch 1080p MP4 with audio</a></sub>
 </p>
 
 ---
@@ -201,7 +201,7 @@ GVAKey/
 │   └── signpath-signing.md # SignPath Foundation OSS code-signing checklist & release.yml integration guide
 ├── assets/
 │   ├── brand/              # Umlaut G SVGs, PNG, GVAKey.ico, banner, brand board
-│   ├── demo/               # gvakey-demo.gif (README animated showcase)
+│   ├── demo/               # gvakey-promo-16x9.gif & gvakey-demo.gif (README animated showcase)
 │   ├── wallpapers/         # 01-braun-studio.jpg, 02-berlin-dusk.jpg, 03-typist-rain.jpg
 │   └── screenshots/        # Real WPF screenshots
 ├── CODE_SIGNING_POLICY.md  # Code signing scope, build provenance & team roles (SignPath Foundation)
