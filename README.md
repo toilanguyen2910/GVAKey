@@ -118,7 +118,7 @@ Get the latest Windows x64 binaries from [GitHub Releases (v1.1.5)](https://gith
 | **`GVAKey-win-x64-portable.exe`** | ~1.93 MB | Lightweight single file if [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) is already installed |
 | **`GVAKey-win-x64-standalone.exe`** | ~167 MB | Self-contained single file — runs on any Windows 10/11 PC with zero extra installs *(khuyên dùng nếu máy chưa có .NET 10)* |
 
-> **WinGet packaging:** Validated Windows Package Manager (`winget` 1.6.0) manifests for `1.1.4` are maintained in [`packaging/winget/`](packaging/winget/SUBMIT_WINGET.md) for submission to `microsoft/winget-pkgs`.
+> **WinGet packaging:** Validated Windows Package Manager (`winget` 1.6.0) manifests for `1.1.5` are maintained in [`packaging/winget/`](packaging/winget/SUBMIT_WINGET.md) for submission to `microsoft/winget-pkgs`.
 
 ### Windows SmartScreen Notice · Lưu ý cảnh báo SmartScreen
 
@@ -191,7 +191,7 @@ GVAKey/
 ├── tests/
 │   └── GVAKey.Core.Tests/  # xUnit suite (1,867 tests: DE/VI parity, Duden §25 sz guards, EN auto-restore, plural/dative dictionary, IME conflict detector, macros, atomic settings)
 ├── packaging/
-│   └── winget/             # Validated winget 1.6.0 manifests (1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.1.3 & 1.1.4) & submission guide
+│   └── winget/             # Validated winget 1.6.0 manifests (1.0.0–1.1.5) & submission guide
 ├── docs/
 │   ├── index.html          # GitHub Pages landing page & live browser Smart Telex-DE demo
 │   ├── robots.txt          # Search engine crawl rules for GitHub Pages
