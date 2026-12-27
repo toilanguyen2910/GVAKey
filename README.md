@@ -205,6 +205,8 @@ GVAKey/
 │   ├── wallpapers/         # 01-braun-studio.jpg, 02-berlin-dusk.jpg, 03-typist-rain.jpg
 │   └── screenshots/        # Real WPF screenshots
 ├── CODE_SIGNING_POLICY.md  # Code signing scope, build provenance & team roles (SignPath Foundation)
+├── LICENSE                 # MIT License (Copyright (c) 2026 toilanguyen2910)
+├── NOTICE                  # Attribution & brand/logo usage notice for forks
 ├── PRIVACY.md              # Privacy policy (zero telemetry, offline typing, toggleable update check)
 └── SECURITY.md             # Security policy & responsible disclosure guide
 ```
@@ -241,4 +243,5 @@ GVAKey/
 
 - Logo design methodology informed by [kaankiziltug/logo-design-skill](https://github.com/kaankiziltug/logo-design-skill).
 - UI visual direction informed by **unslop** by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), licensed under CC BY 4.0.
-- Released under the [MIT License](LICENSE).
+- Released under the [MIT License](LICENSE) (`Copyright (c) 2026 toilanguyen2910`).
+- Name, **Umlaut G** logo, and official release attribution are governed by [NOTICE](NOTICE) — forks or derivative builds should use a distinct name and icon.

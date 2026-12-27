@@ -1,0 +1,18 @@
+GVAKey
+Copyright (c) 2026 toilanguyen2910 (https://github.com/toilanguyen2910/GVAKey)
+
+1. Source Code License
+The source code of this repository is licensed under the MIT License (see LICENSE).
+Redistributions of source code or binary builds must retain the above copyright
+notice and the MIT License text.
+
+2. Name, Logo, and Brand Notice
+The "GVAKey" name, the "Umlaut G" logo and brand assets under assets/brand/,
+and official release binaries published at:
+  https://github.com/toilanguyen2910/GVAKey/releases
+  https://toilanguyen2910.github.io/GVAKey/
+belong to the original author (toilanguyen2910).
+
+If you fork, modify, or redistribute a derivative build, please use a distinct
+application name and icon so users are not misled into treating unofficial builds
+as official GVAKey releases.
