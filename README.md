@@ -111,14 +111,14 @@ Typing German (`ä, ö, ü, ß`) on Windows with a US keyboard usually forces un
 
 ## Download · Tải về
 
-Get the latest Windows x64 binaries from [GitHub Releases (v1.1.3)](https://github.com/toilanguyen2910/GVAKey/releases/tag/v1.1.3) — or [try Smart Telex-DE in your browser first](https://toilanguyen2910.github.io/GVAKey/):
+Get the latest Windows x64 binaries from [GitHub Releases (v1.1.4)](https://github.com/toilanguyen2910/GVAKey/releases/tag/v1.1.4) — or [try Smart Telex-DE in your browser first](https://toilanguyen2910.github.io/GVAKey/):
 
 | Edition | Size | Best for / Phù hợp cho |
 | :--- | :---: | :--- |
-| **`GVAKey-win-x64-portable.exe`** | ~1.91 MB | Lightweight single file if [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) is already installed |
+| **`GVAKey-win-x64-portable.exe`** | ~1.92 MB | Lightweight single file if [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) is already installed |
 | **`GVAKey-win-x64-standalone.exe`** | ~167 MB | Self-contained single file — runs on any Windows 10/11 PC with zero extra installs *(khuyên dùng nếu máy chưa có .NET 10)* |
 
-> **WinGet packaging:** Validated Windows Package Manager (`winget` 1.6.0) manifests for `1.1.3` are maintained in [`packaging/winget/`](packaging/winget/SUBMIT_WINGET.md) for submission to `microsoft/winget-pkgs`.
+> **WinGet packaging:** Validated Windows Package Manager (`winget` 1.6.0) manifests for `1.1.4` are maintained in [`packaging/winget/`](packaging/winget/SUBMIT_WINGET.md) for submission to `microsoft/winget-pkgs`.
 
 ### Windows SmartScreen Notice · Lưu ý cảnh báo SmartScreen
 
@@ -129,12 +129,12 @@ Because GVAKey is a free, open-source indie `.exe` distributed without a paid co
 
 ### Verify SHA-256 & VirusTotal · Kiểm tra mã băm SHA-256
 
-Official `v1.1.3` checksums (also published in [`SHA256SUMS.txt`](https://github.com/toilanguyen2910/GVAKey/releases/download/v1.1.3/SHA256SUMS.txt)):
+Official `v1.1.4` checksums (also published in [`SHA256SUMS.txt`](https://github.com/toilanguyen2910/GVAKey/releases/download/v1.1.4/SHA256SUMS.txt)):
 
 | File | SHA-256 | VirusTotal |
 | :--- | :--- | :--- |
-| `GVAKey-win-x64-portable.exe` | `ABA95C0DBC2617CC8BB3896C49348B0CA43E4984F6E6995682759B8FA642CAC6` | [Inspect hash on VirusTotal](https://www.virustotal.com/gui/file/aba95c0dbc2617cc8bb3896c49348b0ca43e4984f6e6995682759b8fa642cac6) |
-| `GVAKey-win-x64-standalone.exe` | `06D1F6B4761DCCE01B564E66285EB3546E177C646FAAF62E454D087CAE73F278` | [Inspect hash on VirusTotal](https://www.virustotal.com/gui/file/06d1f6b4761dcce01b564e66285eb3546e177c646faaf62e454d087cae73f278) |
+| `GVAKey-win-x64-portable.exe` | `7A154B4CA024F3BB5938C9E08F9DF1BA7F09DEB9DD976817502BB7364D47E1CE` | [Inspect hash on VirusTotal](https://www.virustotal.com/gui/file/7a154b4ca024f3bb5938c9e08f9df1ba7f09deb9dd976817502bb7364d47e1ce) |
+| `GVAKey-win-x64-standalone.exe` | `DC1103D0B7B6EB54405C3BA02D5C61CAF050D8359AB32EDAB4A4C74C01354B79` | [Inspect hash on VirusTotal](https://www.virustotal.com/gui/file/dc1103d0b7b6eb54405c3ba02d5c61caf050d8359ab32edab4a4c74c01354b79) |
 
 *Note: VirusTotal links above look up each release binary by its exact SHA-256 hash. If a binary has not yet been indexed on VirusTotal, you can upload your downloaded `.exe` directly at [virustotal.com](https://www.virustotal.com/) to run a fresh multi-engine scan yourself.*
 
@@ -142,10 +142,10 @@ Verify locally in PowerShell before launching:
 
 ```powershell
 Get-FileHash .\GVAKey-win-x64-portable.exe -Algorithm SHA256
-# Expected: ABA95C0DBC2617CC8BB3896C49348B0CA43E4984F6E6995682759B8FA642CAC6
+# Expected: 7A154B4CA024F3BB5938C9E08F9DF1BA7F09DEB9DD976817502BB7364D47E1CE
 
 Get-FileHash .\GVAKey-win-x64-standalone.exe -Algorithm SHA256
-# Expected: 06D1F6B4761DCCE01B564E66285EB3546E177C646FAAF62E454D087CAE73F278
+# Expected: DC1103D0B7B6EB54405C3BA02D5C61CAF050D8359AB32EDAB4A4C74C01354B79
 ```
 
 ---
@@ -191,7 +191,7 @@ GVAKey/
 ├── tests/
 │   └── GVAKey.Core.Tests/  # xUnit suite (1,855 tests: DE/VI parity, Duden §25 sz guards, EN auto-restore, plural/dative dictionary, IME conflict detector, macros, atomic settings)
 ├── packaging/
-│   └── winget/             # Validated winget 1.6.0 manifests (1.0.0, 1.1.0, 1.1.1, 1.1.2 & 1.1.3) & submission guide
+│   └── winget/             # Validated winget 1.6.0 manifests (1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.1.3 & 1.1.4) & submission guide
 ├── docs/
 │   ├── index.html          # GitHub Pages landing page & live browser Smart Telex-DE demo
 │   ├── robots.txt          # Search engine crawl rules for GitHub Pages

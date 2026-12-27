@@ -39,7 +39,7 @@ Feedback and missing A1–B2 noun requests are very welcome in GitHub Discussion
 ## 2. Reddit — `r/windows`, `r/software`, `r/dotnet`
 
 **Title (`r/dotnet`):**
-`Showoff: GVAKey v1.1.4 — A 1.91 MB native .NET 10 WPF + Win32 WH_KEYBOARD_LL 3-in-1 keyboard utility (DE/VI/EN) with 1,855 IME tests & custom Braun-inspired UI`
+`Showoff: GVAKey v1.1.4 — A 1.92 MB native .NET 10 WPF + Win32 WH_KEYBOARD_LL 3-in-1 keyboard utility (DE/VI/EN) with 1,855 IME tests & custom Braun-inspired UI`
 
 **Title (`r/windows` / `r/software`):**
 `I made GVAKey — a lightweight native Windows 3-in-1 keyboard utility (German / Vietnamese / English) on US QWERTY with offline der/die/das lookup`
@@ -54,7 +54,7 @@ Built a small native Windows desktop utility in C# / .NET 10 WPF (`net10.0-windo
 - Per-app exclusion monitor (`Code.exe`, `WindowsTerminal.exe`, `cmd.exe`, `powershell.exe`, `devenv.exe` auto-switch to `EN` and restore your mode on leave).
 - Pure `GVAKey.Core` engine library covered by **1,855 automated IME xUnit tests** (`0` warnings/errors) — German Smart Telex-DE + Duden §25 `sz` guards, Vietnamese Telex/VNI parity with UniKey/EVKey, 566 curated English auto-restore words, macros, dictionary ranking, and atomic settings persistence.
 - GPU-composited WPF motion (`KeySpline(0.23,1,0.32,1)`, `SnapshotAndReplace`, respects Windows `ClientAreaAnimation` reduced-motion) + built-in and custom wallpaper backdrop with live scrim/blur sliders.
-- Ships as both a **1.91 MB** framework-dependent portable `.exe` and a standalone single-file `.exe`.
+- Ships as both a **1.92 MB** framework-dependent portable `.exe` and a standalone single-file `.exe`.
 
 Live interactive browser demo: https://toilanguyen2910.github.io/GVAKey/  
 GitHub: https://github.com/toilanguyen2910/GVAKey  
@@ -80,7 +80,7 @@ GVAKey (v1.1.4) merges German, Vietnamese (Telex/VNI), and English into one low-
 - Offline Goethe A1–B2 der/die/das lookup popup (Ctrl+Alt+D, 918 nouns, ASCII fallback search, Windows SAPI TTS) and non-activating floating character bar (Ctrl+Alt+K, including §).
 - Per-app auto-switch to EN in terminals/IDEs, atomic settings persistence, built-in SHA-256 verified GitHub release updater, zero telemetry, zero keystroke logging.
 
-Portable single-file build is 1.91 MB (plus a standalone self-contained .exe on Releases). You can try Smart Telex-DE directly in your browser without downloading anything: https://toilanguyen2910.github.io/GVAKey/ — happy to answer questions on the Win32 hook edge cases or input state machines.
+Portable single-file build is 1.92 MB (plus a standalone self-contained .exe on Releases). You can try Smart Telex-DE directly in your browser without downloading anything: https://toilanguyen2910.github.io/GVAKey/ — happy to answer questions on the Win32 hook edge cases or input state machines.
 
 https://github.com/toilanguyen2910/GVAKey
 ```
