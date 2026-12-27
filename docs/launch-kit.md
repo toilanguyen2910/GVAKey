@@ -98,31 +98,33 @@ https://github.com/toilanguyen2910/GVAKey
 
 ---
 
-## 5. Cộng đồng Việt Nam (Facebook Groups / Voz / Tinh tế / J2TEAM)
+## 5. Cộng đồng Việt Nam (J2TEAM / Facebook Groups / Voz / Tinh tế)
 
-**Tiêu đề:**
-`Mình tự code GVAKey — bộ gõ 3-trong-1 Đức / Việt / Anh miễn phí cho Windows (không đảo Y/Z, không xung đột UniKey, có tra nhanh der/die/das offline)`
+**Bài đăng J2TEAM (copy đăng thẳng, đính kèm 4 ảnh `assets/screenshots/`):**
+```text
+#j2team_share
+Xin giới thiệu với anh em một phần mềm Windows MIỄN PHÍ - mã nguồn mở: GVAKey — bộ gõ 3-trong-1 (Đức · Việt · Anh) giữ nguyên bàn phím US QWERTY, không xung đột UniKey/EVKey.
 
-**Nội dung:**
-```markdown
-Trước giờ gõ tiếng Đức trên Windows hay vướng 2 thứ:
-1. Bật bàn phím German mặc định của Windows thì bị đổi sang QWERTZ (lộn Y/Z, loạn phím dấu câu).
-2. Cài thêm tool gõ Đức chạy song song UniKey/EVKey thì hay lỗi nhảy chữ, mất backspace trên Chrome/Word/Zalo.
+⌨️ Tính năng cơ bản
+• Gõ tiếng Đức (ä, ö, ü, ß) không bị đảo phím Y/Z sang QWERTZ.
+• Tích hợp sẵn tiếng Việt (Telex / VNI) và tiếng Anh, chuyển DE / VI / EN bằng Ctrl + Shift.
+• Đóng gói 1 file .exe duy nhất (~1.92 MB bản portable hoặc bản standalone chạy ngay không cần cài thêm).
 
-Mình vừa phát hành **GVAKey v1.1.4** (mã nguồn mở MIT, gõ & tra từ 100% offline, không log phím, không theo dõi, có nút tự cập nhật kiểm tra SHA-256, được kiểm chứng bởi **1.855 bài test bộ gõ tự động**) gom cả **Đức – Việt – Anh** vào đúng 1 file `.exe`:
-- **Chuyển `DE / VI / EN` bằng `Ctrl + Shift`** (không cướp tổ hợp `Ctrl + Shift + T/C`).
-- **Gõ tiếng Đức tự nhiên trên phím US:** mặc định Smart Telex-DE (`ae → ä`, `oe → ö`, `ue → ü`, `sz → ß`), tự bảo vệ từ thật & biên âm `sz` theo Duden §25 (`neue`, `Feuer`, `bauen`, `Wasser`, `müssen`, `dass`, `Szene`, `Disziplin`); có sẵn chế độ phím Đức `[ ; ' -` nhưng giữ nguyên `Y/Z` và phím tắt `Right Alt + a/o/u/s/e` dùng ở mọi chế độ.
-- **Tích hợp sẵn Tiếng Việt Telex/VNI ngang ngửa UniKey/EVKey** (gồm `w → ư`, bỏ dấu kiểu mới/cũ kèm tự dời dấu khi bấm Backspace, tự khôi phục 566 từ tiếng Anh chọn lọc khi bấm Space) nên không cần mở kèm UniKey/EVKey.
-- **Tiện ích học tiếng Đức offline:** bôi đen từ bấm `Ctrl + Alt + D` để tra nhanh giống `der / die / das`, số nhiều, nghĩa Việt–Anh và nghe phát âm (918 danh từ A1–B2); thêm bảng gõ tắt (`mfg`, `lg`, `zB`, `vdiv`) và thanh ký tự nổi `Ctrl + Alt + K` (gồm cả `§`).
-- **Tùy biến hình nền app:** kèm 3 hình nền tối giản phong cách Braun hoặc chọn ảnh riêng từ máy, có thanh chỉnh độ tối/mờ để chữ luôn rõ.
+⭐ Điểm đặc biệt
+• Smart Telex-DE (ae/oe/ue/sz → ä/ö/ü/ß) tự bảo vệ từ thật tiếng Đức như neue, Feuer, bauen, Wasser, müssen, dass.
+• Bôi đen từ bấm Ctrl + Alt + D tra nhanh giống danh từ der / die / das offline (918 từ A1–B2, tra được cả số nhiều) kèm đọc phát âm.
+• Gõ tắt email tiếng Đức, thanh ký tự nổi (Ctrl + Alt + K) không cướp focus, tùy biến hình nền kiểu Braun.
+• Tự cảnh báo nếu EVKey / UniKey đang chạy song song; có nút tự cập nhật kiểm tra mã SHA-256.
 
-Dùng thử ngay trên trình duyệt (không cần tải):
-https://toilanguyen2910.github.io/GVAKey/
+Lưu ý:
+• Không log phím, không telemetry (chỉ gọi GitHub để kiểm tra bản mới, có công tắc tắt nếu muốn offline 100%).
+• Vì app cá nhân chưa mua chứng chỉ ký số nên Windows SmartScreen có thể cảnh báo lần đầu (bấm More info → Run anyway, hoặc kiểm tra mã SHA-256 / tự build từ source).
 
-Link tải bản v1.1.4 chạy ngay (không cần cài gì) & mã nguồn mở:
-https://github.com/toilanguyen2910/GVAKey/releases/tag/v1.1.4
+Dùng thử ngay trên trình duyệt: https://toilanguyen2910.github.io/GVAKey/
+Tải bản mới nhất (v1.1.4): https://github.com/toilanguyen2910/GVAKey/releases/tag/v1.1.4
+Mã nguồn (MIT): https://github.com/toilanguyen2910/GVAKey
 
-*(Vì là app cá nhân mã nguồn mở chưa mua chứng chỉ ký số nên Windows SmartScreen có thể hiện bảng xanh ở lần chạy đầu — bấm More info → Run anyway, hoặc kiểm tra mã SHA-256 / tự build từ mã nguồn trong repo nhé. Mọi người dùng thử có góp ý từ vựng hay lỗi gì cứ mở mục Discussions trên GitHub giúp mình.)*
+Anh em dùng thử gặp lỗi hay cần thêm từ vựng nào cứ comment báo mình nhé, cảm ơn anh em.
 ```
 
 ### Kịch bản quay TikTok / Reels / YouTube Shorts (30 giây)
