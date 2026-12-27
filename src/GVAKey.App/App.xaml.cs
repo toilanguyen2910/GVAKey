@@ -47,6 +47,7 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        RegisterCrashHandlers();
 
         // Automated visual QA screenshot mode — skips global hooks, tray, and single-instance lock.
         if (e.Args.Length >= 2 && string.Equals(e.Args[0], "--screenshot-qa", StringComparison.OrdinalIgnoreCase))
@@ -475,6 +476,26 @@ public partial class App : Application
         Clipboard.SetDataObject(data, copy: true);
     }
 
+    private void RegisterCrashHandlers()
+    {
+        string version = UpdateVersion.Format(UpdateVersion.Normalize(typeof(App).Assembly.GetName().Version ?? new Version(1, 0, 0)));
+
+        DispatcherUnhandledException += (_, args) =>
+        {
+            CrashLogService.TryLogException("DispatcherUnhandledException", args.Exception, version);
+        };
+
+        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+        {
+            CrashLogService.TryLogException("AppDomain.UnhandledException", args.ExceptionObject as Exception, version);
+        };
+
+        TaskScheduler.UnobservedTaskException += (_, args) =>
+        {
+            CrashLogService.TryLogException("TaskScheduler.UnobservedTaskException", args.Exception, version);
+        };
+    }
+
     private void ExitApplication()
     {
         CleanupResources();
@@ -591,6 +612,9 @@ public partial class App : Application
             _mainWindow.SwitchSection("settings");
             FlushDispatcher();
             RenderElementToPng(_mainWindow, Path.Combine(outputDir, "settings.png"));
+            _mainWindow.ScrollSectionToEnd();
+            FlushDispatcher();
+            RenderElementToPng(_mainWindow, Path.Combine(outputDir, "settings-diagnostics.png"));
 
             _quickLookup.Left = -2000;
             _quickLookup.Top = -2000;

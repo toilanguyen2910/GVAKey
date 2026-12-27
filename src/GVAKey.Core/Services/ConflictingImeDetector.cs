@@ -1,13 +1,17 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 
 namespace GVAKey.Core.Services;
 
 /// <summary>
-/// Detects other Vietnamese keyboard-hook IME utilities (such as EVKey or UniKey) running
-/// alongside GVAKey so the UI can surface a non-intrusive warning before dual-hook conflicts occur.
+/// Detects competing Vietnamese keyboard-hook IME utilities (EVKey, UniKey, etc.) and active
+/// Windows German/Vietnamese keyboard layouts so the UI can surface a non-intrusive warning.
 /// </summary>
 public static class ConflictingImeDetector
 {
+    public const int GermanGermanyLangId = 0x0407;
+    public const int VietnameseLangId = 0x042A;
+
     private static readonly (string ProcessPrefix, string DisplayName)[] KnownImes =
     [
         ("evkey", "EVKey"),
@@ -83,13 +87,59 @@ public static class ConflictingImeDetector
         return FindConflictingNames(names);
     }
 
-    public static string FormatBannerMessage(IReadOnlyList<string> detectedNames)
+    /// <summary>
+    /// Classifies a Windows HKL (keyboard layout handle) by its low-word LANGID.
+    /// Returns a readable warning label for German (0x0407) or Vietnamese (0x042A), or null otherwise.
+    /// </summary>
+    public static string? GetConflictingLayoutName(int langId) =>
+        (langId & 0xFFFF) switch
+        {
+            GermanGermanyLangId => "bàn phím Windows German (QWERTZ, 0x0407)",
+            VietnameseLangId => "bàn phím Windows Vietnamese (0x042A)",
+            _ => null
+        };
+
+    public static int GetActiveWindowsLangId()
     {
-        if (detectedNames is null || detectedNames.Count == 0)
+        if (!OperatingSystem.IsWindows())
+            return 0;
+
+        try
+        {
+            IntPtr hwnd = GetForegroundWindow();
+            uint threadId = hwnd != IntPtr.Zero ? GetWindowThreadProcessId(hwnd, out _) : 0;
+            IntPtr hkl = GetKeyboardLayout(threadId);
+            return unchecked((int)(hkl.ToInt64() & 0xFFFF));
+        }
+        catch
+        {
+            return 0;
+        }
+    }
+
+    public static string FormatBannerMessage(
+        IReadOnlyList<string> detectedImes,
+        string? conflictingLayoutName = null)
+    {
+        bool hasImes = detectedImes is { Count: > 0 };
+        bool hasLayout = !string.IsNullOrWhiteSpace(conflictingLayoutName);
+
+        if (!hasImes && !hasLayout)
             return string.Empty;
 
-        string list = string.Join(", ", detectedNames);
-        return $"Đang phát hiện {list} chạy song song — có thể gây xung đột gõ tiếng Việt ở chế độ DE hoặc nhảy chữ. Hãy thoát {list} ở khay hệ thống khi dùng GVAKey.";
+        var parts = new List<string>(2);
+        if (hasImes)
+        {
+            string list = string.Join(", ", detectedImes);
+            parts.Add($"Đang phát hiện {list} chạy song song cùng GVAKey — có thể gây xung đột gõ tiếng Việt ở chế độ DE hoặc nhảy chữ (hãy thoát {list} ở khay hệ thống)");
+        }
+
+        if (hasLayout)
+        {
+            parts.Add($"Windows đang bật {conflictingLayoutName} — nên chuyển về English (US) bằng Win + Space để tránh gõ lặp dấu hoặc đảo phím Y/Z");
+        }
+
+        return string.Join(". ", parts) + ".";
     }
 
     private static bool IsMatch(string processName, string prefix)
@@ -100,4 +150,13 @@ public static class ConflictingImeDetector
         return processName.Length == prefix.Length
             || AllowedSuffixes.Contains(processName[prefix.Length..]);
     }
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetKeyboardLayout(uint idThread);
 }

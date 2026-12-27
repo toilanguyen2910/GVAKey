@@ -214,7 +214,164 @@ public sealed class PluralLookupAndImeDetectorTests
         Assert.Contains("EVKey, UniKey", multi);
     }
 
-    // --- 3. Settings persistence for AutoCheckUpdates & DismissedImeConflictWarning ---
+    // --- 3. Active Windows layout warning (German 0x0407 / Vietnamese 0x042A) ---
+
+    [Theory]
+    [InlineData(0x0407, true)]
+    [InlineData(0x04070407, true)]
+    [InlineData(0x042A, true)]
+    [InlineData(0x042A042A, true)]
+    [InlineData(0x0409, false)]
+    [InlineData(0x041F, false)]
+    [InlineData(0, false)]
+    public void ConflictingImeDetector_ClassifiesConflictingWindowsLayouts(int langId, bool expectedConflict)
+    {
+        string? name = ConflictingImeDetector.GetConflictingLayoutName(langId);
+        if (expectedConflict)
+        {
+            Assert.NotNull(name);
+            Assert.Contains("Windows", name);
+        }
+        else
+        {
+            Assert.Null(name);
+        }
+    }
+
+    [Fact]
+    public void ConflictingImeDetector_LayoutNamesMentionQwertzAndLangIds()
+    {
+        string? german = ConflictingImeDetector.GetConflictingLayoutName(ConflictingImeDetector.GermanGermanyLangId);
+        Assert.Contains("German", german);
+        Assert.Contains("QWERTZ", german);
+        Assert.Contains("0x0407", german);
+
+        string? vietnamese = ConflictingImeDetector.GetConflictingLayoutName(ConflictingImeDetector.VietnameseLangId);
+        Assert.Contains("Vietnamese", vietnamese);
+        Assert.Contains("0x042A", vietnamese);
+    }
+
+    [Fact]
+    public void ConflictingImeDetector_FormatBannerMessageCoversLayoutOnlyAndBoth()
+    {
+        string? german = ConflictingImeDetector.GetConflictingLayoutName(0x0407);
+        string? vietnamese = ConflictingImeDetector.GetConflictingLayoutName(0x042A);
+
+        string layoutOnly = ConflictingImeDetector.FormatBannerMessage([], german);
+        Assert.Contains("German", layoutOnly);
+        Assert.DoesNotContain("chạy song song", layoutOnly);
+
+        string viLayoutOnly = ConflictingImeDetector.FormatBannerMessage([], vietnamese);
+        Assert.Contains("Vietnamese", viLayoutOnly);
+        Assert.Contains("Win + Space", viLayoutOnly);
+
+        string both = ConflictingImeDetector.FormatBannerMessage(["EVKey"], german);
+        Assert.Contains("EVKey", both);
+        Assert.Contains("German", both);
+        Assert.EndsWith(".", both);
+
+        Assert.Equal(string.Empty, ConflictingImeDetector.FormatBannerMessage([], null));
+        Assert.Equal(string.Empty, ConflictingImeDetector.FormatBannerMessage([], "   "));
+    }
+
+    // --- 4. Crash log & keystroke-free diagnostics report ---
+
+    [Fact]
+    public void CrashLogService_FormatsEntryWithSourceVersionAndException()
+    {
+        var ex = new InvalidOperationException("boom");
+        string entry = CrashLogService.FormatCrashEntry("DispatcherUnhandledException", ex, "1.1.4");
+
+        Assert.Contains("v1.1.4", entry);
+        Assert.Contains("DispatcherUnhandledException", entry);
+        Assert.Contains("System.InvalidOperationException", entry);
+        Assert.Contains("boom", entry);
+        Assert.Contains("---", entry);
+
+        string nullEntry = CrashLogService.FormatCrashEntry("", null, "");
+        Assert.Contains("Unhandled", nullEntry);
+        Assert.Contains("vunknown", nullEntry);
+        Assert.Contains("Exception: (null)", nullEntry);
+    }
+
+    [Fact]
+    public void CrashLogService_WritesReadsAndReportsTail()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), $"gvakey_crashlog_{Guid.NewGuid():N}");
+        string path = Path.Combine(dir, "sub", "crash.log");
+        try
+        {
+            Assert.True(CrashLogService.TryLogException("AppDomain.UnhandledException", new Exception("first"), "1.1.4", path));
+            Assert.True(CrashLogService.TryLogException("DispatcherUnhandledException", new Exception("second"), "1.1.4", path));
+            Assert.True(File.Exists(path));
+
+            string tail = CrashLogService.ReadRecentCrashTail(4000, path);
+            Assert.Contains("first", tail);
+            Assert.Contains("second", tail);
+            Assert.Contains("DispatcherUnhandledException", tail);
+
+            string shortTail = CrashLogService.ReadRecentCrashTail(40, path);
+            Assert.StartsWith("...\n", shortTail);
+            Assert.True(shortTail.Length <= 44);
+
+            Assert.Equal(string.Empty, CrashLogService.ReadRecentCrashTail(200, Path.Combine(dir, "missing.log")));
+            Assert.Equal(string.Empty, CrashLogService.ReadRecentCrashTail(0, path));
+        }
+        finally
+        {
+            if (Directory.Exists(dir))
+                Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void CrashLogService_BuildDiagnosticsReportIncludesContextWithoutTypedText()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), $"gvakey_diag_{Guid.NewGuid():N}");
+        string path = Path.Combine(dir, "crash.log");
+        try
+        {
+            CrashLogService.TryLogException("DispatcherUnhandledException", new Exception("boom"), "1.1.4", path);
+
+            string report = CrashLogService.BuildDiagnosticsReport(
+                "1.1.4",
+                "German",
+                "SmartTelex",
+                "Telex",
+                isAdmin: true,
+                activeWindowsLangId: 0x0407,
+                conflictingImes: ["EVKey"],
+                excludedAppsCount: 3,
+                autoCheckUpdates: false,
+                customCrashLogPath: path);
+
+            Assert.Contains("GVAKey Diagnostics (keystroke-free)", report);
+            Assert.Contains("Version: v1.1.4", report);
+            Assert.Contains("Privilege: Admin", report);
+            Assert.Contains("Mode: German | DE: SmartTelex | VI: Telex", report);
+            Assert.Contains("Windows Layout LANGID: 0x0407", report);
+            Assert.Contains("Conflicting IMEs: EVKey", report);
+            Assert.Contains("Excluded Apps Count: 3", report);
+            Assert.Contains("AutoCheckUpdates: false", report);
+            Assert.Contains("Recent crash.log:", report);
+            Assert.Contains("boom", report);
+
+            string noConflict = CrashLogService.BuildDiagnosticsReport(
+                "1.1.4", "English", "SmartTelex", "Telex",
+                isAdmin: false, activeWindowsLangId: 0x0409, conflictingImes: [],
+                excludedAppsCount: 0, autoCheckUpdates: true, customCrashLogPath: null);
+            Assert.Contains("Windows Layout LANGID: 0x0409", noConflict);
+            Assert.Contains("Conflicting IMEs: none", noConflict);
+            Assert.DoesNotContain("Recent crash.log:", noConflict);
+        }
+        finally
+        {
+            if (Directory.Exists(dir))
+                Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    // --- 5. Settings persistence for AutoCheckUpdates & DismissedImeConflictWarning ---
 
     [Fact]
     public void SettingsStore_DefaultsKeepAutoCheckUpdatesEnabledAndImeWarningActive()

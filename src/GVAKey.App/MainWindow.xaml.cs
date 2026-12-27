@@ -222,6 +222,11 @@ public partial class MainWindow : Window
         }
     }
 
+    public void ScrollSectionToEnd()
+    {
+        SectionScrollViewer.ScrollToVerticalOffset(SectionScrollViewer.ScrollableHeight);
+    }
+
     public void SwitchSection(string section)
     {
         bool changed = !string.Equals(_activeSection, section, StringComparison.OrdinalIgnoreCase);
@@ -1204,13 +1209,20 @@ public partial class MainWindow : Window
         _lastImeCheckUtc = DateTime.UtcNow;
         try
         {
-            IReadOnlyList<string> detected = await Task.Run(ConflictingImeDetector.DetectRunning);
+            var (detected, layoutName) = await Task.Run(() =>
+            {
+                var imes = ConflictingImeDetector.DetectRunning();
+                string? layout = ConflictingImeDetector.GetConflictingLayoutName(
+                    ConflictingImeDetector.GetActiveWindowsLangId());
+                return (imes, layout);
+            });
             if (_allowClose || _imeBannerDismissedForSession || _settings.DismissedImeConflictWarning)
                 return;
 
-            if (detected.Count > 0)
+            string msg = ConflictingImeDetector.FormatBannerMessage(detected, layoutName);
+            if (msg.Length > 0)
             {
-                ImeConflictText.Text = ConflictingImeDetector.FormatBannerMessage(detected);
+                ImeConflictText.Text = msg;
                 ImeConflictBanner.Visibility = Visibility.Visible;
             }
             else
@@ -1441,6 +1453,33 @@ public partial class MainWindow : Window
         }
         catch
         {
+        }
+    }
+
+    private void CopyDiagnostics_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            int langId = ConflictingImeDetector.GetActiveWindowsLangId();
+            var imes = ConflictingImeDetector.DetectRunning();
+            string report = CrashLogService.BuildDiagnosticsReport(
+                _updateService.CurrentVersionText,
+                _settings.ActiveMode.ToString(),
+                _settings.GermanLayout.ToString(),
+                _settings.VietnameseMethod.ToString(),
+                StartupAndElevationService.IsRunningAsAdministrator(),
+                langId,
+                imes,
+                _settings.ExcludedApps.Count,
+                _settings.AutoCheckUpdates);
+
+            System.Windows.Clipboard.SetText(report);
+            CopyDiagnosticsBtn.Content = "Đã copy!";
+            DiagnosticsHintText.Text = "Đã sao chép thông tin chẩn đoán (không chứa phím gõ) vào clipboard.";
+        }
+        catch
+        {
+            CopyDiagnosticsBtn.Content = "Lỗi copy";
         }
     }
 

@@ -207,7 +207,7 @@
                 </Border>
 
                 <!-- SECTION HOST -->
-                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="24,4,20,24" Margin="0,0,4,0">
+                <ScrollViewer x:Name="SectionScrollViewer" Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="24,4,20,24" Margin="0,0,4,0">
                     <Grid>
 
                         <!-- ==================== 1. TYPING SECTION ==================== -->
@@ -545,8 +545,8 @@
                                 </StackPanel>
                             </Border>
 
-                            <!-- Elevation & About Card -->
-                            <Border Style="{StaticResource CardBorderStyle}">
+                            <!-- Elevation & Diagnostics Card -->
+                            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
@@ -557,6 +557,20 @@
                                         <TextBlock Text="Mặc định chạy quyền chuẩn để không hiện hộp thoại UAC. Chỉ bật khi cần gõ trong cửa sổ Admin." FontSize="12" Foreground="#85858B" Margin="0,4,0,0" TextWrapping="Wrap"/>
                                     </StackPanel>
                                     <Button x:Name="ElevateBtn" Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}" Content="Chạy lại với quyền Admin" HorizontalAlignment="Right" VerticalAlignment="Center" Click="Elevate_Click"/>
+                                </Grid>
+                            </Border>
+
+                            <Border Style="{StaticResource CardBorderStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                        <TextBlock Text="Chẩn đoán &amp; báo lỗi" FontSize="13.5" FontWeight="Medium" Foreground="#EDEDED"/>
+                                        <TextBlock x:Name="DiagnosticsHintText" Text="Chép phiên bản, Windows, layout bàn phím và crash.log gần nhất (không bao giờ ghi phím gõ)." FontSize="12" Foreground="#85858B" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <Button x:Name="CopyDiagnosticsBtn" Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}" Content="Copy chẩn đoán" HorizontalAlignment="Right" VerticalAlignment="Center" Click="CopyDiagnostics_Click"/>
                                 </Grid>
                             </Border>
                         </StackPanel>
