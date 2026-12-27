@@ -588,6 +588,10 @@ public partial class App : Application
             FlushDispatcher();
             RenderElementToPng(_mainWindow, Path.Combine(outputDir, "appearance-wallpaper.png"));
 
+            _mainWindow.SwitchSection("settings");
+            FlushDispatcher();
+            RenderElementToPng(_mainWindow, Path.Combine(outputDir, "settings.png"));
+
             _quickLookup.Left = -2000;
             _quickLookup.Top = -2000;
             _quickLookup.ShowInTaskbar = false;

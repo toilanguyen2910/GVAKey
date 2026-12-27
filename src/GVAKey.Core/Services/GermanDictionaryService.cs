@@ -8,13 +8,23 @@ namespace GVAKey.Core.Services;
 
 public sealed class GermanDictionaryService
 {
+    private readonly record struct IndexedTerm(string Clean, string Ascii, string Stripped)
+    {
+        public bool IsEmpty => Clean.Length == 0;
+    }
+
+    private readonly record struct SearchQuery(
+        string Clean,
+        string Ascii,
+        string SzFolded,
+        string Stripped,
+        string StrippedSz);
+
     private sealed record IndexedEntry(
         GermanDictEntry Entry,
-        string WordAscii,
-        string WordStripped,
-        string PluralClean,
-        string PluralAscii,
-        string PluralStripped,
+        IndexedTerm Word,
+        IReadOnlyList<IndexedTerm> Plurals,
+        IReadOnlyList<IndexedTerm> DativePlurals,
         string MeaningViStripped,
         string MeaningEnLower);
 
@@ -25,13 +35,16 @@ public sealed class GermanDictionaryService
 
     private static readonly string[] ArticlePrefixes =
     [
-        "der ", "die ", "das ", "ein ", "eine ", "den ", "dem ", "des "
+        "der ", "die ", "das ", "den ", "dem ", "des ",
+        "einen ", "einem ", "einer ", "eines ", "eine ", "ein ",
+        "keinen ", "keinem ", "keiner ", "keines ", "keine ", "kein "
     ];
 
     private readonly List<IndexedEntry> _indexed;
     private readonly Dictionary<string, GermanDictEntry> _exactMap;
     private readonly Dictionary<string, List<GermanDictEntry>> _asciiMap;
     private readonly Dictionary<string, List<GermanDictEntry>> _pluralMap;
+    private readonly Dictionary<string, List<GermanDictEntry>> _dativePluralMap;
 
     public int Count => _indexed.Count;
 
@@ -43,6 +56,7 @@ public sealed class GermanDictionaryService
         _exactMap = new Dictionary<string, GermanDictEntry>(StringComparer.OrdinalIgnoreCase);
         _asciiMap = new Dictionary<string, List<GermanDictEntry>>(StringComparer.OrdinalIgnoreCase);
         _pluralMap = new Dictionary<string, List<GermanDictEntry>>(StringComparer.OrdinalIgnoreCase);
+        _dativePluralMap = new Dictionary<string, List<GermanDictEntry>>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var raw in source)
         {
@@ -56,38 +70,26 @@ public sealed class GermanDictionaryService
             raw.Example ??= string.Empty;
             raw.Level ??= "A1";
 
-            string wordAscii = NormalizeAscii(raw.Word);
-            string wordStripped = StripDiacritics(raw.Word);
+            var wordTerm = BuildTerm(raw.Word);
+            var (plurals, dativePlurals) = ParsePlurals(raw.Plural);
 
-            string pluralClean = string.IsNullOrWhiteSpace(raw.Plural) || raw.Plural.Trim() == "-"
-                ? string.Empty
-                : CleanQuery(raw.Plural);
-            string pluralAscii = pluralClean.Length > 0 ? NormalizeAscii(pluralClean) : string.Empty;
-            string pluralStripped = pluralClean.Length > 0 ? StripDiacritics(pluralClean) : string.Empty;
-
-            var item = new IndexedEntry(
+            _indexed.Add(new IndexedEntry(
                 raw,
-                wordAscii,
-                wordStripped,
-                pluralClean,
-                pluralAscii,
-                pluralStripped,
+                wordTerm,
+                plurals,
+                dativePlurals,
                 StripDiacritics(raw.MeaningVi),
-                raw.MeaningEn.ToLowerInvariant());
+                raw.MeaningEn.ToLowerInvariant()));
 
-            _indexed.Add(item);
             _exactMap.TryAdd(raw.Word, raw);
+            AddToIndex(_asciiMap, wordTerm.Ascii, raw);
+            if (!string.Equals(wordTerm.Stripped, wordTerm.Ascii, StringComparison.OrdinalIgnoreCase))
+                AddToIndex(_asciiMap, wordTerm.Stripped, raw);
 
-            AddToIndex(_asciiMap, wordAscii, raw);
-            if (!string.Equals(wordStripped, wordAscii, StringComparison.OrdinalIgnoreCase))
-                AddToIndex(_asciiMap, wordStripped, raw);
-
-            if (pluralClean.Length > 0)
-            {
-                AddToIndex(_pluralMap, pluralClean, raw);
-                AddToIndex(_pluralMap, pluralAscii, raw);
-                AddToIndex(_pluralMap, pluralStripped, raw);
-            }
+            foreach (var p in plurals)
+                AddTermToIndex(_pluralMap, p, raw);
+            foreach (var dp in dativePlurals)
+                AddTermToIndex(_dativePluralMap, dp, raw);
         }
     }
 
@@ -121,39 +123,46 @@ public sealed class GermanDictionaryService
             }
         }
 
+        void AddAllQueryForms(Dictionary<string, List<GermanDictEntry>> map, in SearchQuery q, bool includeClean)
+        {
+            if (includeClean)
+                AddFromMap(map, q.Clean);
+            AddFromMap(map, q.Ascii);
+            if (!string.Equals(q.SzFolded, q.Ascii, StringComparison.Ordinal))
+                AddFromMap(map, q.SzFolded);
+            AddFromMap(map, q.Stripped);
+            if (!string.Equals(q.StrippedSz, q.Stripped, StringComparison.Ordinal))
+                AddFromMap(map, q.StrippedSz);
+        }
+
         string queryAscii = NormalizeAscii(cleaned);
-        string querySzFolded = FoldSmartTelexSz(queryAscii);
         string queryStripped = StripDiacritics(cleaned);
-        string queryStrippedSz = FoldSmartTelexSz(queryStripped);
+        var query = new SearchQuery(
+            cleaned,
+            queryAscii,
+            FoldSmartTelexSz(queryAscii),
+            queryStripped,
+            FoldSmartTelexSz(queryStripped));
 
         // Tier 1: Exact singular word match
         if (_exactMap.TryGetValue(cleaned, out var exact))
             AddEntry(exact);
 
-        // Tier 2: Ascii / Smart-Telex sz / diacritic-stripped exact word match
-        AddFromMap(_asciiMap, queryAscii);
-        if (!string.Equals(querySzFolded, queryAscii, StringComparison.Ordinal))
-            AddFromMap(_asciiMap, querySzFolded);
-        AddFromMap(_asciiMap, queryStripped);
-        if (!string.Equals(queryStrippedSz, queryStripped, StringComparison.Ordinal))
-            AddFromMap(_asciiMap, queryStrippedSz);
+        // Tier 2: Ascii / Smart-Telex sz / diacritic-stripped exact singular word match
+        AddAllQueryForms(_asciiMap, query, includeClean: false);
 
-        // Tier 3: Exact plural match (German, ASCII umlaut, sz-folded, stripped)
-        AddFromMap(_pluralMap, cleaned);
-        AddFromMap(_pluralMap, queryAscii);
-        if (!string.Equals(querySzFolded, queryAscii, StringComparison.Ordinal))
-            AddFromMap(_pluralMap, querySzFolded);
-        AddFromMap(_pluralMap, queryStripped);
+        // Tier 3: Exact plural match (German, ASCII umlaut, Smart-Telex sz, diacritic-stripped)
+        AddAllQueryForms(_pluralMap, query, includeClean: true);
+
+        // Tier 3b: Exact German dative plural (-n) match (e.g. Häusern, Büchern, Kindern, Städten)
+        AddAllQueryForms(_dativePluralMap, query, includeClean: true);
 
         // Tier 4: Word prefix match (always ranked above meaning substrings!)
         if (results.Count < maxResults)
         {
             foreach (var item in _indexed)
             {
-                if (item.Entry.Word.StartsWith(cleaned, StringComparison.OrdinalIgnoreCase) ||
-                    item.WordAscii.StartsWith(queryAscii, StringComparison.Ordinal) ||
-                    item.WordAscii.StartsWith(querySzFolded, StringComparison.Ordinal) ||
-                    item.WordStripped.StartsWith(queryStripped, StringComparison.Ordinal))
+                if (MatchesPrefix(item.Word, query))
                 {
                     AddEntry(item.Entry);
                     if (results.Count >= maxResults)
@@ -162,16 +171,12 @@ public sealed class GermanDictionaryService
             }
         }
 
-        // Tier 5: Plural prefix match
+        // Tier 5: Plural prefix match (nominative and dative plural forms)
         if (results.Count < maxResults)
         {
             foreach (var item in _indexed)
             {
-                if (item.PluralClean.Length > 0 &&
-                    (item.PluralClean.StartsWith(cleaned, StringComparison.OrdinalIgnoreCase) ||
-                     item.PluralAscii.StartsWith(queryAscii, StringComparison.Ordinal) ||
-                     item.PluralAscii.StartsWith(querySzFolded, StringComparison.Ordinal) ||
-                     item.PluralStripped.StartsWith(queryStripped, StringComparison.Ordinal)))
+                if (AnyMatchesPrefix(item.Plurals, query) || AnyMatchesPrefix(item.DativePlurals, query))
                 {
                     AddEntry(item.Entry);
                     if (results.Count >= maxResults)
@@ -180,15 +185,14 @@ public sealed class GermanDictionaryService
             }
         }
 
-        // Tier 6: Word substring match
+        // Tier 6: Word and plural substring match
         if (results.Count < maxResults)
         {
             foreach (var item in _indexed)
             {
-                if (item.Entry.Word.Contains(cleaned, StringComparison.OrdinalIgnoreCase) ||
-                    item.WordAscii.Contains(queryAscii, StringComparison.Ordinal) ||
-                    item.WordAscii.Contains(querySzFolded, StringComparison.Ordinal) ||
-                    item.WordStripped.Contains(queryStripped, StringComparison.Ordinal))
+                if (MatchesSubstring(item.Word, query) ||
+                    AnyMatchesSubstring(item.Plurals, query) ||
+                    AnyMatchesSubstring(item.DativePlurals, query))
                 {
                     AddEntry(item.Entry);
                     if (results.Count >= maxResults)
@@ -204,7 +208,7 @@ public sealed class GermanDictionaryService
             foreach (var item in _indexed)
             {
                 if (item.Entry.MeaningVi.Contains(cleaned, StringComparison.OrdinalIgnoreCase) ||
-                    item.MeaningViStripped.Contains(queryStripped, StringComparison.Ordinal) ||
+                    item.MeaningViStripped.Contains(query.Stripped, StringComparison.Ordinal) ||
                     item.MeaningEnLower.Contains(queryLower, StringComparison.Ordinal))
                 {
                     AddEntry(item.Entry);
@@ -277,10 +281,80 @@ public sealed class GermanDictionaryService
         return sb.ToString();
     }
 
+    private static IndexedTerm BuildTerm(string clean) =>
+        new(clean, NormalizeAscii(clean), StripDiacritics(clean));
+
+    private static (List<IndexedTerm> Plurals, List<IndexedTerm> DativePlurals) ParsePlurals(string rawPlural)
+    {
+        var plurals = new List<IndexedTerm>();
+        var dativePlurals = new List<IndexedTerm>();
+        if (string.IsNullOrWhiteSpace(rawPlural) || rawPlural.Trim() == "-")
+            return (plurals, dativePlurals);
+
+        foreach (string part in rawPlural.Split(['/', ','], StringSplitOptions.RemoveEmptyEntries))
+        {
+            string clean = CleanQuery(part);
+            if (clean.Length == 0 || clean == "-")
+                continue;
+
+            plurals.Add(BuildTerm(clean));
+
+            // German dative plural appends -n unless the plural already ends in -n or -s.
+            char lastChar = char.ToLowerInvariant(clean[^1]);
+            if (lastChar is not ('n' or 's'))
+                dativePlurals.Add(BuildTerm(clean + "n"));
+        }
+
+        return (plurals, dativePlurals);
+    }
+
+    private static bool AnyMatchesPrefix(IReadOnlyList<IndexedTerm> terms, in SearchQuery q)
+    {
+        foreach (var term in terms)
+        {
+            if (MatchesPrefix(term, q))
+                return true;
+        }
+        return false;
+    }
+
+    private static bool AnyMatchesSubstring(IReadOnlyList<IndexedTerm> terms, in SearchQuery q)
+    {
+        foreach (var term in terms)
+        {
+            if (MatchesSubstring(term, q))
+                return true;
+        }
+        return false;
+    }
+
+    private static bool MatchesPrefix(in IndexedTerm term, in SearchQuery q) =>
+        !term.IsEmpty && (
+            term.Clean.StartsWith(q.Clean, StringComparison.OrdinalIgnoreCase) ||
+            term.Ascii.StartsWith(q.Ascii, StringComparison.Ordinal) ||
+            term.Ascii.StartsWith(q.SzFolded, StringComparison.Ordinal) ||
+            term.Stripped.StartsWith(q.Stripped, StringComparison.Ordinal) ||
+            term.Stripped.StartsWith(q.StrippedSz, StringComparison.Ordinal));
+
+    private static bool MatchesSubstring(in IndexedTerm term, in SearchQuery q) =>
+        !term.IsEmpty && (
+            term.Clean.Contains(q.Clean, StringComparison.OrdinalIgnoreCase) ||
+            term.Ascii.Contains(q.Ascii, StringComparison.Ordinal) ||
+            term.Ascii.Contains(q.SzFolded, StringComparison.Ordinal) ||
+            term.Stripped.Contains(q.Stripped, StringComparison.Ordinal) ||
+            term.Stripped.Contains(q.StrippedSz, StringComparison.Ordinal));
+
     private static string FoldSmartTelexSz(string lowerAscii) =>
         lowerAscii.Contains("sz", StringComparison.Ordinal)
             ? lowerAscii.Replace("sz", "ss", StringComparison.Ordinal)
             : lowerAscii;
+
+    private static void AddTermToIndex(Dictionary<string, List<GermanDictEntry>> map, in IndexedTerm term, GermanDictEntry entry)
+    {
+        AddToIndex(map, term.Clean, entry);
+        AddToIndex(map, term.Ascii, entry);
+        AddToIndex(map, term.Stripped, entry);
+    }
 
     private static void AddToIndex(Dictionary<string, List<GermanDictEntry>> map, string key, GermanDictEntry entry)
     {

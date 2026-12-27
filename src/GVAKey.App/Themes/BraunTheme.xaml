@@ -236,72 +236,21 @@
                         </Grid.ColumnDefinitions>
                         <ContentPresenter Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0"/>
                         <Border x:Name="Track" Grid.Column="1" Width="36" Height="20" CornerRadius="10" BorderThickness="1" VerticalAlignment="Center">
-                            <Border.Background>
-                                <SolidColorBrush x:Name="TrackBg" Color="#28282C"/>
-                            </Border.Background>
-                            <Border.BorderBrush>
-                                <SolidColorBrush x:Name="TrackBorder" Color="#26EDEDED"/>
-                            </Border.BorderBrush>
-                            <Ellipse x:Name="Thumb" Width="14" Height="14" HorizontalAlignment="Left" Margin="2,0,0,0">
-                                <Ellipse.Fill>
-                                    <SolidColorBrush x:Name="ThumbFill" Color="#85858B"/>
-                                </Ellipse.Fill>
-                                <Ellipse.RenderTransform>
-                                    <TranslateTransform x:Name="ThumbSlide" X="0"/>
-                                </Ellipse.RenderTransform>
-                            </Ellipse>
+                            <Ellipse x:Name="Thumb" Width="14" Height="14" HorizontalAlignment="Left"/>
                         </Border>
                     </Grid>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="False">
+                            <Setter TargetName="Track" Property="Background" Value="#28282C"/>
+                            <Setter TargetName="Track" Property="BorderBrush" Value="#26EDEDED"/>
+                            <Setter TargetName="Thumb" Property="Fill" Value="#85858B"/>
+                            <Setter TargetName="Thumb" Property="Margin" Value="2,0,0,0"/>
+                        </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Trigger.EnterActions>
-                                <BeginStoryboard HandoffBehavior="SnapshotAndReplace">
-                                    <Storyboard>
-                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)">
-                                            <SplineDoubleKeyFrame KeyTime="0:0:0.14" Value="16" KeySpline="0.23,1 0.32,1"/>
-                                        </DoubleAnimationUsingKeyFrames>
-                                        <ColorAnimation Storyboard.TargetName="Track" Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" To="#D89232" Duration="0:0:0.14">
-                                            <ColorAnimation.EasingFunction>
-                                                <CubicEase EasingMode="EaseOut"/>
-                                            </ColorAnimation.EasingFunction>
-                                        </ColorAnimation>
-                                        <ColorAnimation Storyboard.TargetName="Track" Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)" To="#D89232" Duration="0:0:0.14">
-                                            <ColorAnimation.EasingFunction>
-                                                <CubicEase EasingMode="EaseOut"/>
-                                            </ColorAnimation.EasingFunction>
-                                        </ColorAnimation>
-                                        <ColorAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(Shape.Fill).(SolidColorBrush.Color)" To="#141415" Duration="0:0:0.14">
-                                            <ColorAnimation.EasingFunction>
-                                                <CubicEase EasingMode="EaseOut"/>
-                                            </ColorAnimation.EasingFunction>
-                                        </ColorAnimation>
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.EnterActions>
-                            <Trigger.ExitActions>
-                                <BeginStoryboard HandoffBehavior="SnapshotAndReplace">
-                                    <Storyboard>
-                                        <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)">
-                                            <SplineDoubleKeyFrame KeyTime="0:0:0.14" Value="0" KeySpline="0.23,1 0.32,1"/>
-                                        </DoubleAnimationUsingKeyFrames>
-                                        <ColorAnimation Storyboard.TargetName="Track" Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" To="#28282C" Duration="0:0:0.14">
-                                            <ColorAnimation.EasingFunction>
-                                                <CubicEase EasingMode="EaseOut"/>
-                                            </ColorAnimation.EasingFunction>
-                                        </ColorAnimation>
-                                        <ColorAnimation Storyboard.TargetName="Track" Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)" To="#26EDEDED" Duration="0:0:0.14">
-                                            <ColorAnimation.EasingFunction>
-                                                <CubicEase EasingMode="EaseOut"/>
-                                            </ColorAnimation.EasingFunction>
-                                        </ColorAnimation>
-                                        <ColorAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(Shape.Fill).(SolidColorBrush.Color)" To="#85858B" Duration="0:0:0.14">
-                                            <ColorAnimation.EasingFunction>
-                                                <CubicEase EasingMode="EaseOut"/>
-                                            </ColorAnimation.EasingFunction>
-                                        </ColorAnimation>
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.ExitActions>
+                            <Setter TargetName="Track" Property="Background" Value="#D89232"/>
+                            <Setter TargetName="Track" Property="BorderBrush" Value="#D89232"/>
+                            <Setter TargetName="Thumb" Property="Fill" Value="#141415"/>
+                            <Setter TargetName="Thumb" Property="Margin" Value="18,0,0,0"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

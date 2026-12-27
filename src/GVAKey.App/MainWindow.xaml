@@ -153,7 +153,7 @@
                     <StackPanel Grid.Row="3" Margin="8,0,8,0">
                         <Border Height="1" Background="{StaticResource BrushHairline}" Margin="0,0,0,12"/>
                         <Grid>
-                            <TextBlock x:Name="VersionText" Text="v1.1.3" FontFamily="{StaticResource FontMono}" FontSize="11" Foreground="#85858B" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="VersionText" Text="v1.1.4" FontFamily="{StaticResource FontMono}" FontSize="11" Foreground="#85858B" VerticalAlignment="Center"/>
                             <TextBlock x:Name="PrivilegeBadge" Text="Standard" FontFamily="{StaticResource FontMono}" FontSize="11" Foreground="#A1A1A6" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
                         <Button x:Name="UpdateButton" Style="{StaticResource SecondaryButtonStyle}" Height="28" Padding="6,0" FontSize="11" Margin="0,8,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="UpdateButton_Click" ToolTip="Kiểm tra phiên bản mới trên GitHub" Content="Kiểm tra cập nhật"/>
@@ -165,6 +165,7 @@
             <Grid Grid.Column="1">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="44"/>
+                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
@@ -181,8 +182,32 @@
                     </StackPanel>
                 </Grid>
 
+                <!-- Non-intrusive conflicting IME warning banner -->
+                <Border x:Name="ImeConflictBanner" Grid.Row="1" Visibility="Collapsed"
+                        Background="#E6262017" BorderBrush="#66D89232" BorderThickness="1"
+                        CornerRadius="10" Padding="12,9" Margin="24,0,24,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Ellipse Grid.Column="0" Width="7" Height="7" Fill="#D89232" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBlock x:Name="ImeConflictText" Grid.Column="1" FontSize="12" Foreground="#ECEEF2"
+                                   TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Content="Ẩn" Height="26"
+                                    Padding="10,0" FontSize="11.5" Margin="0,0,6,0" Click="DismissImeBannerSession_Click"
+                                    ToolTip="Ẩn cảnh báo trong phiên làm việc này"/>
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Content="Không nhắc lại" Height="26"
+                                    Padding="10,0" FontSize="11.5" Click="DismissImeBannerForever_Click"
+                                    ToolTip="Ẩn cảnh báo xung đột bộ gõ này vĩnh viễn"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
                 <!-- SECTION HOST -->
-                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="24,4,20,24" Margin="0,0,4,0">
+                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="24,4,20,24" Margin="0,0,4,0">
                     <Grid>
 
                         <!-- ==================== 1. TYPING SECTION ==================== -->
@@ -348,11 +373,15 @@
                                 <TranslateTransform x:Name="DictTranslate" Y="0"/>
                             </StackPanel.RenderTransform>
                             <Grid Margin="0,0,0,16">
-                                <StackPanel>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,16,0">
                                     <TextBlock Text="Từ điển Đức" FontSize="26" FontWeight="Medium" Foreground="#EDEDED"/>
-                                    <TextBlock x:Name="DictSubtitle" Text="918 danh từ Goethe A1–B2 offline · tra theo từ Đức, ae/oe/ue/ss, tiếng Việt hoặc Anh" FontSize="13" Foreground="#A1A1A6" Margin="0,4,0,0"/>
+                                    <TextBlock x:Name="DictSubtitle" Text="918 danh từ Goethe A1–B2 offline · tra theo số ít/số nhiều, ae/oe/ue/ss, tiếng Việt hoặc Anh" FontSize="13" Foreground="#A1A1A6" Margin="0,4,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
-                                <Button Style="{StaticResource SecondaryButtonStyle}" Content="Mở popup (Ctrl+Alt+D)" HorizontalAlignment="Right" VerticalAlignment="Bottom" Click="OpenPopup_Click"/>
+                                <Button Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}" Content="Mở popup (Ctrl+Alt+D)" HorizontalAlignment="Right" VerticalAlignment="Bottom" Click="OpenPopup_Click"/>
                             </Grid>
 
                             <Grid Margin="0,0,0,12">
@@ -495,7 +524,8 @@
                                     <CheckBox x:Name="OptShowOsd" Style="{StaticResource BraunSwitchStyle}" Content="Hiện nhãn nhỏ (OSD) ở góc màn hình khi chuyển chế độ" Margin="0,0,0,12" Click="OptionToggle_Click"/>
                                     <CheckBox x:Name="OptPerAppExclusion" Style="{StaticResource BraunSwitchStyle}" Content="Tự chuyển EN trong IDE và terminal (khôi phục khi rời)" Margin="0,0,0,12" Click="OptionToggle_Click"/>
                                     <CheckBox x:Name="OptRunAtStartup" Style="{StaticResource BraunSwitchStyle}" Content="Khởi động cùng Windows (HKCU Run)" Margin="0,0,0,12" Click="StartupToggle_Click"/>
-                                    <CheckBox x:Name="OptStartMinimized" Style="{StaticResource BraunSwitchStyle}" Content="Ẩn sẵn xuống khay hệ thống khi mở máy" Click="OptionToggle_Click"/>
+                                    <CheckBox x:Name="OptStartMinimized" Style="{StaticResource BraunSwitchStyle}" Content="Ẩn sẵn xuống khay hệ thống khi mở máy" Margin="0,0,0,12" Click="OptionToggle_Click"/>
+                                    <CheckBox x:Name="OptAutoCheckUpdates" Style="{StaticResource BraunSwitchStyle}" Content="Tự kiểm tra cập nhật nền qua GitHub Releases" ToolTip="Tự kiểm tra phiên bản mới khi mở ứng dụng và mỗi 30 phút. Tắt nếu bạn chỉ muốn kiểm tra khi bấm nút thủ công." Click="OptionToggle_Click"/>
                                 </StackPanel>
                             </Border>
 
@@ -518,11 +548,15 @@
                             <!-- Elevation & About Card -->
                             <Border Style="{StaticResource CardBorderStyle}">
                                 <Grid>
-                                    <StackPanel>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,16,0">
                                         <TextBlock Text="Quyền Administrator (Windows UIPI)" FontSize="13.5" FontWeight="Medium" Foreground="#EDEDED"/>
-                                        <TextBlock Text="Mặc định chạy quyền chuẩn để không hiện hộp thoại UAC. Chỉ bật khi cần gõ trong cửa sổ Admin." FontSize="12" Foreground="#85858B" Margin="0,4,0,0"/>
+                                        <TextBlock Text="Mặc định chạy quyền chuẩn để không hiện hộp thoại UAC. Chỉ bật khi cần gõ trong cửa sổ Admin." FontSize="12" Foreground="#85858B" Margin="0,4,0,0" TextWrapping="Wrap"/>
                                     </StackPanel>
-                                    <Button x:Name="ElevateBtn" Style="{StaticResource SecondaryButtonStyle}" Content="Chạy lại với quyền Admin" HorizontalAlignment="Right" VerticalAlignment="Center" Click="Elevate_Click"/>
+                                    <Button x:Name="ElevateBtn" Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}" Content="Chạy lại với quyền Admin" HorizontalAlignment="Right" VerticalAlignment="Center" Click="Elevate_Click"/>
                                 </Grid>
                             </Border>
                         </StackPanel>

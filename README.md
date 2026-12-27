@@ -80,13 +80,14 @@ Typing German (`ä, ö, ü, ß`) on Windows with a US keyboard usually forces un
   - Smart English-word auto-restore on Space: non-Vietnamese keystroke sequences restore to raw ASCII, plus a curated **566-word English list** for common words and for words where Telex would drop a doubled letter or add a tone (`with`, `word`, `window`, `server`, `class`, `github`, `focus`, `delete`, `password`, `different`, `error`, `message`, `as`, `was`, …).
   - Vietnamese-first rule: a keystroke sequence that is also a common standalone Vietnamese Telex syllable stays Vietnamese even if it spells an English word (`test → tét`, `six → sĩ`, `this → thí`, `there → thể`, `these → thế`, `too → tô`, `rest → rét`). Toggleable in Settings.
 - **Offline German Learning Utilities**
-  - **Quick `der / die / das` Lookup Popup (`Ctrl + Alt + D`):** captures selected text — backing up and restoring every common clipboard format (text, rich text, HTML, images, copied files), even when the clipboard already holds an image or file — or opens an instant search bar backed by **918 curated Goethe A1–B2 nouns** with plural forms, Vietnamese + English meanings, and German example sentences. Supports ASCII fallback (`Strasse` / `strase` → `Straße`).
+  - **Quick `der / die / das` Lookup Popup (`Ctrl + Alt + D`):** captures selected text — backing up and restoring every common clipboard format (text, rich text, HTML, images, copied files), even when the clipboard already holds an image or file — or opens an instant search bar backed by **918 curated Goethe A1–B2 nouns** with plural forms, Vietnamese + English meanings, and German example sentences. Supports ASCII fallback (`Strasse` / `strase` → `Straße`), nominative plurals (`Straßen`, `Häuser`, `Bücher`), and German dative plurals (`Häusern`, `Büchern`, `Kindern`, `Städten`).
   - **Offline German TTS:** one-click pronunciation via Windows SAPI (`de-DE` voice pack when installed).
   - **Editable Macros (Gõ tắt):** expands triggers on word boundary before English auto-restore (`mfg`, `lg`, `zB`, `dh`, `vdiv`, `ggf`, `bzw`, `usw` — collision-free defaults).
   - **Floating Character Bar (`Ctrl + Alt + K`):** non-activating (`WS_EX_NOACTIVATE`) keycap strip (`ä ö ü Ä Ö Ü ß ẞ € „ “ §`) that injects straight into the active app without stealing focus.
-- **In-App Updates**
-  - GVAKey checks GitHub Releases on startup and every 30 minutes. The button next to the version in the left rail shows **"Bạn đang dùng phiên bản mới nhất"** or **"Có phiên bản mới vX.Y.Z — Cập nhật ngay"**.
+- **In-App Updates & IME Conflict Notice**
+  - GVAKey checks GitHub Releases on startup and every 30 minutes (can be toggled off in **Hệ thống** if you prefer manual checks only). The button next to the version in the left rail shows **"Bản mới nhất · vX.Y.Z"** or **"Cập nhật vX.Y.Z ngay"**.
   - Clicking update downloads the matching single-file build (portable or standalone), verifies it against the release's `SHA256SUMS.txt`, swaps the exe and restarts automatically.
+  - Automatically detects if another Vietnamese keyboard-hook utility (`EVKey`, `UniKey`, `GoTiengViet`, `OpenKey`, `VietKey`) is running alongside GVAKey and shows a light dismissible banner (**Ẩn** or **Không nhắc lại**) to prevent dual-hook conflicts.
 - **Ergonomics & Appearance**
   - **Braun / Dieter Rams Graphite UI** with 3 built-in 16:9 wallpapers (`Braun Studio`, `Berlin Dusk`, `Typist Rain`), `Pure Graphite`, and custom image import (`PNG / JPG / BMP`) with live **Scrim Opacity (30%–95%)** and **Blur (0–24 px)** sliders.
   - Per-app smart exclusion (`Code.exe`, `WindowsTerminal.exe`, `cmd.exe`, `powershell.exe`, `devenv.exe` auto-switch to `EN` and restore on leave).
@@ -157,7 +158,7 @@ Requirements: Windows 10/11 (x64) and **.NET 10 SDK**.
 git clone https://github.com/toilanguyen2910/GVAKey.git
 cd GVAKey
 
-# Run unit tests (1,759 tests covering German Smart Telex-DE + Duden §25 sz guards,
+# Run unit tests (1,855 tests covering German Smart Telex-DE + Duden §25 sz guards,
 # Vietnamese Telex/VNI parity with UniKey/EVKey, 566-word English auto-restore list,
 # word-boundary rules, macros, dictionary, and atomic settings)
 dotnet test GVAKey.sln -c Release
@@ -188,7 +189,7 @@ GVAKey/
 │   ├── GVAKey.Core/        # Pure C# DE/VI engines, macro coordinator, offline JSON dictionary, English word list, settings store
 │   └── GVAKey.App/         # Native WPF UI, dedicated-thread Win32 WH_KEYBOARD_LL/SendInput hook, tray, OSD, TTS, wallpapers
 ├── tests/
-│   └── GVAKey.Core.Tests/  # xUnit suite (1,759 tests: DE/VI parity, Duden §25 sz guards, EN auto-restore, boundary rules, macros, dictionary, atomic settings)
+│   └── GVAKey.Core.Tests/  # xUnit suite (1,855 tests: DE/VI parity, Duden §25 sz guards, EN auto-restore, plural/dative dictionary, IME conflict detector, macros, atomic settings)
 ├── packaging/
 │   └── winget/             # Validated winget 1.6.0 manifests (1.0.0, 1.1.0, 1.1.1, 1.1.2 & 1.1.3) & submission guide
 ├── docs/

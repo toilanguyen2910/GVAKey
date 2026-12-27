@@ -89,6 +89,10 @@ public partial class MainWindow : Window
     private ReleaseInfo? _availableUpdate;
     private bool _updateBusy;
 
+    private bool _imeBannerDismissedForSession;
+    private bool _imeCheckInFlight;
+    private DateTime _lastImeCheckUtc = DateTime.MinValue;
+
     private enum UpdateUi
     {
         Idle,
@@ -157,7 +161,7 @@ public partial class MainWindow : Window
         if (StartupAndElevationService.IsRunningAsAdministrator())
             ElevateBtn.IsEnabled = false;
 
-        DictSubtitle.Text = $"{_dictionary.Count} danh từ Goethe A1–B2 offline · tra theo từ Đức, ae/oe/ue/ss, tiếng Việt hoặc Anh";
+        DictSubtitle.Text = $"{_dictionary.Count} danh từ Goethe A1–B2 offline · tra theo số ít/số nhiều, ae/oe/ue/ss, tiếng Việt hoặc Anh";
 
         LoadSettingsIntoUi();
         BuildKeycapLegend();
@@ -171,7 +175,12 @@ public partial class MainWindow : Window
         VersionText.Text = $"v{_updateService.CurrentVersionText}";
         SetUpdateUi(UpdateUi.Idle);
         if (!MotionHelper.DisableForScreenshotQa)
-            StartUpdateTimer();
+        {
+            Activated += (_, _) => _ = RefreshImeConflictBannerAsync(force: false);
+            if (_settings.AutoCheckUpdates)
+                StartUpdateTimer(triggerInitialCheck: true);
+            _ = RefreshImeConflictBannerAsync(force: true);
+        }
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -352,6 +361,7 @@ public partial class MainWindow : Window
         OptPerAppExclusion.IsChecked = _settings.PerAppExclusionEnabled;
         OptRunAtStartup.IsChecked = _settings.RunAtStartup;
         OptStartMinimized.IsChecked = _settings.StartMinimizedToTray;
+        OptAutoCheckUpdates.IsChecked = _settings.AutoCheckUpdates;
         ExcludedAppsBox.Text = string.Join(", ", _settings.ExcludedApps);
 
         ScrimSlider.Value = _settings.WallpaperScrimOpacity;
@@ -1027,9 +1037,14 @@ public partial class MainWindow : Window
         _settings.EnableEnglishRestore = OptEnglishRestore.IsChecked == true;
         _settings.MacrosEnabled = OptMacrosEnabled.IsChecked == true;
         _settings.MacrosInVietnamese = OptMacrosInVi.IsChecked == true;
+        bool autoUpdateChanged = _settings.AutoCheckUpdates != (OptAutoCheckUpdates.IsChecked == true);
         _settings.ShowOsdOnSwitch = OptShowOsd.IsChecked == true;
         _settings.PerAppExclusionEnabled = OptPerAppExclusion.IsChecked == true;
         _settings.StartMinimizedToTray = OptStartMinimized.IsChecked == true;
+        _settings.AutoCheckUpdates = OptAutoCheckUpdates.IsChecked == true;
+
+        if (autoUpdateChanged)
+            SyncUpdateTimerState();
 
         _hook.RefreshForegroundExclusion();
         SettingsStore.Save(_settings);
@@ -1177,18 +1192,89 @@ public partial class MainWindow : Window
         SettingsStore.Save(_settings);
     }
 
-    private void StartUpdateTimer()
+    private async Task RefreshImeConflictBannerAsync(bool force)
     {
-        _updateTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(30) };
-        _updateTimer.Tick += async (_, _) => await CheckForUpdatesAsync(manual: false);
-        _updateTimer.Start();
-        _ = CheckForUpdatesAfterStartupAsync();
+        if (_allowClose || _imeBannerDismissedForSession || _settings.DismissedImeConflictWarning || _imeCheckInFlight)
+            return;
+
+        if (!force && (DateTime.UtcNow - _lastImeCheckUtc) < TimeSpan.FromSeconds(5))
+            return;
+
+        _imeCheckInFlight = true;
+        _lastImeCheckUtc = DateTime.UtcNow;
+        try
+        {
+            IReadOnlyList<string> detected = await Task.Run(ConflictingImeDetector.DetectRunning);
+            if (_allowClose || _imeBannerDismissedForSession || _settings.DismissedImeConflictWarning)
+                return;
+
+            if (detected.Count > 0)
+            {
+                ImeConflictText.Text = ConflictingImeDetector.FormatBannerMessage(detected);
+                ImeConflictBanner.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                ImeConflictBanner.Visibility = Visibility.Collapsed;
+            }
+        }
+        finally
+        {
+            _imeCheckInFlight = false;
+        }
+    }
+
+    private void DismissImeBannerSession_Click(object sender, RoutedEventArgs e)
+    {
+        _imeBannerDismissedForSession = true;
+        ImeConflictBanner.Visibility = Visibility.Collapsed;
+    }
+
+    private void DismissImeBannerForever_Click(object sender, RoutedEventArgs e)
+    {
+        _imeBannerDismissedForSession = true;
+        _settings.DismissedImeConflictWarning = true;
+        ImeConflictBanner.Visibility = Visibility.Collapsed;
+        SettingsStore.Save(_settings);
+    }
+
+    private void StartUpdateTimer(bool triggerInitialCheck)
+    {
+        if (_updateTimer is null)
+        {
+            _updateTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(30) };
+            _updateTimer.Tick += async (_, _) =>
+            {
+                if (!_allowClose && _settings.AutoCheckUpdates)
+                    await CheckForUpdatesAsync(manual: false);
+            };
+        }
+
+        if (!_updateTimer.IsEnabled)
+            _updateTimer.Start();
+
+        if (triggerInitialCheck)
+            _ = CheckForUpdatesAfterStartupAsync();
+    }
+
+    private void SyncUpdateTimerState()
+    {
+        if (_settings.AutoCheckUpdates)
+        {
+            StartUpdateTimer(triggerInitialCheck: false);
+            if (!_updateBusy && _availableUpdate is null)
+                _ = CheckForUpdatesAsync(manual: false);
+        }
+        else
+        {
+            _updateTimer?.Stop();
+        }
     }
 
     private async Task CheckForUpdatesAfterStartupAsync()
     {
         await Task.Delay(TimeSpan.FromSeconds(3));
-        if (!_allowClose)
+        if (!_allowClose && _settings.AutoCheckUpdates)
             await CheckForUpdatesAsync(manual: false);
     }
 

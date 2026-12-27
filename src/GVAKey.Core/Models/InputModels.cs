@@ -79,6 +79,8 @@ public sealed class GvaSettings
     public bool PerAppExclusionEnabled { get; set; } = true;
     public bool RunAtStartup { get; set; }
     public bool StartMinimizedToTray { get; set; }
+    public bool AutoCheckUpdates { get; set; } = true;
+    public bool DismissedImeConflictWarning { get; set; }
 
     public string SelectedWallpaper { get; set; } = "01-braun-studio";
     public string CustomWallpaperPath { get; set; } = string.Empty;
