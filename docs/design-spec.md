@@ -4,7 +4,7 @@
 **Target Platform:** Windows 10 / 11 (x64)  
 **Workspace Path:** `d:\THU LAT VAT VOI KN\GVAKey\`  
 **GitHub Target (after local verification & confirmation):** `toilanguyen2910/GVAKey` (MIT License)  
-**Status:** Updated to match the as-built v1.1.2 code and the post-review fixes (dedicated hook thread, clipboard backup, curated English restore list, CI, docs).
+**Status:** Updated to match the as-built v1.1.3 code (in-app real-time update checker & SHA-256 self-updater, dedicated hook thread, clipboard backup, curated English restore list, CI, docs).
 
 ---
 
@@ -107,6 +107,7 @@ Supports 3 selectable presets (1-click switch + live keycap diagram):
 - **Privilege Level & Run at Startup (builder call):** v1.0 manifests as **`asInvoker`** (standard user privilege — no UAC prompt on launch, compatible with `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\GVAKey` startup toggle). Settings includes an explicit **"Restart as Administrator"** action (`runas`) for users who occasionally need to type inside elevated Admin terminals/tools, with a concise tooltip explaining Windows UIPI.
 - **Single-Instance Guard:** named `Mutex` + window activation message prevents duplicate hook instances; launching `GVAKey.exe` a second time brings the existing window to front.
 - **Settings Persistence**: clean JSON file stored in `%AppData%\GVAKey\settings.json` (or portable `settings.json` beside `.exe` if `portable.flag` exists).
+- **In-App Update Check & Self-Update**: the button next to the version in the left rail queries GitHub's latest-release API on startup (3 s delay), every 30 minutes, and on click. It shows "Bạn đang dùng phiên bản mới nhất" or "Có phiên bản mới vX.Y.Z — Cập nhật ngay". Accepting downloads the matching single-file asset (portable vs standalone detected from the running exe size), verifies SHA-256 against `SHA256SUMS.txt`, then a hidden PowerShell helper waits for the app to exit, swaps the exe, and relaunches. Network errors show a clear message and never block typing.
 
 ---
 

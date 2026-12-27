@@ -10,7 +10,7 @@
     <LangVersion>latest</LangVersion>
     <AssemblyName>GVAKey</AssemblyName>
     <RootNamespace>GVAKey.App</RootNamespace>
-    <Version>1.1.2</Version>
+    <Version>1.1.3</Version>
     <Product>GVAKey</Product>
     <Description>German, Vietnamese, and English keyboard utility for Windows</Description>
     <ApplicationIcon>Assets\GVAKey.ico</ApplicationIcon>

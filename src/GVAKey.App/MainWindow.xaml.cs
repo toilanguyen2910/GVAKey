@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System.Diagnostics;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
@@ -15,6 +16,10 @@ using CheckBox = System.Windows.Controls.CheckBox;
 using Cursors = System.Windows.Input.Cursors;
 using MediaBrushes = System.Windows.Media.Brushes;
 using MediaColor = System.Windows.Media.Color;
+using MessageBox = System.Windows.MessageBox;
+using MessageBoxButton = System.Windows.MessageBoxButton;
+using MessageBoxImage = System.Windows.MessageBoxImage;
+using MessageBoxResult = System.Windows.MessageBoxResult;
 using OpenFileDialog = Microsoft.Win32.OpenFileDialog;
 using Orientation = System.Windows.Controls.Orientation;
 using RadioButton = System.Windows.Controls.RadioButton;
@@ -78,6 +83,22 @@ public partial class MainWindow : Window
     private string _dictFilter = "all";
     private bool _allowClose;
     private bool _initializing = true;
+
+    private readonly UpdateService _updateService = new();
+    private DispatcherTimer? _updateTimer;
+    private ReleaseInfo? _availableUpdate;
+    private bool _updateBusy;
+
+    private enum UpdateUi
+    {
+        Idle,
+        Checking,
+        UpToDate,
+        Available,
+        Downloading,
+        Applying,
+        Error
+    }
 
     public bool CanHighlightKeycaps => _canHighlightKeycaps;
 
@@ -146,6 +167,11 @@ public partial class MainWindow : Window
         RenderMacros();
 
         _initializing = false;
+
+        VersionText.Text = $"v{_updateService.CurrentVersionText}";
+        SetUpdateUi(UpdateUi.Idle);
+        if (!MotionHelper.DisableForScreenshotQa)
+            StartUpdateTimer();
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -167,6 +193,7 @@ public partial class MainWindow : Window
 
     public void ForceClose()
     {
+        _updateTimer?.Stop();
         FlushPendingSaves();
         StopAllKeycapTimers();
         _canHighlightKeycaps = false;
@@ -1148,6 +1175,187 @@ public partial class MainWindow : Window
             .ToList();
         _hook.RefreshForegroundExclusion();
         SettingsStore.Save(_settings);
+    }
+
+    private void StartUpdateTimer()
+    {
+        _updateTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(30) };
+        _updateTimer.Tick += async (_, _) => await CheckForUpdatesAsync(manual: false);
+        _updateTimer.Start();
+        _ = CheckForUpdatesAfterStartupAsync();
+    }
+
+    private async Task CheckForUpdatesAfterStartupAsync()
+    {
+        await Task.Delay(TimeSpan.FromSeconds(3));
+        if (!_allowClose)
+            await CheckForUpdatesAsync(manual: false);
+    }
+
+    private async void UpdateButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_updateBusy)
+            return;
+
+        if (_availableUpdate is not null)
+        {
+            await PromptAndApplyUpdateAsync(_availableUpdate);
+            return;
+        }
+
+        await CheckForUpdatesAsync(manual: true);
+    }
+
+    private async Task CheckForUpdatesAsync(bool manual)
+    {
+        if (_updateBusy)
+            return;
+
+        _updateBusy = true;
+        SetUpdateUi(UpdateUi.Checking);
+        try
+        {
+            UpdateCheckResult result;
+            using (var cts = new CancellationTokenSource(TimeSpan.FromSeconds(12)))
+                result = await _updateService.CheckAsync(cts.Token);
+
+            if (result.Status == UpdateCheckStatus.Available && result.Release is not null)
+            {
+                _availableUpdate = result.Release;
+                SetUpdateUi(UpdateUi.Available);
+            }
+            else if (result.Status == UpdateCheckStatus.UpToDate)
+            {
+                _availableUpdate = null;
+                SetUpdateUi(UpdateUi.UpToDate);
+            }
+            else
+            {
+                _availableUpdate = null;
+                // Silent background checks stay neutral when offline; a manual click shows the error.
+                SetUpdateUi(manual ? UpdateUi.Error : UpdateUi.Idle, result.Error);
+            }
+
+            if (!manual)
+                return;
+
+            if (result.Status == UpdateCheckStatus.UpToDate)
+            {
+                MessageBox.Show(this,
+                    $"Bạn đang dùng phiên bản mới nhất (v{_updateService.CurrentVersionText}).",
+                    "GVAKey — Cập nhật", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            else if (result.Status == UpdateCheckStatus.Available && result.Release is not null)
+            {
+                await PromptAndApplyUpdateAsync(result.Release);
+            }
+            else
+            {
+                MessageBox.Show(this,
+                    $"Không kiểm tra được cập nhật.\n\n{result.Error}\n\nHãy kiểm tra kết nối mạng rồi thử lại.",
+                    "GVAKey — Cập nhật", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+        finally
+        {
+            _updateBusy = false;
+        }
+    }
+
+    private async Task PromptAndApplyUpdateAsync(ReleaseInfo release)
+    {
+        _availableUpdate = release;
+        _updateBusy = true;
+        try
+        {
+            MessageBoxResult answer = MessageBox.Show(this,
+                $"Có phiên bản mới v{release.VersionText} cần cập nhật ngay.\n\nBấm Có để tải và cập nhật. Ứng dụng sẽ tự khởi động lại sau khi cập nhật xong.",
+                "GVAKey — Cập nhật", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (answer != MessageBoxResult.Yes)
+                return;
+
+            SetUpdateUi(UpdateUi.Downloading, "0");
+            var progress = new Progress<int>(percent => SetUpdateUi(UpdateUi.Downloading, percent.ToString()));
+            await _updateService.DownloadAndApplyAsync(release, progress, CancellationToken.None);
+
+            _availableUpdate = null;
+            SetUpdateUi(UpdateUi.Applying);
+            _exitApp();
+        }
+        catch (Exception ex)
+        {
+            SetUpdateUi(UpdateUi.Error, ex.Message);
+            MessageBoxResult openPage = MessageBox.Show(this,
+                $"Không thể tự cập nhật: {ex.Message}\n\nBạn có muốn mở trang phát hành để tải bản mới thủ công không?",
+                "GVAKey — Cập nhật", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            if (openPage == MessageBoxResult.Yes)
+                OpenReleasePage(release.ReleaseUrl);
+        }
+        finally
+        {
+            _updateBusy = false;
+        }
+    }
+
+    private void SetUpdateUi(UpdateUi state, string? detail = null)
+    {
+        string styleKey = state is UpdateUi.Available or UpdateUi.Downloading or UpdateUi.Applying
+            ? "PrimaryButtonStyle"
+            : "SecondaryButtonStyle";
+        if (FindResource(styleKey) is Style style)
+            UpdateButton.Style = style;
+
+        switch (state)
+        {
+            case UpdateUi.Idle:
+                UpdateButton.Content = "Kiểm tra cập nhật";
+                UpdateButton.IsEnabled = true;
+                UpdateButton.ToolTip = "Kiểm tra phiên bản mới trên GitHub";
+                break;
+            case UpdateUi.Checking:
+                UpdateButton.Content = "Đang kiểm tra…";
+                UpdateButton.IsEnabled = false;
+                UpdateButton.ToolTip = "Đang kiểm tra phiên bản mới trên GitHub";
+                break;
+            case UpdateUi.UpToDate:
+                UpdateButton.Content = $"Bản mới nhất · v{_updateService.CurrentVersionText}";
+                UpdateButton.IsEnabled = true;
+                UpdateButton.ToolTip = "Bạn đang dùng phiên bản mới nhất. Bấm để kiểm tra lại.";
+                break;
+            case UpdateUi.Available:
+                UpdateButton.Content = $"Cập nhật v{_availableUpdate?.VersionText} ngay";
+                UpdateButton.IsEnabled = true;
+                UpdateButton.ToolTip = $"Có phiên bản mới v{_availableUpdate?.VersionText} cần cập nhật ngay. Bấm để cập nhật.";
+                break;
+            case UpdateUi.Downloading:
+                UpdateButton.Content = detail is null ? "Đang tải bản mới…" : $"Đang tải… {detail}%";
+                UpdateButton.IsEnabled = false;
+                UpdateButton.ToolTip = "Đang tải bản cập nhật từ GitHub";
+                break;
+            case UpdateUi.Applying:
+                UpdateButton.Content = "Đang khởi động lại…";
+                UpdateButton.IsEnabled = false;
+                UpdateButton.ToolTip = "Đang thay file và khởi động lại ứng dụng";
+                break;
+            case UpdateUi.Error:
+                UpdateButton.Content = "Lỗi kiểm tra — thử lại";
+                UpdateButton.IsEnabled = true;
+                UpdateButton.ToolTip = string.IsNullOrWhiteSpace(detail) ? "Không kiểm tra được cập nhật." : detail;
+                break;
+        }
+    }
+
+    private static void OpenReleasePage(string url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+            return;
+        try
+        {
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+        }
+        catch
+        {
+        }
     }
 
     private void Elevate_Click(object sender, RoutedEventArgs e)
