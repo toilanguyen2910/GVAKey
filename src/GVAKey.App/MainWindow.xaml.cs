@@ -916,7 +916,8 @@ public partial class MainWindow : Window
             };
             delBtn.Click += (_, _) =>
             {
-                _settings.Macros.Remove(macro);
+                // Copy-on-write so the hook thread never enumerates a list being mutated on the UI thread.
+                _settings.Macros = _settings.Macros.Where(m => !ReferenceEquals(m, macro)).ToList();
                 SettingsStore.Save(_settings);
                 RenderMacros();
             };
@@ -968,7 +969,7 @@ public partial class MainWindow : Window
         if (Enum.TryParse<GermanLayoutMode>(tag, out var preset))
         {
             _settings.GermanLayout = preset;
-            _hook.Coordinator.ResetWord();
+            _hook.ResetWord();
             BuildKeycapLegend();
             SettingsStore.Save(_settings);
         }
@@ -982,7 +983,7 @@ public partial class MainWindow : Window
         if (Enum.TryParse<VietnameseInputMethod>(tag, out var method))
         {
             _settings.VietnameseMethod = method;
-            _hook.Coordinator.ResetWord();
+            _hook.ResetWord();
             SettingsStore.Save(_settings);
         }
     }
@@ -1074,14 +1075,18 @@ public partial class MainWindow : Window
         if (string.IsNullOrEmpty(trigger) || string.IsNullOrEmpty(replacement))
             return;
 
-        _settings.Macros.RemoveAll(m => string.Equals(m.Trigger, trigger, StringComparison.OrdinalIgnoreCase));
-        _settings.Macros.Insert(0, new MacroEntry
+        // Copy-on-write so the hook thread never enumerates a list being mutated on the UI thread.
+        var nextMacros = _settings.Macros
+            .Where(m => !string.Equals(m.Trigger, trigger, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        nextMacros.Insert(0, new MacroEntry
         {
             Trigger = trigger,
             Replacement = replacement,
             CaseSensitive = MacroCaseCheck.IsChecked == true,
             Enabled = true
         });
+        _settings.Macros = nextMacros;
         MacroTriggerBox.Clear();
         MacroReplaceBox.Clear();
         SettingsStore.Save(_settings);

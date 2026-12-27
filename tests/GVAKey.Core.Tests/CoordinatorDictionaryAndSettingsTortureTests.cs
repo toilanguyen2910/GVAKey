@@ -255,10 +255,26 @@ public sealed class CoordinatorDictionaryAndSettingsTortureTests
     [InlineData('/', true)]
     [InlineData('\\', true)]
     [InlineData('-', true)]
+    [InlineData('_', true)]
+    [InlineData('=', true)]
+    [InlineData('+', true)]
+    [InlineData('<', true)]
+    [InlineData('>', true)]
+    [InlineData('|', true)]
+    [InlineData('~', true)]
+    [InlineData('`', true)]
+    [InlineData('@', true)]
+    [InlineData('#', true)]
+    [InlineData('$', true)]
+    [InlineData('%', true)]
+    [InlineData('^', true)]
+    [InlineData('&', true)]
+    [InlineData('*', true)]
+    [InlineData('0', true)]
+    [InlineData('5', true)]
+    [InlineData('9', true)]
     [InlineData('a', false)]
     [InlineData('Z', false)]
-    [InlineData('5', false)]
-    [InlineData('_', false)]
     public void Coordinator_IsWordBoundary_ClassifiesCharactersCorrectly(char ch, bool expected)
     {
         Assert.Equal(expected, InputSessionCoordinator.IsWordBoundary(ch));
@@ -533,7 +549,6 @@ public sealed class CoordinatorDictionaryAndSettingsTortureTests
             Assert.Equal(GermanLayoutMode.SmartTelex, loaded.GermanLayout);
             Assert.Equal(VietnameseInputMethod.Telex, loaded.VietnameseMethod);
             Assert.Equal(SwitchHotkeyMode.CtrlShift, loaded.SwitchHotkey);
-            Assert.False(string.IsNullOrWhiteSpace(loaded.UiLanguage));
             Assert.False(string.IsNullOrWhiteSpace(loaded.SelectedWallpaper));
             Assert.NotNull(loaded.CustomWallpaperPath);
             Assert.Equal(0.95, loaded.WallpaperScrimOpacity);

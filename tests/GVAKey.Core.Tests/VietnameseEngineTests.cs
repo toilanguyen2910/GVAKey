@@ -110,4 +110,139 @@ public sealed class VietnameseEngineTests
         };
         Assert.Equal(expected, TypePhrase(typed, settings));
     }
+
+    // Words that the repeat-key undo used to damage ("password" -> "pasword", "different" ->
+    // "diferent", "error" -> "eror") or that turned into valid Vietnamese syllables ("as" -> "á",
+    // "was" -> "ứa") must come back as clean English on Space.
+    [Theory]
+    [InlineData("password")]
+    [InlineData("passwords")]
+    [InlineData("pass")]
+    [InlineData("passport")]
+    [InlineData("passing")]
+    [InlineData("passenger")]
+    [InlineData("lesson")]
+    [InlineData("message")]
+    [InlineData("messages")]
+    [InlineData("miss")]
+    [InlineData("boss")]
+    [InlineData("loss")]
+    [InlineData("kiss")]
+    [InlineData("possible")]
+    [InlineData("assessment")]
+    [InlineData("different")]
+    [InlineData("difference")]
+    [InlineData("difficult")]
+    [InlineData("offer")]
+    [InlineData("office")]
+    [InlineData("official")]
+    [InlineData("effect")]
+    [InlineData("efficient")]
+    [InlineData("effort")]
+    [InlineData("coffee")]
+    [InlineData("traffic")]
+    [InlineData("buffer")]
+    [InlineData("suffer")]
+    [InlineData("sufficient")]
+    [InlineData("afford")]
+    [InlineData("affect")]
+    [InlineData("offline")]
+    [InlineData("error")]
+    [InlineData("mirror")]
+    [InlineData("correct")]
+    [InlineData("current")]
+    [InlineData("arrive")]
+    [InlineData("arrange")]
+    [InlineData("arrow")]
+    [InlineData("narrow")]
+    [InlineData("sorry")]
+    [InlineData("hurry")]
+    [InlineData("carry")]
+    [InlineData("terrible")]
+    [InlineData("surround")]
+    [InlineData("irregular")]
+    [InlineData("as")]
+    [InlineData("is")]
+    [InlineData("if")]
+    [InlineData("of")]
+    [InlineData("or")]
+    [InlineData("us")]
+    [InlineData("was")]
+    [InlineData("war")]
+    [InlineData("off")]
+    [InlineData("here")]
+    [InlineData("those")]
+    [InlineData("Password")]
+    public void Telex_RestoresEnglishWordsIncludingDoubleLettersAndShortWords(string word)
+    {
+        var settings = new GvaSettings
+        {
+            ActiveMode = InputMode.Vietnamese,
+            VietnameseMethod = VietnameseInputMethod.Telex,
+            EnableStandaloneW = true,
+            EnableEnglishRestore = true,
+            MacrosEnabled = false
+        };
+        Assert.Equal(word + " ", TypePhrase(word + " ", settings));
+    }
+
+    // Vietnamese-first rule: a raw Telex sequence that is a common standalone Vietnamese
+    // syllable keeps its Vietnamese reading even if it also spells an English word.
+    [Theory]
+    [InlineData("test ", "tét ")]
+    [InlineData("six ", "sĩ ")]
+    [InlineData("this ", "thí ")]
+    [InlineData("there ", "thể ")]
+    [InlineData("these ", "thế ")]
+    [InlineData("theme ", "thêm ")]
+    [InlineData("too ", "tô ")]
+    [InlineData("thus ", "thú ")]
+    [InlineData("rest ", "rét ")]
+    [InlineData("has ", "há ")]
+    [InlineData("bacs six ", "bác sĩ ")]
+    [InlineData("this sinh ", "thí sinh ")]
+    public void Telex_AmbiguousTelexSyllablesStayVietnamese(string typed, string expected)
+    {
+        var settings = new GvaSettings
+        {
+            ActiveMode = InputMode.Vietnamese,
+            VietnameseMethod = VietnameseInputMethod.Telex,
+            EnableStandaloneW = true,
+            EnableEnglishRestore = true,
+            MacrosEnabled = false
+        };
+        Assert.Equal(expected, TypePhrase(typed, settings));
+    }
+
+    [Fact]
+    public void EnglishCommonWords_ListIsCuratedAndKeepsVietnameseCollisionsOut()
+    {
+        Assert.True(EnglishCommonWords.Count >= 500, $"Expected at least 500 curated English words, got {EnglishCommonWords.Count}");
+        Assert.True(EnglishCommonWords.Contains("password"));
+        Assert.True(EnglishCommonWords.Contains("PASSWORD"));
+        Assert.False(EnglishCommonWords.Contains("test"));
+        Assert.False(EnglishCommonWords.Contains("six"));
+        Assert.False(EnglishCommonWords.Contains("there"));
+        Assert.False(EnglishCommonWords.Contains("these"));
+        Assert.False(EnglishCommonWords.Contains("too"));
+        Assert.False(EnglishCommonWords.Contains(""));
+    }
+
+    [Fact]
+    public void Telex_EnglishRestoreAlsoRunsOnPunctuationAndDigitBoundaries()
+    {
+        var settings = new GvaSettings
+        {
+            ActiveMode = InputMode.Vietnamese,
+            VietnameseMethod = VietnameseInputMethod.Telex,
+            EnableStandaloneW = true,
+            EnableEnglishRestore = true,
+            MacrosEnabled = false
+        };
+        Assert.Equal("as=", TypePhrase("as=", settings));
+        Assert.Equal("as=abc ", TypePhrase("as=abc ", settings));
+        Assert.Equal("as1 ", TypePhrase("as1 ", settings));
+        Assert.Equal("as=tét ", TypePhrase("as=test ", settings));
+        Assert.Equal("password=1 ", TypePhrase("password=1 ", settings));
+    }
 }

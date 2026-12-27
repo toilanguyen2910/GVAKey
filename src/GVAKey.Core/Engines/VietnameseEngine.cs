@@ -274,16 +274,25 @@ public sealed class VietnameseEngine
         if (!settings.EnableEnglishRestore)
             return KeyStrokeResult.PassThrough;
 
-        if (_explicitUndo)
-            return KeyStrokeResult.PassThrough;
-
-        if (_lockedRaw && !HasAnyVietnameseDiacritic())
-            return KeyStrokeResult.PassThrough;
-
         if (_displayedWord.Length == 0 || _displayedWord == _rawWord)
             return KeyStrokeResult.PassThrough;
 
-        if (IsValidVietnameseSyllable())
+        bool isKnownEnglish = EnglishCommonWords.Contains(_rawWord);
+
+        // Explicit repeat-key undo ("ass" -> "as", "www" -> ...) stays literal, except when
+        // the raw keystrokes spell a known English word ("pass" -> "pass", "off" -> "off").
+        if (_explicitUndo && !isKnownEnglish)
+            return KeyStrokeResult.PassThrough;
+
+        // A repeat-key undo (e.g. "ass" -> "as") consumes one letter. Locked raw words stay
+        // literal unless they are a known English word that lost a letter that way
+        // (e.g. "password" -> "pasword", "different" -> "diferent", "error" -> "eror").
+        if (_lockedRaw && !HasAnyVietnameseDiacritic() && !isKnownEnglish)
+            return KeyStrokeResult.PassThrough;
+
+        // Vietnamese-first rule: valid Vietnamese syllables stay Vietnamese even when the raw
+        // keystrokes spell an English word (e.g. "test" -> "tét", "six" -> "sĩ").
+        if (!isKnownEnglish && IsValidVietnameseSyllable())
             return KeyStrokeResult.PassThrough;
 
         return KeyStrokeResult.Replace(_displayedWord.Length, _rawWord + boundaryChar);

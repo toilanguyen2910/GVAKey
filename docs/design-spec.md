@@ -3,7 +3,8 @@
 **Project:** `GVAKey` (German · Vietnamese · Anh Key)  
 **Target Platform:** Windows 10 / 11 (x64)  
 **Workspace Path:** `d:\THU LAT VAT VOI KN\GVAKey\`  
-**GitHub Target (after local verification & confirmation):** `toilanguyen2910/GVAKey` (MIT License)
+**GitHub Target (after local verification & confirmation):** `toilanguyen2910/GVAKey` (MIT License)  
+**Status:** Updated to match the as-built v1.1.2 code and the post-review fixes (dedicated hook thread, clipboard backup, curated English restore list, CI, docs).
 
 ---
 
@@ -49,10 +50,10 @@ Vietnamese users who study or work with German on Windows currently face a frust
 - Ignores injected events (`(hookStruct.flags & LLKHF_INJECTED) != 0`) so GVAKey's own `SendInput` keystrokes never recursively re-enter the state machine.
 - Tracks active word buffer; resets buffer cleanly on whitespace, Enter, Tab, Escape, Ctrl/Alt/Win chords, mouse clicks (`WH_MOUSE_LL` or foreground window change), and navigation keys (arrows, Home/End, PgUp/PgDn).
 - Text replacement uses batched `SendInput` (`VK_BACK` down/up × N + `KEYEVENTF_UNICODE` down/up for replacement UTF-16 code units).
-- **Browser / Address-bar compatibility mode (builder call — enabled by default)**: micro-paced backspace+unicode dispatch or clipboard-safe fallback option for stubborn Chromium/Electron inputs if needed.
+- **Hook threading:** hooks run on a dedicated background thread with its own Dispatcher/message loop, so WPF UI work never delays the hook callback. If `SetWindowsHookEx` fails, `Start()` returns false and the app shows an error dialog with the Win32 error.
 - **Mode Switching**:
   - Default cycle hotkey: `Ctrl + Shift` (triggers on release without other keys pressed, matching UniKey/EVKey muscle memory so `Ctrl + Shift + T` / `Ctrl + Shift + C` NEVER accidentally switch languages!).
-  - Configurable cycle order (`DE -> VI -> EN` or `DE <-> VI` with separate toggle) and optional direct hotkeys (`Ctrl+Alt+1/2/3` or custom).
+  - Selectable switch hotkey: `Ctrl + Shift` (release-triggered, default), `Alt + Z`, or `Ctrl + Alt + G`. Cycle order is fixed `DE -> VI -> EN`.
   - Global `Right Alt` (AltGr) German chord works in **all 3 modes (`DE`, `VI`, `EN`)** (toggleable in Settings):
     - `RAlt + a / A` -> `ä / Ä`
     - `RAlt + o / O` -> `ö / Ö`
@@ -83,25 +84,25 @@ Supports 3 selectable presets (1-click switch + live keycap diagram):
   - Proper modern Vietnamese tone placement (`hòa/hoà` toggleable, default modern `hòa`, `thúy`, `tiếng`, `trường`, `người`, `quả`, `giá`).
   - Free-position tone marking (typing tone at the end of a word places it on the proper main vowel and re-places it if the vowel cluster grows).
   - Repeat-key undo (`aa -> â`, `aaa -> aa`; `dd -> đ`, `ddd -> dd`; `as -> á`, `ass -> as`; `ww -> w`).
-  - Smart English-word restoration (non-Vietnamese onset/coda clusters like `with`, `word`, `window`, `class`, `string` auto-restore raw ASCII when Space is pressed, toggleable).
+  - Smart English-word restoration: non-Vietnamese onset/coda clusters restore raw ASCII on Space, plus a curated 566-word English list (`english_common_words.txt`) that also fixes words where repeat-key undo consumed a letter (`password`, `different`, `error`, …) or that would become diacritics (`as`, `was`, …). Vietnamese-first: common standalone Vietnamese Telex syllables (`test`, `six`, `this`, `there`, `these`, `too`, `rest`, …) stay Vietnamese. Toggleable.
 
 ### 3.4 Offline German Learning Utilities
-1. **Quick `der / die / das` Lookup Popup (`Ctrl + Alt + D`, customizable):**
-   - If the user has text highlighted in any app, copies selection briefly via `Ctrl+C` (saving and restoring the user's previous clipboard content cleanly), trims punctuation, and looks it up immediately; if nothing is selected, opens with focused search bar for instant typing.
-   - **Embedded Offline Dictionary**: curated JSON resource (~2,000–2,500 high-frequency German nouns & useful vocabulary covering Goethe A1–B2):
+1. **Quick `der / die / das` Lookup Popup (`Ctrl + Alt + D`):**
+   - If the user has text highlighted in any app, copies selection briefly via `Ctrl+C` (backing up and restoring all common clipboard formats: text, rich text, HTML, images and copied files), trims punctuation, and looks it up immediately; if nothing is selected, opens with focused search bar for instant typing.
+   - **Embedded Offline Dictionary**: curated JSON resource (918 high-frequency German nouns, Goethe A1–B2, with plural forms, Vietnamese/English meanings and example sentences):
      - Exact article (`der` / `die` / `das`) with muted color-coded pill (`der` `#5B9BD5`, `die` `#D96B6B`, `das` `#63B383`).
      - Singular + Plural form (e.g., `das Fenster · Pl. die Fenster`).
      - Vietnamese meaning + concise English meaning + short natural German example sentence.
      - Instant fuzzy/prefix search (accepts `ae/oe/ue/ss` ASCII fallback queries like typing `strase` or `strasse` finds `die Straße`).
-   - **Offline Pronunciation**: 1-click speaker button powered by `System.Speech.Synthesis` (auto-picks installed Windows German voice `de-DE`; if no German voice is installed on Windows, displays a concise 1-line tip to add Deutsch in Windows Speech Settings instead of failing silently).
+   - **Offline Pronunciation**: 1-click speaker button powered by Windows SAPI COM (`SAPI.SpVoice`, auto-picks an installed German voice when present; if no German voice is installed, displays a concise 1-line tip to add Deutsch in Windows Speech Settings instead of failing silently).
    - Dismisses automatically on `Esc` or click-outside.
 2. **Editable Macros & Non-Activating Character Bar:**
-   - **Macros (Gõ tắt):** `GVAKey.Core` tracks parallel `rawBuffer` and `transformedBuffer` per word. On a word boundary (`Space` / `Enter` / `Tab` / punctuation), Macro matching runs **first** against `rawBuffer` (case-insensitive by default, optional per-macro case-sensitive flag) before Vietnamese English-word auto-restore. Active in `DE` mode by default (optional toggle for `DE + VI`). Ships with collision-free defaults (`mfg` -> `Mit freundlichen Grüßen`, `lg` -> `Liebe Grüße`, `zB` -> `zum Beispiel`, `dh` -> `das heißt`, `vdiv` -> `Vielen Dank im Voraus`, `ggf` -> `gegebenenfalls`, `bzw` -> `beziehungsweise`, `usw` -> `und so weiter`) — avoiding real German words like `vielen`. Users can Add / Edit / Delete / Import-Export JSON.
+   - **Macros (Gõ tắt):** `GVAKey.Core` tracks parallel `rawBuffer` and `transformedBuffer` per word. On a word boundary (`Space` / `Enter` / `Tab` / punctuation), Macro matching runs **first** against `rawBuffer` (case-insensitive by default, optional per-macro case-sensitive flag) before Vietnamese English-word auto-restore. Active in `DE` mode by default (optional toggle for `DE + VI`). Ships with collision-free defaults (`mfg` -> `Mit freundlichen Grüßen`, `lg` -> `Liebe Grüße`, `zB` -> `zum Beispiel`, `dh` -> `das heißt`, `vdiv` -> `Vielen Dank im Voraus`, `ggf` -> `gegebenenfalls`, `bzw` -> `beziehungsweise`, `usw` -> `und so weiter`) — avoiding real German words like `vielen`. Users can add, delete, enable/disable and reset macros in the Macros tab; macros are stored in `settings.json`.
    - **Floating Character Bar (`Ctrl + Alt + K` or tray toggle)**: compact horizontal bar (`ä  ö  ü  Ä  Ö  Ü  ß  €  „  “  §`) styled with `WS_EX_NOACTIVATE` so clicking any keycap injects the character straight into the user's active document without stealing window focus.
 
 ### 3.5 Windows Ergonomics (Builder Defaults — Confirmable by ltn)
 - **System Tray Icon**: dynamically rendered high-DPI badge showing `DE` (amber), `VI` (vermilion), or `EN` (cool silver-grey). Left-click cycles mode; double-click opens main window; right-click opens quick context menu (`DE / VI / EN`, Character Bar, Quick Lookup, Open GVAKey, Exit).
-- **Mini OSD Badge**: 1.2s non-activating rounded hardware pill near bottom-right when switching modes (`● DE · Smart Telex`, `● VI · Telex`, `● EN`), toggleable in Settings.
+- **Mini OSD Badge**: ~1.15s non-activating rounded hardware pill near bottom-right when switching modes (`● DE · Smart Telex`, `● VI · Telex`, `● EN`), toggleable in Settings.
 - **Per-App Smart Exclusion**: optional list of executables (defaults: `Code.exe`, `WindowsTerminal.exe`, `cmd.exe`, `powershell.exe`, `devenv.exe`) where GVAKey auto-switches to `EN` and restores your previous mode when switching back to Word/Browser/etc. (toggleable, OFF or ON — default **ON** with clear editable list).
 - **Privilege Level & Run at Startup (builder call):** v1.0 manifests as **`asInvoker`** (standard user privilege — no UAC prompt on launch, compatible with `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\GVAKey` startup toggle). Settings includes an explicit **"Restart as Administrator"** action (`runas`) for users who occasionally need to type inside elevated Admin terminals/tools, with a concise tooltip explaining Windows UIPI.
 - **Single-Instance Guard:** named `Mutex` + window activation message prevents duplicate hook instances; launching `GVAKey.exe` a second time brings the existing window to front.
@@ -142,7 +143,7 @@ Supports 3 selectable presets (1-click switch + live keycap diagram):
    - `01-braun-studio.png` — minimal matte dark aluminum desk & architectural shadow geometry with warm amber desk lamp edge light.
    - `02-berlin-dusk.png` — quiet Berlin concrete & warm limestone facade at golden dusk, calm negative space for UI readability.
    - `03-typist-rain.png` — minimalist German study window overlooking overcast slate rooftops with soft warm interior tone.
-   - Plus **None (Pure Graphite)** option and **Browse Custom Image...** (`PNG / JPG / WEBP`) with real-time **Scrim Opacity (30%–95%)** and **Blur (0–24px)** sliders.
+   - Plus **None (Pure Graphite)** option and **Browse Custom Image...** (`PNG / JPG / BMP`, max 25 MB) with real-time **Scrim Opacity (30%–95%)** and **Blur (0–24px)** sliders.
 3. **GitHub Showcase Assets**:
    - `docs/assets/banner.png` (1280×640 GitHub social/README hero banner).
    - Real screenshots of the compiled running WPF app (`main-typing.png`, `appearance-wallpaper.png`, `der-die-das-popup.png`).
@@ -151,8 +152,8 @@ Supports 3 selectable presets (1-click switch + live keycap diagram):
 
 ## 5. Tech Stack, Repo Layout & Build Plan
 
-- **Runtime / Framework:** C# 13 / `.NET 10` (`net10.0-windows`, WPF + `System.Speech`, Windows x64).
-- **Zero bloated dependencies:** Native WPF + Win32 P/Invoke (`user32.dll`, `kernel32.dll`, `shell32.dll` for `Shell_NotifyIcon` or lightweight `NotifyIcon`), `System.Text.Json`, `xUnit` for engine unit tests.
+- **Runtime / Framework:** C# 13 / `.NET 10` (`net10.0-windows`, WPF + WinForms `NotifyIcon`, Windows x64).
+- **Zero bloated dependencies:** Native WPF + Win32 P/Invoke (`user32.dll`, `kernel32.dll`, `dwmapi.dll`), `System.Text.Json`, `xUnit` for engine unit tests.
 - **Project Structure:**
   ```text
   GVAKey/
@@ -163,7 +164,8 @@ Supports 3 selectable presets (1-click switch + live keycap diagram):
   ├── tests/
   │   └── GVAKey.Core.Tests/        # Exhaustive xUnit tests for DE edge cases, VI Telex/VNI, macros, dictionary
   ├── assets/                       # Logo SVG/PNG/ICO, 3 wallpapers, GitHub banner, real app screenshots
-  ├── .github/workflows/release.yml # Auto-test + publish portable single-file GVAKey.exe on git tag
+  ├── .github/workflows/ci.yml      # CI: build solution + run xUnit suite on push/PR
+  ├── docs/github-actions-release.yml # Ready-to-enable release workflow (tag -> GitHub Release)
   ├── LICENSE                       # MIT
   └── README.md                     # Bilingual English + Vietnamese documentation
   ```
@@ -175,5 +177,5 @@ Supports 3 selectable presets (1-click switch + live keycap diagram):
 ## 6. Left to the Builder (Implementation Discretion)
 - Exact P/Invoke struct marshaling and `SendInput` timing tuning for Chromium address bars vs Notepad/Word.
 - Exact WPF custom control templates (keycap bevel, recessed LED indicator, slider styling) as long as they adhere strictly to the Section 4 tokens and `/unslop` checklist.
-- Curation and JSON schema details of the offline 2,000+ German noun dictionary (`der/die/das`, plural, VI/EN meanings, examples).
+- Curation and JSON schema details of the offline 918-noun German dictionary (`der/die/das`, plural, VI/EN meanings, examples) and the 566-word English restore list.
 - Exact `xUnit` test case matrix covering German diphthongs, undo sequences, capitalization, and Vietnamese tone placement.

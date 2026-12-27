@@ -82,7 +82,12 @@ public sealed class InputSessionCoordinator
             _ => false
         };
 
-        if (!isRemappedKey && IsWordBoundary(ch))
+        // VNI digits (1-5 tones, 0 remove tone, 6-9 modifiers) are keystrokes, not boundaries.
+        bool isVniDigit = Settings.ActiveMode == InputMode.Vietnamese &&
+            Settings.VietnameseMethod == VietnameseInputMethod.Vni &&
+            char.IsDigit(ch);
+
+        if (!isRemappedKey && !isVniDigit && IsWordBoundary(ch))
         {
             string? altBoundaryOutput = null;
             if (rightAltHeld &&
@@ -171,5 +176,8 @@ public sealed class InputSessionCoordinator
     }
 
     public static bool IsWordBoundary(char ch) =>
-        char.IsWhiteSpace(ch) || ch is '.' or ',' or '!' or '?' or ';' or ':' or '(' or ')' or '[' or ']' or '{' or '}' or '"' or '\'' or '/' or '\\' or '-' or '\r' or '\n' or '\t';
+        char.IsWhiteSpace(ch) || char.IsDigit(ch) ||
+        ch is '.' or ',' or '!' or '?' or ';' or ':' or '(' or ')' or '[' or ']' or '{' or '}' or
+            '"' or '\'' or '/' or '\\' or '-' or '=' or '+' or '_' or '<' or '>' or '|' or '~' or '`' or
+            '@' or '#' or '$' or '%' or '^' or '&' or '*' or '\r' or '\n' or '\t';
 }

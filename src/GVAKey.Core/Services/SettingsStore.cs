@@ -111,8 +111,6 @@ public static class SettingsStore
         if (!Enum.IsDefined(loaded.SwitchHotkey))
             loaded.SwitchHotkey = SwitchHotkeyMode.CtrlShift;
 
-        if (string.IsNullOrWhiteSpace(loaded.UiLanguage))
-            loaded.UiLanguage = "vi";
         if (string.IsNullOrWhiteSpace(loaded.SelectedWallpaper))
             loaded.SelectedWallpaper = "01-braun-studio";
         loaded.CustomWallpaperPath ??= string.Empty;

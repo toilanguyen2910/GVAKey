@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Data\german_nouns.json" />
+    <EmbeddedResource Include="Data\english_common_words.txt" />
   </ItemGroup>
 
 </Project>

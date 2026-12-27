@@ -1,22 +1,36 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Windows.Threading;
 using GVAKey.App.Interop;
 using GVAKey.Core.Engines;
 using GVAKey.Core.Models;
 
 namespace GVAKey.App.Services;
 
+/// <summary>
+/// Owns the global low-level keyboard/mouse hooks. The hooks run on a dedicated background
+/// thread with its own Dispatcher (message pump), so WPF UI work can never delay the hook
+/// callback and cause Windows to drop it. Events are raised on that hook thread; subscribers
+/// must marshal to the UI thread themselves (App does this with Dispatcher.BeginInvoke).
+/// </summary>
 public sealed class KeyboardHookService : IDisposable
 {
     private readonly InputSessionCoordinator _coordinator;
     private readonly NativeMethods.LowLevelHookProc _kbProc;
     private readonly NativeMethods.LowLevelHookProc _mouseProc;
     private readonly NativeMethods.WinEventDelegate _winEventProc;
+    private readonly ManualResetEventSlim _started = new(false);
 
+    private Thread? _hookThread;
+    private Dispatcher? _hookDispatcher;
+    private volatile bool _startedOk;
+    private volatile bool _disposed;
+    private string? _startError;
+
+    // Touched only on the hook thread after Start().
     private nint _kbHook;
     private nint _mouseHook;
     private nint _winEventHook;
-    private bool _disposed;
 
     private bool _leftCtrlDown;
     private bool _rightCtrlDown;
@@ -32,17 +46,17 @@ public sealed class KeyboardHookService : IDisposable
 
     private nint _lastForegroundHwnd;
     private nint _lastKeystrokeHwnd;
-    private bool _excludedOverride;
+    private volatile bool _excludedOverride;
 
     private bool CtrlDown => _leftCtrlDown || _rightCtrlDown;
     private bool ShiftDown => _leftShiftDown || _rightShiftDown;
     private bool WinDown => _leftWinDown || _rightWinDown;
     private bool AnyAltDown => _leftAltDown || _rightAltDown;
 
-    public InputSessionCoordinator Coordinator => _coordinator;
-    public GvaSettings Settings => _coordinator.Settings;
-    public InputMode EffectiveMode => _excludedOverride ? InputMode.English : Settings.ActiveMode;
-    public bool IsKeyboardHookActive => _kbHook != nint.Zero;
+    private GvaSettings Settings => _coordinator.Settings;
+
+    /// <summary>Human-readable reason when <see cref="Start"/> returns false.</summary>
+    public string? StartError => _startError;
 
     public event Action<InputMode>? ModeChanged;
     public event Action<char>? KeycapTriggered;
@@ -57,80 +71,181 @@ public sealed class KeyboardHookService : IDisposable
         _winEventProc = WinEventCallback;
     }
 
-    public void Start()
+    /// <summary>
+    /// Starts the dedicated hook thread and installs the low-level hooks. Returns false if the
+    /// keyboard hook could not be installed; the reason is available in <see cref="StartError"/>.
+    /// </summary>
+    public bool Start()
     {
-        if (_disposed || _kbHook != nint.Zero)
-            return;
+        if (_disposed)
+            return false;
+        if (_hookThread is not null)
+            return _startedOk;
 
-        using var process = Process.GetCurrentProcess();
-        using var module = process.MainModule;
-        nint modHandle = NativeMethods.GetModuleHandle(module?.ModuleName);
+        _started.Reset();
+        _startedOk = false;
+        _startError = null;
 
-        _kbHook = NativeMethods.SetWindowsHookEx(NativeMethods.WH_KEYBOARD_LL, _kbProc, modHandle, 0);
-        if (_kbHook == nint.Zero)
+        _hookThread = new Thread(HookThreadMain)
         {
-            Trace.TraceError($"GVAKey: SetWindowsHookEx(WH_KEYBOARD_LL) failed with Win32 error {Marshal.GetLastWin32Error()}.");
-            return;
+            IsBackground = true,
+            Name = "GVAKey keyboard hook"
+        };
+        _hookThread.Start();
+
+        if (!_started.Wait(TimeSpan.FromSeconds(3)))
+        {
+            _startError = "Luồng hook bàn phím không khởi động kịp.";
+            Trace.TraceError("GVAKey: " + _startError);
+            return false;
         }
 
-        _mouseHook = NativeMethods.SetWindowsHookEx(NativeMethods.WH_MOUSE_LL, _mouseProc, modHandle, 0);
-        if (_mouseHook == nint.Zero)
-        {
-            Trace.TraceWarning($"GVAKey: SetWindowsHookEx(WH_MOUSE_LL) failed with Win32 error {Marshal.GetLastWin32Error()}.");
-        }
-
-        _winEventHook = NativeMethods.SetWinEventHook(
-            NativeMethods.EVENT_SYSTEM_FOREGROUND,
-            NativeMethods.EVENT_SYSTEM_FOREGROUND,
-            nint.Zero,
-            _winEventProc,
-            0,
-            0,
-            NativeMethods.WINEVENT_OUTOFCONTEXT);
-
-        if (_winEventHook == nint.Zero)
-        {
-            Trace.TraceWarning($"GVAKey: SetWinEventHook(EVENT_SYSTEM_FOREGROUND) failed with Win32 error {Marshal.GetLastWin32Error()}.");
-        }
-
-        SyncModifiersFromOs();
-        HandleForegroundChanged(NativeMethods.GetForegroundWindow());
+        return _startedOk;
     }
 
-    public void SetMode(InputMode mode, bool notify = true)
+    private void HookThreadMain()
     {
-        _excludedOverride = false;
-        _coordinator.SetMode(mode);
-        if (notify)
-            ModeChanged?.Invoke(mode);
-    }
-
-    public void CycleMode()
-    {
-        if (_excludedOverride)
+        try
         {
-            _excludedOverride = false;
-            _coordinator.SetMode(InputMode.English);
+            var dispatcher = Dispatcher.CurrentDispatcher;
+            _hookDispatcher = dispatcher;
+            dispatcher.BeginInvoke(InstallHooks);
+            Dispatcher.Run();
         }
-
-        var next = _coordinator.CycleMode();
-        ModeChanged?.Invoke(next);
+        catch (Exception ex)
+        {
+            _startError ??= ex.Message;
+            Trace.TraceError($"GVAKey: hook thread failed: {ex}");
+                        _started.Set();
+        }
     }
 
-    public void RefreshForegroundExclusion()
+    private void InstallHooks()
+    {
+        try
+        {
+            using var process = Process.GetCurrentProcess();
+            using var module = process.MainModule;
+            nint modHandle = NativeMethods.GetModuleHandle(module?.ModuleName);
+
+            _kbHook = NativeMethods.SetWindowsHookEx(NativeMethods.WH_KEYBOARD_LL, _kbProc, modHandle, 0);
+            if (_kbHook == nint.Zero)
+            {
+                int error = Marshal.GetLastWin32Error();
+                _startError = $"SetWindowsHookEx(WH_KEYBOARD_LL) thất bại (Win32 error {error}).";
+                Trace.TraceError("GVAKey: " + _startError);
+                return;
+            }
+
+            _mouseHook = NativeMethods.SetWindowsHookEx(NativeMethods.WH_MOUSE_LL, _mouseProc, modHandle, 0);
+            if (_mouseHook == nint.Zero)
+            {
+                Trace.TraceWarning($"GVAKey: SetWindowsHookEx(WH_MOUSE_LL) failed with Win32 error {Marshal.GetLastWin32Error()}.");
+            }
+
+            _winEventHook = NativeMethods.SetWinEventHook(
+                NativeMethods.EVENT_SYSTEM_FOREGROUND,
+                NativeMethods.EVENT_SYSTEM_FOREGROUND,
+                nint.Zero,
+                _winEventProc,
+                0,
+                0,
+                NativeMethods.WINEVENT_OUTOFCONTEXT);
+
+            if (_winEventHook == nint.Zero)
+            {
+                Trace.TraceWarning($"GVAKey: SetWinEventHook(EVENT_SYSTEM_FOREGROUND) failed with Win32 error {Marshal.GetLastWin32Error()}.");
+            }
+
+            SyncModifiersFromOs();
+            HandleForegroundChanged(NativeMethods.GetForegroundWindow());
+            _startedOk = true;
+        }
+        catch (Exception ex)
+        {
+            _startError = ex.Message;
+            Trace.TraceError($"GVAKey: hook installation failed: {ex}");
+        }
+        finally
+        {
+            _started.Set();
+        }
+    }
+
+    private void RunOnHookThread(Action action)
     {
         if (_disposed)
             return;
 
-        _lastForegroundHwnd = nint.Zero;
-        _lastKeystrokeHwnd = nint.Zero;
-        HandleForegroundChanged(NativeMethods.GetForegroundWindow());
+        var dispatcher = _hookDispatcher;
+        if (dispatcher is null)
+            return;
+
+        if (dispatcher.CheckAccess())
+        {
+            action();
+            return;
+        }
+
+        try
+        {
+            dispatcher.Invoke(action);
+        }
+        catch (OperationCanceledException)
+        {
+            // Hook dispatcher is shutting down.
+        }
+        catch (InvalidOperationException)
+        {
+            // Hook dispatcher already shut down.
+        }
     }
+
+    public void SetMode(InputMode mode, bool notify = true)
+    {
+        RunOnHookThread(() =>
+        {
+            _excludedOverride = false;
+            _coordinator.SetMode(mode);
+            if (notify)
+                ModeChanged?.Invoke(mode);
+        });
+    }
+
+    public void CycleMode()
+    {
+        RunOnHookThread(() =>
+        {
+            if (_excludedOverride)
+            {
+                _excludedOverride = false;
+                _coordinator.SetMode(InputMode.English);
+            }
+
+            var next = _coordinator.CycleMode();
+            ModeChanged?.Invoke(next);
+        });
+    }
+
+    public void RefreshForegroundExclusion()
+    {
+        RunOnHookThread(() =>
+        {
+            _lastForegroundHwnd = nint.Zero;
+            _lastKeystrokeHwnd = nint.Zero;
+            HandleForegroundChanged(NativeMethods.GetForegroundWindow());
+        });
+    }
+
+    public void ResetWord() => RunOnHookThread(() => _coordinator.ResetWord());
 
     public void SendCharacterDirect(string text)
     {
-        _coordinator.ResetWord();
-        NativeMethods.SendBackspacesAndUnicode(0, text);
+        RunOnHookThread(() =>
+        {
+            _coordinator.ResetWord();
+            NativeMethods.SendBackspacesAndUnicode(0, text);
+        });
     }
 
     private void WinEventCallback(
@@ -512,12 +627,8 @@ public sealed class KeyboardHookService : IDisposable
         }
     }
 
-    public void Dispose()
+    private void UninstallHooks()
     {
-        if (_disposed)
-            return;
-        _disposed = true;
-
         if (_winEventHook != nint.Zero)
         {
             NativeMethods.UnhookWinEvent(_winEventHook);
@@ -533,5 +644,41 @@ public sealed class KeyboardHookService : IDisposable
             NativeMethods.UnhookWindowsHookEx(_mouseHook);
             _mouseHook = nint.Zero;
         }
+    }
+
+    public void Dispose()
+    {
+        if (_disposed)
+            return;
+        _disposed = true;
+
+        var dispatcher = _hookDispatcher;
+        var thread = _hookThread;
+
+        if (dispatcher is not null)
+        {
+            try
+            {
+                dispatcher.Invoke(() =>
+                {
+                    UninstallHooks();
+                    Dispatcher.CurrentDispatcher.InvokeShutdown();
+                });
+            }
+            catch (OperationCanceledException)
+            {
+            }
+            catch (InvalidOperationException)
+            {
+            }
+        }
+
+        if (thread is not null && thread.IsAlive && thread != Thread.CurrentThread)
+            thread.Join(1500);
+
+        _hookThread = null;
+        _hookDispatcher = null;
+        if (thread is null || !thread.IsAlive)
+            _started.Dispose();
     }
 }

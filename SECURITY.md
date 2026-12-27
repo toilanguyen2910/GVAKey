@@ -4,7 +4,8 @@
 
 | Version | Supported |
 | :--- | :---: |
-| `1.0.x` | Yes |
+| `1.1.x` | Yes |
+| `< 1.1` | No |
 
 ## Reporting a Vulnerability
 
@@ -26,3 +27,4 @@ Because GVAKey is a Windows typing utility, it installs a low-level keyboard hoo
 
 - **Zero keystroke logging:** Keystrokes are processed purely in a transient in-memory word buffer and cleared immediately on word boundaries, shortcuts, mouse clicks, and window switches.
 - **Zero network / telemetry:** GVAKey makes no outbound network requests and stores only user preferences/macros locally in `%AppData%\GVAKey\settings.json` (or beside the `.exe` when `portable.flag` is present).
+- **Clipboard use:** only when you press `Ctrl + Alt + D`, GVAKey briefly writes a random sentinel, sends `Ctrl + C` to copy the highlighted text, then restores the previous clipboard (common text, rich text, HTML, image and file formats) without saving it to disk.

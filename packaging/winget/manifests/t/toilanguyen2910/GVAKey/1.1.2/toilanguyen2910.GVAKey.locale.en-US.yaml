@@ -1,0 +1,34 @@
+# Created with GVAKey release packaging
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+
+PackageIdentifier: toilanguyen2910.GVAKey
+PackageVersion: 1.1.2
+PackageLocale: en-US
+Publisher: toilanguyen2910
+PublisherUrl: https://github.com/toilanguyen2910
+PublisherSupportUrl: https://github.com/toilanguyen2910/GVAKey/issues
+Author: toilanguyen2910
+PackageName: GVAKey
+PackageUrl: https://github.com/toilanguyen2910/GVAKey
+License: MIT
+LicenseUrl: https://github.com/toilanguyen2910/GVAKey/blob/main/LICENSE
+Copyright: Copyright (c) 2026 toilanguyen2910
+ShortDescription: Lightweight native Windows 3-in-1 keyboard utility (German, Vietnamese, English) on US QWERTY.
+Description: |-
+  GVAKey combines German (Smart Telex-DE, US-Safe German Keymap, Viet-Telex DE, global Right Alt chords), Vietnamese (Telex and VNI with live mid-word English auto-restore), and English typing inside a single native Windows keyboard hook. Includes an offline Goethe A1-B2 der/die/das noun dictionary with Windows TTS pronunciation, editable German macros, a non-activating floating character bar (including §), and customizable Braun-inspired wallpapers.
+Moniker: gvakey
+Tags:
+- german
+- vietnamese
+- keyboard
+- input-method
+- umlaut
+- telex
+- unikey
+- windows
+- utility
+ReleaseNotes: |-
+  v1.1.2 patch release (1,741 automated unit tests): restores typed English words on word boundary with a curated 566-word list (password, different, error, message, pass, miss, off, as, was...), keeps valid standalone Vietnamese Telex syllables Vietnamese, expands word-boundary characters for symbols and digits (VNI digits exempt), moves the low-level keyboard hook to a dedicated background thread with a startup error dialog, backs up and restores all common clipboard formats for the Quick Lookup capture, fixes macro list thread safety, removes the unused UiLanguage setting, and adds GitHub Actions CI.
+ReleaseNotesUrl: https://github.com/toilanguyen2910/GVAKey/releases/tag/v1.1.2
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

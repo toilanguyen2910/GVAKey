@@ -68,23 +68,24 @@ Typing German (`ä, ö, ü, ß`) on Windows with a US keyboard usually forces un
 
 - **Unified 3-in-1 Engine (`DE / VI / EN`)**
   - Switch with `Ctrl + Shift` (release-triggered so `Ctrl + Shift + T/C/Esc` never collide), `Alt + Z`, `Ctrl + Alt + G`, or clicking the dynamic system tray badge.
-  - Single-hook architecture (`WH_KEYBOARD_LL` + `LLKHF_INJECTED` guard + batched `SendInput`).
+  - Single-hook architecture (`WH_KEYBOARD_LL` + `LLKHF_INJECTED` guard + batched `SendInput`) running on a dedicated hook thread, so WPF UI work never delays typing. If Windows refuses to install the hook, GVAKey shows a clear error dialog instead of failing silently.
 - **German (`DE`) — Three Zero-Memorization Presets**
-  - **Smart Telex-DE (default):** `ae → ä`, `oe → ö`, `ue → ü`, `sz → ß` (`SZ → ẞ`). Automatically protects German diphthongs, hiatus exceptions, and Duden §25 `sz` boundaries (`neue`, `Feuer`, `bauen`, `Mauer`, `Pause`, `bequem`, `Quelle`, `aktuell`, `Poet`, `Poesie`, `Wasser`, `müssen`, `dass`, `Szene`, `Disziplin`). Repeat-key undo (`aee → ae`, `szz → sz`). Optional `ss → ß` toggle (OFF by default).
+  - **Smart Telex-DE (default):** `ae → ä`, `oe → ö`, `ue → ü`, `sz → ß` (`SZ → ẞ`). Automatically protects German diphthongs, hiatus exceptions, and Duden §25 `sz` boundaries (`neue`, `Feuer`, `bauen`, `Mauer`, `Pause`, `bequem`, `Quelle`, `aktuell`, `Poet`, `Poesie`, `Wasser`, `müssen`, `dass`, `Szene`, `Disziplin`). Repeat-key undo (`aee → ae`, `szz → sz`). Optional `ss → ß` toggle (OFF by default — when ON it also rewrites `Wasser → Waßer`, `müssen → müßen`, `dass → daß`, so keep it off unless you intentionally type `ss` for `ß`).
   - **German Keymap (US-Safe):** `[ ; ' - → ü ö ä ß` (`Shift` for `Ü Ö Ä ẞ`), keeps `Y`/`Z` in US positions (QWERTZ swap optional). Hold `Right Alt` on `[ ; ' -` to emit raw US punctuation (`E-Mail`, `U-Bahn`, quotes).
   - **Viet-Telex DE:** `aw → ä`, `ow → ö`, `uw → ü`, `sz → ß` for Vietnamese Telex muscle memory.
   - **Global `Right Alt` quick chords** work across all 3 modes (`DE / VI / EN`).
 - **Vietnamese (`VI`) — Built-in Daily Replacement for UniKey/EVKey**
   - Full **Telex** (including standalone `w → ư` with `ww → w` undo, `uơ` / `ươ` smart upgrades, and bracket shortcut undo) and **VNI** parity with UniKey/EVKey.
   - Modern (`hoà, thuý`) vs traditional (`hòa, thúy`) tone placement toggle with live backspace tone repositioning.
-  - Smart English-word auto-restore on Space covering **200+ common English words** (`with`, `word`, `window`, `server`, `class`, `github`, `focus`, `delete`, etc.).
+  - Smart English-word auto-restore on Space: non-Vietnamese keystroke sequences restore to raw ASCII, plus a curated **566-word English list** for common words and for words where Telex would drop a doubled letter or add a tone (`with`, `word`, `window`, `server`, `class`, `github`, `focus`, `delete`, `password`, `different`, `error`, `message`, `as`, `was`, …).
+  - Vietnamese-first rule: a keystroke sequence that is also a common standalone Vietnamese Telex syllable stays Vietnamese even if it spells an English word (`test → tét`, `six → sĩ`, `this → thí`, `there → thể`, `these → thế`, `too → tô`, `rest → rét`). Toggleable in Settings.
 - **Offline German Learning Utilities**
-  - **Quick `der / die / das` Lookup Popup (`Ctrl + Alt + D`):** captures selected text (restores clipboard cleanly) or opens an instant search bar backed by **918 curated Goethe A1–B2 nouns** with plural forms, Vietnamese + English meanings, and German example sentences. Supports ASCII fallback (`Strasse` / `strase` → `Straße`).
+  - **Quick `der / die / das` Lookup Popup (`Ctrl + Alt + D`):** captures selected text — backing up and restoring every common clipboard format (text, rich text, HTML, images, copied files), even when the clipboard already holds an image or file — or opens an instant search bar backed by **918 curated Goethe A1–B2 nouns** with plural forms, Vietnamese + English meanings, and German example sentences. Supports ASCII fallback (`Strasse` / `strase` → `Straße`).
   - **Offline German TTS:** one-click pronunciation via Windows SAPI (`de-DE` voice pack when installed).
   - **Editable Macros (Gõ tắt):** expands triggers on word boundary before English auto-restore (`mfg`, `lg`, `zB`, `dh`, `vdiv`, `ggf`, `bzw`, `usw` — collision-free defaults).
   - **Floating Character Bar (`Ctrl + Alt + K`):** non-activating (`WS_EX_NOACTIVATE`) keycap strip (`ä ö ü Ä Ö Ü ß ẞ € „ “ §`) that injects straight into the active app without stealing focus.
 - **Ergonomics & Appearance**
-  - **Braun / Dieter Rams Graphite UI** with 3 built-in 16:9 wallpapers (`Braun Studio`, `Berlin Dusk`, `Typist Rain`), `Pure Graphite`, and custom image import (`PNG / JPG / WEBP`) with live **Scrim Opacity (30%–95%)** and **Blur (0–24 px)** sliders.
+  - **Braun / Dieter Rams Graphite UI** with 3 built-in 16:9 wallpapers (`Braun Studio`, `Berlin Dusk`, `Typist Rain`), `Pure Graphite`, and custom image import (`PNG / JPG / BMP`) with live **Scrim Opacity (30%–95%)** and **Blur (0–24 px)** sliders.
   - Per-app smart exclusion (`Code.exe`, `WindowsTerminal.exe`, `cmd.exe`, `powershell.exe`, `devenv.exe` auto-switch to `EN` and restore on leave).
   - Runs as standard user (`asInvoker`, no UAC prompt) with optional `HKCU\...\Run` startup and a one-click **Restart as Administrator** button for elevated terminals.
   - Portable config support: create an empty `portable.flag` beside `GVAKey.exe` to store `settings.json` locally instead of `%AppData%\GVAKey\`.
@@ -106,14 +107,14 @@ Typing German (`ä, ö, ü, ß`) on Windows with a US keyboard usually forces un
 
 ## Download · Tải về
 
-Get the latest Windows x64 binaries from [GitHub Releases (v1.1.1)](https://github.com/toilanguyen2910/GVAKey/releases/tag/v1.1.1) — or [try Smart Telex-DE in your browser first](https://toilanguyen2910.github.io/GVAKey/):
+Get the latest Windows x64 binaries from [GitHub Releases (v1.1.2)](https://github.com/toilanguyen2910/GVAKey/releases/tag/v1.1.2) — or [try Smart Telex-DE in your browser first](https://toilanguyen2910.github.io/GVAKey/):
 
 | Edition | Size | Best for / Phù hợp cho |
 | :--- | :---: | :--- |
-| **`GVAKey-win-x64-portable.exe`** | ~1.88 MB | Lightweight single file if [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) is already installed |
+| **`GVAKey-win-x64-portable.exe`** | ~1.89 MB | Lightweight single file if [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) is already installed |
 | **`GVAKey-win-x64-standalone.exe`** | ~167 MB | Self-contained single file — runs on any Windows 10/11 PC with zero extra installs *(khuyên dùng nếu máy chưa có .NET 10)* |
 
-> **WinGet packaging:** Validated Windows Package Manager (`winget` 1.6.0) manifests for `1.1.1` are maintained in [`packaging/winget/`](packaging/winget/SUBMIT_WINGET.md) for submission to `microsoft/winget-pkgs`.
+> **WinGet packaging:** Validated Windows Package Manager (`winget` 1.6.0) manifests for `1.1.2` are maintained in [`packaging/winget/`](packaging/winget/SUBMIT_WINGET.md) for submission to `microsoft/winget-pkgs`.
 
 ### Windows SmartScreen Notice · Lưu ý cảnh báo SmartScreen
 
@@ -124,12 +125,12 @@ Because GVAKey is a free, open-source indie `.exe` distributed without a paid co
 
 ### Verify SHA-256 & VirusTotal · Kiểm tra mã băm SHA-256
 
-Official `v1.1.1` checksums (also published in [`SHA256SUMS.txt`](https://github.com/toilanguyen2910/GVAKey/releases/download/v1.1.1/SHA256SUMS.txt)):
+Official `v1.1.2` checksums (also published in [`SHA256SUMS.txt`](https://github.com/toilanguyen2910/GVAKey/releases/download/v1.1.2/SHA256SUMS.txt)):
 
 | File | SHA-256 | VirusTotal |
 | :--- | :--- | :--- |
-| `GVAKey-win-x64-portable.exe` | `319B8529705FAE54B5A9F64A6907C47FF8442D576EB092221244F18F6B23BDBE` | [Inspect hash on VirusTotal](https://www.virustotal.com/gui/file/319b8529705fae54b5a9f64a6907c47ff8442d576eb092221244f18f6b23bdbe) |
-| `GVAKey-win-x64-standalone.exe` | `F5F41412BEF01E579626EA179C72D66874D26890646ACC57EA8F18B74C94CCA1` | [Inspect hash on VirusTotal](https://www.virustotal.com/gui/file/f5f41412bef01e579626ea179c72d66874d26890646acc57ea8f18b74c94cca1) |
+| `GVAKey-win-x64-portable.exe` | `6F60DB96CF7E8888F4A8B8A35DAF0178C10F1B8DBA6585438E167913A2934687` | [Inspect hash on VirusTotal](https://www.virustotal.com/gui/file/6f60db96cf7e8888f4a8b8a35daf0178c10f1b8dba6585438e167913a2934687) |
+| `GVAKey-win-x64-standalone.exe` | `86B45E2A0620A5CC023AD5797889459A9FAFA460CC59D3626995203EF3EF1C47` | [Inspect hash on VirusTotal](https://www.virustotal.com/gui/file/86b45e2a0620a5cc023ad5797889459a9fafa460cc59d3626995203ef3ef1c47) |
 
 *Note: VirusTotal links above look up each release binary by its exact SHA-256 hash. If a binary has not yet been indexed on VirusTotal, you can upload your downloaded `.exe` directly at [virustotal.com](https://www.virustotal.com/) to run a fresh multi-engine scan yourself.*
 
@@ -137,10 +138,10 @@ Verify locally in PowerShell before launching:
 
 ```powershell
 Get-FileHash .\GVAKey-win-x64-portable.exe -Algorithm SHA256
-# Expected: 319B8529705FAE54B5A9F64A6907C47FF8442D576EB092221244F18F6B23BDBE
+# Expected: 6F60DB96CF7E8888F4A8B8A35DAF0178C10F1B8DBA6585438E167913A2934687
 
 Get-FileHash .\GVAKey-win-x64-standalone.exe -Algorithm SHA256
-# Expected: F5F41412BEF01E579626EA179C72D66874D26890646ACC57EA8F18B74C94CCA1
+# Expected: 86B45E2A0620A5CC023AD5797889459A9FAFA460CC59D3626995203EF3EF1C47
 ```
 
 ---
@@ -153,9 +154,9 @@ Requirements: Windows 10/11 (x64) and **.NET 10 SDK**.
 git clone https://github.com/toilanguyen2910/GVAKey.git
 cd GVAKey
 
-# Run unit tests (1,653 tests covering German Smart Telex-DE + Duden §25 sz guards,
-# Vietnamese Telex/VNI parity with UniKey/EVKey, 200+ English auto-restore words,
-# macros, dictionary, and atomic settings)
+# Run unit tests (1,741 tests covering German Smart Telex-DE + Duden §25 sz guards,
+# Vietnamese Telex/VNI parity with UniKey/EVKey, 566-word English auto-restore list,
+# word-boundary rules, macros, dictionary, and atomic settings)
 dotnet test GVAKey.sln -c Release
 
 # Publish portable single-file exe (~requires .NET 10 Desktop Runtime)
@@ -176,14 +177,15 @@ dotnet publish src/GVAKey.App/GVAKey.App.csproj -c Release -r win-x64 `
 ```text
 GVAKey/
 ├── .github/
-│   └── ISSUE_TEMPLATE/     # Bug report & feature/dictionary request templates
+│   ├── ISSUE_TEMPLATE/     # Bug report & feature/dictionary request templates
+│   └── workflows/ci.yml    # CI: build the whole solution + run the xUnit suite on push/PR
 ├── src/
-│   ├── GVAKey.Core/        # Pure C# DE/VI engines, macro coordinator, offline JSON dictionary, settings store
-│   └── GVAKey.App/         # Native WPF UI, Win32 WH_KEYBOARD_LL/SendInput hook, tray, OSD, TTS, wallpapers
+│   ├── GVAKey.Core/        # Pure C# DE/VI engines, macro coordinator, offline JSON dictionary, English word list, settings store
+│   └── GVAKey.App/         # Native WPF UI, dedicated-thread Win32 WH_KEYBOARD_LL/SendInput hook, tray, OSD, TTS, wallpapers
 ├── tests/
-│   └── GVAKey.Core.Tests/  # xUnit suite (1,653 tests: DE/VI parity, Duden §25 sz guards, live EN auto-restore, macros, dictionary, atomic settings)
+│   └── GVAKey.Core.Tests/  # xUnit suite (1,741 tests: DE/VI parity, Duden §25 sz guards, EN auto-restore, boundary rules, macros, dictionary, atomic settings)
 ├── packaging/
-│   └── winget/             # Validated winget 1.6.0 manifests (1.0.0, 1.1.0 & 1.1.1) & submission guide
+│   └── winget/             # Validated winget 1.6.0 manifests (1.0.0, 1.1.0, 1.1.1 & 1.1.2) & submission guide
 ├── docs/
 │   ├── index.html          # GitHub Pages landing page & live browser Smart Telex-DE demo
 │   ├── robots.txt          # Search engine crawl rules for GitHub Pages
@@ -198,6 +200,15 @@ GVAKey/
 │   └── screenshots/        # Real WPF screenshots
 └── SECURITY.md             # Security policy & responsible disclosure guide
 ```
+
+---
+
+## Good to Know · Lưu ý
+
+- GVAKey maps physical keys as **US QWERTY**. Keep the Windows keyboard layout on US while typing.
+- Vietnamese-first: valid Vietnamese Telex syllables stay Vietnamese in `VI` mode (see above). Turn off **Tự khôi phục từ tiếng Anh** if you want pure Telex with no English restore.
+- Injected keystrokes (on-screen keyboard, remote tools, other macro apps) are ignored on purpose to prevent recursion. GVAKey must run at the same or a higher integrity level as the target app — use **Chạy lại với quyền Admin** for elevated windows.
+- Clipboard backup is best-effort for exotic custom clipboard formats. Text, rich text, HTML, images and copied files are preserved; a format that cannot be cloned is skipped.
 
 ---
 

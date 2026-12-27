@@ -11,7 +11,11 @@ using GVAKey.Core.Models;
 using GVAKey.Core.Services;
 using Application = System.Windows.Application;
 using Clipboard = System.Windows.Clipboard;
+using DataFormats = System.Windows.DataFormats;
 using DataObject = System.Windows.DataObject;
+using MessageBox = System.Windows.MessageBox;
+using MessageBoxButton = System.Windows.MessageBoxButton;
+using MessageBoxImage = System.Windows.MessageBoxImage;
 
 namespace GVAKey.App;
 
@@ -146,10 +150,20 @@ public partial class App : Application
         _tray.ExitRequested += () => Dispatcher.BeginInvoke(ExitApplication);
 
         _tray.UpdateMode(_settings.ActiveMode);
-        _hook.Start();
+        bool hookStarted = _hook.Start();
 
         if (!_settings.StartMinimizedToTray)
             ShowMainWindow();
+
+        if (!hookStarted)
+        {
+            ShowMainWindow();
+            MessageBox.Show(
+                $"GVAKey không cài được bộ gõ bàn phím toàn cục.\n\n{_hook.StartError ?? "Lỗi không xác định."}\n\nỨng dụng vẫn chạy, nhưng bộ gõ và phím tắt sẽ không hoạt động. Hãy thử mở lại ứng dụng hoặc bấm \"Chạy lại với quyền Admin\".",
+                "GVAKey — Lỗi bàn phím",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
     }
 
     protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
@@ -286,37 +300,23 @@ public partial class App : Application
 
         _quickLookupCapturing = true;
         string captured = string.Empty;
-        bool hasText = false;
-        string previousText = string.Empty;
+        DataObject? clipboardBackup = null;
         bool sentinelWritten = false;
 
         try
         {
             try
             {
-                hasText = Clipboard.ContainsText();
-                bool hasNonText =
-                    Clipboard.ContainsImage() ||
-                    Clipboard.ContainsFileDropList() ||
-                    Clipboard.ContainsAudio();
-
-                if (!hasNonText && !hasText)
+                // Back up common clipboard formats (text, rich text, HTML, images, files) so the
+                // temporary sentinel + Ctrl+C never destroys what the user already had.
+                if (!TryCaptureClipboardBackup(out clipboardBackup, out bool skipCapture) || skipCapture)
                 {
-                    var existingObj = Clipboard.GetDataObject();
-                    var formats = existingObj?.GetFormats();
-                    if (formats is { Length: > 0 })
-                        hasNonText = true;
-                }
-
-                // Preserve non-text clipboard items (images, Explorer files, etc.) without overwriting.
-                if (hasNonText)
-                {
+                    // Clipboard locked or holds only unsupported custom formats — leave it untouched.
                     if (!_isShuttingDown)
                         _quickLookup.OpenWithQuery(string.Empty);
                     return;
                 }
 
-                previousText = hasText ? Clipboard.GetText() : string.Empty;
                 string sentinel = $"__GVAKEY_SENTINEL_{Guid.NewGuid():N}__";
                 SetClipboardTextNoHistory(sentinel);
                 sentinelWritten = true;
@@ -338,25 +338,7 @@ public partial class App : Application
             finally
             {
                 if (sentinelWritten)
-                {
-                    for (int attempt = 0; attempt < 4; attempt++)
-                    {
-                        try
-                        {
-                            if (hasText)
-                                SetClipboardTextNoHistory(previousText);
-                            else
-                                Clipboard.Clear();
-                            break;
-                        }
-                        catch (ExternalException)
-                        {
-                            if (attempt == 3)
-                                break;
-                            await Task.Delay(25);
-                        }
-                    }
-                }
+                    RestoreClipboard(clipboardBackup);
             }
 
             if (!_isShuttingDown)
@@ -365,6 +347,120 @@ public partial class App : Application
         finally
         {
             _quickLookupCapturing = false;
+        }
+    }
+
+    private static readonly string[] ClipboardBackupFormats =
+    [
+        DataFormats.UnicodeText,
+        DataFormats.Text,
+        DataFormats.Rtf,
+        DataFormats.Html,
+        DataFormats.FileDrop,
+        DataFormats.Bitmap,
+        DataFormats.Dib,
+        "PNG"
+    ];
+
+    /// <summary>
+    /// Copies clipboard data into an in-memory DataObject. Returns false when the clipboard cannot
+    /// be read (so the caller leaves it untouched). Sets <paramref name="skipCapture"/> when the
+    /// clipboard only holds formats outside the supported backup set, so they are not wiped.
+    /// </summary>
+    private static bool TryCaptureClipboardBackup(out DataObject? backup, out bool skipCapture)
+    {
+        backup = null;
+        skipCapture = false;
+        try
+        {
+            var current = Clipboard.GetDataObject();
+            if (current is null || current.GetFormats(autoConvert: false).Length == 0)
+                return true; // Empty clipboard: safe to restore by clearing.
+
+            var captured = new DataObject();
+            foreach (string format in ClipboardBackupFormats)
+            {
+                try
+                {
+                    if (!current.GetDataPresent(format, autoConvert: false))
+                        continue;
+
+                    object? data = current.GetData(format, autoConvert: false);
+                    if (data is not null)
+                        captured.SetData(format, data, autoConvert: false);
+                }
+                catch (Exception ex) when (ex is ExternalException or NotSupportedException or InvalidOperationException or ArgumentException or COMException)
+                {
+                    // One format could not be cloned — keep the other formats.
+                }
+            }
+
+            if (captured.GetFormats(autoConvert: false).Length == 0)
+            {
+                skipCapture = true;
+                return true;
+            }
+
+            backup = captured;
+            return true;
+        }
+        catch (Exception ex) when (ex is ExternalException or COMException or InvalidOperationException)
+        {
+            return false;
+        }
+    }
+
+    private static void RestoreClipboard(DataObject? backup)
+    {
+        if (backup is null)
+        {
+            for (int attempt = 0; attempt < 4; attempt++)
+            {
+                try
+                {
+                    Clipboard.Clear();
+                    return;
+                }
+                catch (Exception ex) when (ex is ExternalException or COMException)
+                {
+                    if (attempt == 3)
+                        return;
+                    Thread.Sleep(25);
+                }
+            }
+            return;
+        }
+
+        for (int attempt = 0; attempt < 4; attempt++)
+        {
+            try
+            {
+                Clipboard.SetDataObject(backup, copy: true);
+                return;
+            }
+            catch (Exception ex) when (ex is ExternalException or COMException)
+            {
+                if (attempt == 3)
+                    break;
+                Thread.Sleep(25);
+            }
+            catch (Exception ex) when (ex is ArgumentException or NotSupportedException or InvalidOperationException)
+            {
+                break;
+            }
+        }
+
+        // Full restore failed — at least put the plain text back.
+        try
+        {
+            if (backup.GetDataPresent(DataFormats.UnicodeText, autoConvert: false) &&
+                backup.GetData(DataFormats.UnicodeText, autoConvert: false) is string text)
+            {
+                SetClipboardTextNoHistory(text);
+            }
+        }
+        catch (Exception ex) when (ex is ExternalException or COMException or InvalidOperationException or NotSupportedException)
+        {
         }
     }
 
@@ -460,8 +556,7 @@ public partial class App : Application
                 GermanLayout = GermanLayoutMode.SmartTelex,
                 SelectedWallpaper = "01-braun-studio",
                 WallpaperScrimOpacity = 0.72,
-                WallpaperBlurRadius = 2.0,
-                UiLanguage = "vi"
+                WallpaperBlurRadius = 2.0
             };
             _dictionary = new GermanDictionaryService();
             _tts = new TtsService();

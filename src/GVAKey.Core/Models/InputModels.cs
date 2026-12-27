@@ -80,8 +80,6 @@ public sealed class GvaSettings
     public bool RunAtStartup { get; set; }
     public bool StartMinimizedToTray { get; set; }
 
-    public string UiLanguage { get; set; } = "vi";
-
     public string SelectedWallpaper { get; set; } = "01-braun-studio";
     public string CustomWallpaperPath { get; set; } = string.Empty;
     public double WallpaperScrimOpacity { get; set; } = 0.78;
