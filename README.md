@@ -115,7 +115,7 @@ Get the latest Windows x64 binaries from [GitHub Releases (v1.1.5)](https://gith
 
 | Edition | Size | Best for / Phù hợp cho |
 | :--- | :---: | :--- |
-| **`GVAKey-win-x64-portable.exe`** | ~1.92 MB | Lightweight single file if [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) is already installed |
+| **`GVAKey-win-x64-portable.exe`** | ~1.93 MB | Lightweight single file if [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) is already installed |
 | **`GVAKey-win-x64-standalone.exe`** | ~167 MB | Self-contained single file — runs on any Windows 10/11 PC with zero extra installs *(khuyên dùng nếu máy chưa có .NET 10)* |
 
 > **WinGet packaging:** Validated Windows Package Manager (`winget` 1.6.0) manifests for `1.1.4` are maintained in [`packaging/winget/`](packaging/winget/SUBMIT_WINGET.md) for submission to `microsoft/winget-pkgs`.
@@ -133,8 +133,8 @@ Official `v1.1.5` checksums (also published in [`SHA256SUMS.txt`](https://github
 
 | File | SHA-256 | VirusTotal |
 | :--- | :--- | :--- |
-| `GVAKey-win-x64-portable.exe` | `7A154B4CA024F3BB5938C9E08F9DF1BA7F09DEB9DD976817502BB7364D47E1CE` | [Inspect hash on VirusTotal](https://www.virustotal.com/gui/file/7a154b4ca024f3bb5938c9e08f9df1ba7f09deb9dd976817502bb7364d47e1ce) |
-| `GVAKey-win-x64-standalone.exe` | `DC1103D0B7B6EB54405C3BA02D5C61CAF050D8359AB32EDAB4A4C74C01354B79` | [Inspect hash on VirusTotal](https://www.virustotal.com/gui/file/dc1103d0b7b6eb54405c3ba02d5c61caf050d8359ab32edab4a4c74c01354b79) |
+| `GVAKey-win-x64-portable.exe` | `1B55F8CABC282123FE1BA25247C4C785B44DB1B97077E6E6B5C84713BCB24BCD` | [Inspect hash on VirusTotal](https://www.virustotal.com/gui/file/1b55f8cabc282123fe1ba25247c4c785b44db1b97077e6e6b5c84713bcb24bcd) |
+| `GVAKey-win-x64-standalone.exe` | `8B7483E53743720BCA43F79897FD58267D726BC5C991085D2604DACB1FB53017` | [Inspect hash on VirusTotal](https://www.virustotal.com/gui/file/8b7483e53743720bca43f79897fd58267d726bc5c991085d2604dacb1fb53017) |
 
 *Note: VirusTotal links above look up each release binary by its exact SHA-256 hash. If a binary has not yet been indexed on VirusTotal, you can upload your downloaded `.exe` directly at [virustotal.com](https://www.virustotal.com/) to run a fresh multi-engine scan yourself.*
 
@@ -142,10 +142,10 @@ Verify locally in PowerShell before launching:
 
 ```powershell
 Get-FileHash .\GVAKey-win-x64-portable.exe -Algorithm SHA256
-# Expected: 7A154B4CA024F3BB5938C9E08F9DF1BA7F09DEB9DD976817502BB7364D47E1CE
+# Expected: 1B55F8CABC282123FE1BA25247C4C785B44DB1B97077E6E6B5C84713BCB24BCD
 
 Get-FileHash .\GVAKey-win-x64-standalone.exe -Algorithm SHA256
-# Expected: DC1103D0B7B6EB54405C3BA02D5C61CAF050D8359AB32EDAB4A4C74C01354B79
+# Expected: 8B7483E53743720BCA43F79897FD58267D726BC5C991085D2604DACB1FB53017
 ```
 
 ---
