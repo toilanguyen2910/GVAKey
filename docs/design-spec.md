@@ -4,7 +4,7 @@
 **Target Platform:** Windows 10 / 11 (x64)  
 **Workspace Path:** `d:\THU LAT VAT VOI KN\GVAKey\`  
 **GitHub Target (after local verification & confirmation):** `toilanguyen2910/GVAKey` (MIT License)  
-**Status:** Updated to match the as-built v1.1.4 code (EVKey/UniKey conflict detector banner, toggleable background update checks, plural & dative-plural German dictionary lookup, SHA-256 self-updater, dedicated hook thread, clipboard backup, curated English restore list, CI/Release workflows).
+**Status:** Updated to match the as-built v1.1.5 code (EVKey/UniKey conflict detector banner, toggleable background update checks, plural & dative-plural German dictionary lookup, SHA-256 self-updater, dedicated hook thread, clipboard backup, curated English restore list, CI/Release workflows).
 
 ---
 
