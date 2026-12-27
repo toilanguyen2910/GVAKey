@@ -166,7 +166,7 @@ Supports 3 selectable presets (1-click switch + live keycap diagram):
   │   └── GVAKey.Core.Tests/        # Exhaustive xUnit tests for DE edge cases, VI Telex/VNI, macros, dictionary
   ├── assets/                       # Logo SVG/PNG/ICO, 3 wallpapers, GitHub banner, real app screenshots
   ├── .github/workflows/ci.yml      # CI: build solution + run xUnit suite on push/PR
-  ├── docs/github-actions-release.yml # Ready-to-enable release workflow (tag -> GitHub Release)
+  ├── .github/workflows/release.yml # Auto-release workflow (v* tag -> build, test, SHA256SUMS.txt, GitHub Release)
   ├── LICENSE                       # MIT
   └── README.md                     # Bilingual English + Vietnamese documentation
   ```

@@ -1,0 +1,226 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]*.[0-9]*.[0-9]*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build, test & package (win-x64)
+    runs-on: windows-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify tag matches project version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:TAG_NAME -notmatch '^v(\d+\.\d+\.\d+)(?:-[0-9A-Za-z.-]+)?$') {
+            throw "Tag '$($env:TAG_NAME)' must follow semantic versioning like v1.1.4 or v1.1.4-rc.1."
+          }
+          $tagBase = $Matches[1]
+
+          [xml]$csproj = Get-Content 'src/GVAKey.App/GVAKey.App.csproj'
+          $csprojVer = ($csproj.Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1).Trim()
+          if ($csprojVer -ne $tagBase) {
+            throw "Version mismatch: tag is '$($env:TAG_NAME)' (base $tagBase) but src/GVAKey.App/GVAKey.App.csproj has <Version>$csprojVer</Version>. Bump the version before tagging so the in-app updater stays in sync."
+          }
+
+          [xml]$manifest = Get-Content 'src/GVAKey.App/app.manifest'
+          $manifestVer = $manifest.assembly.assemblyIdentity.version
+          if ($manifestVer -ne "$tagBase.0") {
+            throw "Version mismatch: tag is '$($env:TAG_NAME)' but src/GVAKey.App/app.manifest has version='$manifestVer' (expected '$tagBase.0')."
+          }
+
+          Write-Host "Verified tag $($env:TAG_NAME) matches csproj ($csprojVer) and app.manifest ($manifestVer)."
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore GVAKey.sln
+
+      - name: Build solution (Core + App + Tests)
+        run: dotnet build GVAKey.sln -c Release --no-restore --nologo
+
+      - name: Run unit tests
+        run: dotnet test tests/GVAKey.Core.Tests/GVAKey.Core.Tests.csproj -c Release --no-build --nologo --verbosity minimal
+
+      - name: Publish portable single-file (.NET 10 required)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Path artifacts/release -Force | Out-Null
+          dotnet publish src/GVAKey.App/GVAKey.App.csproj -c Release -r win-x64 `
+            --self-contained false `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -o artifacts/portable --nologo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item artifacts/portable/GVAKey.exe artifacts/release/GVAKey-win-x64-portable.exe -Force
+
+      - name: Publish standalone single-file (self-contained)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          dotnet publish src/GVAKey.App/GVAKey.App.csproj -c Release -r win-x64 `
+            --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -o artifacts/standalone --nologo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item artifacts/standalone/GVAKey.exe artifacts/release/GVAKey-win-x64-standalone.exe -Force
+
+      - name: Generate SHA256SUMS.txt and release notes footer
+        shell: pwsh
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $portPath = (Resolve-Path 'artifacts/release/GVAKey-win-x64-portable.exe').Path
+          $standPath = (Resolve-Path 'artifacts/release/GVAKey-win-x64-standalone.exe').Path
+
+          $portHash = (Get-FileHash $portPath -Algorithm SHA256).Hash.ToUpperInvariant()
+          $standHash = (Get-FileHash $standPath -Algorithm SHA256).Hash.ToUpperInvariant()
+          $portHashLower = $portHash.ToLowerInvariant()
+          $standHashLower = $standHash.ToLowerInvariant()
+
+          $portMb = [Math]::Round((Get-Item $portPath).Length / 1MB, 2)
+          $standMb = [Math]::Round((Get-Item $standPath).Length / 1MB, 0)
+          $portVer = (Get-Item $portPath).VersionInfo.FileVersion
+          $standVer = (Get-Item $standPath).VersionInfo.FileVersion
+
+          $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+          $sums = "$portHash  GVAKey-win-x64-portable.exe`n$standHash  GVAKey-win-x64-standalone.exe`n"
+          [System.IO.File]::WriteAllText((Join-Path (Resolve-Path 'artifacts/release').Path 'SHA256SUMS.txt'), $sums, $utf8NoBom)
+
+          $notesLines = @(
+            "## Downloads"
+            "- **``GVAKey-win-x64-portable.exe`` (~$portMb MB):** lightweight single file; requires [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)."
+            "- **``GVAKey-win-x64-standalone.exe`` (~$standMb MB):** self-contained single file; runs on any Windows 10/11 PC with zero extra installs *(recommended if .NET 10 is not installed)*."
+            ""
+            "## Windows SmartScreen Notice · Lưu ý SmartScreen"
+            "GVAKey is a free, open-source indie executable distributed without a paid commercial Authenticode certificate, so Windows Defender SmartScreen may display *""Windows protected your PC""* on first run."
+            "- Click **More info → Run anyway** *(Tiếng Việt: **Thông tin thêm → Vẫn chạy**)*."
+            "- Verify the SHA-256 hash below, inspect VirusTotal, review [SECURITY.md](https://github.com/$($env:REPO)/blob/main/SECURITY.md), or compile from source."
+            ""
+            "## SHA-256 Checksums & VirusTotal Verification"
+            ""
+            "| File | SHA-256 | VirusTotal |"
+            "| :--- | :--- | :--- |"
+            "| ``GVAKey-win-x64-portable.exe`` | ``$portHash`` | [Inspect hash on VirusTotal](https://www.virustotal.com/gui/file/$portHashLower) |"
+            "| ``GVAKey-win-x64-standalone.exe`` | ``$standHash`` | [Inspect hash on VirusTotal](https://www.virustotal.com/gui/file/$standHashLower) |"
+            ""
+            "Verify locally in PowerShell:"
+            "``````powershell"
+            "Get-FileHash .\GVAKey-win-x64-portable.exe -Algorithm SHA256"
+            "# Expected: $portHash"
+            ""
+            "Get-FileHash .\GVAKey-win-x64-standalone.exe -Algorithm SHA256"
+            "# Expected: $standHash"
+            "``````"
+          )
+          $footerText = ($notesLines -join "`n") + "`n"
+          [System.IO.File]::WriteAllText((Join-Path (Resolve-Path 'artifacts').Path 'RELEASE_FOOTER.md'), $footerText, $utf8NoBom)
+
+          @(
+            "### GVAKey Package Summary ($($env:TAG_NAME))"
+            ""
+            "| File | Version | Size | SHA-256 |"
+            "| :--- | :--- | ---: | :--- |"
+            "| ``GVAKey-win-x64-portable.exe`` | ``$portVer`` | ~$portMb MB | ``$portHash`` |"
+            "| ``GVAKey-win-x64-standalone.exe`` | ``$standVer`` | ~$standMb MB | ``$standHash`` |"
+          ) | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: GVAKey-win-x64
+          retention-days: 14
+          path: |
+            artifacts/release/GVAKey-win-x64-portable.exe
+            artifacts/release/GVAKey-win-x64-standalone.exe
+            artifacts/release/SHA256SUMS.txt
+            artifacts/RELEASE_FOOTER.md
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: GVAKey-win-x64
+          path: dist
+
+      - name: Verify checksums before publishing
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist/release
+          sha256sum -c SHA256SUMS.txt
+
+      - name: Create or update GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+
+          GENERATED_NOTES=$(gh api "repos/${REPO}/releases/generate-notes" -f tag_name="${TAG_NAME}" --jq .body || true)
+          {
+            printf '# GVAKey %s\n\n' "${TAG_NAME}"
+            if [ -n "${GENERATED_NOTES}" ]; then
+              printf '%s\n\n' "${GENERATED_NOTES}"
+            fi
+            cat dist/RELEASE_FOOTER.md
+          } > final-notes.md
+
+          if gh release view "${TAG_NAME}" --repo "${REPO}" >/dev/null 2>&1; then
+            gh release upload "${TAG_NAME}" \
+              dist/release/GVAKey-win-x64-portable.exe \
+              dist/release/GVAKey-win-x64-standalone.exe \
+              dist/release/SHA256SUMS.txt \
+              --repo "${REPO}" --clobber
+            gh release edit "${TAG_NAME}" --repo "${REPO}" --notes-file final-notes.md
+          else
+            EXTRA_ARGS=(--latest)
+            if [[ "${TAG_NAME}" == *-* ]]; then
+              EXTRA_ARGS=(--prerelease --latest=false)
+            fi
+            gh release create "${TAG_NAME}" \
+              dist/release/GVAKey-win-x64-portable.exe \
+              dist/release/GVAKey-win-x64-standalone.exe \
+              dist/release/SHA256SUMS.txt \
+              --repo "${REPO}" \
+              --title "GVAKey ${TAG_NAME}" \
+              --notes-file final-notes.md \
+              --verify-tag \
+              "${EXTRA_ARGS[@]}"
+          fi

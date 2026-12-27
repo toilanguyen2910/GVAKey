@@ -180,8 +180,10 @@ dotnet publish src/GVAKey.App/GVAKey.App.csproj -c Release -r win-x64 `
 ```text
 GVAKey/
 ├── .github/
-│   ├── ISSUE_TEMPLATE/     # Bug report & feature/dictionary request templates
-│   └── workflows/ci.yml    # CI: build the whole solution + run the xUnit suite on push/PR
+│   ├── ISSUE_TEMPLATE/         # Bug report & feature/dictionary request templates
+│   └── workflows/
+│       ├── ci.yml              # CI: build the whole solution + run the xUnit suite on push/PR
+│       └── release.yml         # Auto-build portable/standalone + SHA256SUMS.txt & publish GitHub Release on v* tag push
 ├── src/
 │   ├── GVAKey.Core/        # Pure C# DE/VI engines, macro coordinator, offline JSON dictionary, English word list, settings store
 │   └── GVAKey.App/         # Native WPF UI, dedicated-thread Win32 WH_KEYBOARD_LL/SendInput hook, tray, OSD, TTS, wallpapers
@@ -194,8 +196,7 @@ GVAKey/
 │   ├── robots.txt          # Search engine crawl rules for GitHub Pages
 │   ├── sitemap.xml         # XML sitemap for Google Search Console
 │   ├── design-spec.md      # Technical & visual design specification
-│   ├── launch-kit.md       # Community announcement drafts (Reddit, HN, PH, VN, Shorts)
-│   └── github-actions-release.yml  # Ready-to-enable CI release workflow
+│   └── launch-kit.md       # Community announcement drafts (Reddit, HN, PH, VN, Shorts)
 ├── assets/
 │   ├── brand/              # Umlaut G SVGs, PNG, GVAKey.ico, banner, brand board
 │   ├── demo/               # gvakey-demo.gif (README animated showcase)
