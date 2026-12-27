@@ -125,7 +125,7 @@ Get the latest Windows x64 binaries from [GitHub Releases (v1.1.4)](https://gith
 Because GVAKey is a free, open-source indie `.exe` distributed without a paid commercial Authenticode code-signing certificate, **Windows Defender SmartScreen** may show *"Windows protected your PC"* on first launch.
 
 - Click **More info → Run anyway** *(Tiếng Việt: **Thông tin thêm → Vẫn chạy**)*.
-- Prefer to verify before running? Check the SHA-256 hash below, inspect the VirusTotal hash page, review [`SECURITY.md`](SECURITY.md), or compile straight from source using `dotnet publish`.
+- Prefer to verify before running? Check the SHA-256 hash below, inspect the VirusTotal hash page, review [`SECURITY.md`](SECURITY.md), [`PRIVACY.md`](PRIVACY.md), and [`CODE_SIGNING_POLICY.md`](CODE_SIGNING_POLICY.md), or compile straight from source using `dotnet publish`.
 
 ### Verify SHA-256 & VirusTotal · Kiểm tra mã băm SHA-256
 
@@ -197,12 +197,15 @@ GVAKey/
 │   ├── robots.txt          # Search engine crawl rules for GitHub Pages
 │   ├── sitemap.xml         # XML sitemap for Google Search Console
 │   ├── design-spec.md      # Technical & visual design specification
-│   └── launch-kit.md       # Community announcement drafts (Reddit, HN, PH, VN, Shorts)
+│   ├── launch-kit.md       # Community announcement drafts (Reddit, HN, PH, VN, Shorts)
+│   └── signpath-signing.md # SignPath Foundation OSS code-signing checklist & release.yml integration guide
 ├── assets/
 │   ├── brand/              # Umlaut G SVGs, PNG, GVAKey.ico, banner, brand board
 │   ├── demo/               # gvakey-demo.gif (README animated showcase)
 │   ├── wallpapers/         # 01-braun-studio.jpg, 02-berlin-dusk.jpg, 03-typist-rain.jpg
 │   └── screenshots/        # Real WPF screenshots
+├── CODE_SIGNING_POLICY.md  # Code signing scope, build provenance & team roles (SignPath Foundation)
+├── PRIVACY.md              # Privacy policy (zero telemetry, offline typing, toggleable update check)
 └── SECURITY.md             # Security policy & responsible disclosure guide
 ```
 
