@@ -219,6 +219,10 @@ public sealed class PluralLookupAndImeDetectorTests
     [Theory]
     [InlineData(0x0407, true)]
     [InlineData(0x04070407, true)]
+    [InlineData(0x0807, true)]
+    [InlineData(0x0C07, true)]
+    [InlineData(0x1007, true)]
+    [InlineData(0x1407, true)]
     [InlineData(0x042A, true)]
     [InlineData(0x042A042A, true)]
     [InlineData(0x0409, false)]
@@ -356,13 +360,68 @@ public sealed class PluralLookupAndImeDetectorTests
             Assert.Contains("Recent crash.log:", report);
             Assert.Contains("boom", report);
 
+            string missingPath = Path.Combine(dir, "missing.log");
             string noConflict = CrashLogService.BuildDiagnosticsReport(
                 "1.1.4", "English", "SmartTelex", "Telex",
                 isAdmin: false, activeWindowsLangId: 0x0409, conflictingImes: [],
-                excludedAppsCount: 0, autoCheckUpdates: true, customCrashLogPath: null);
+                excludedAppsCount: 0, autoCheckUpdates: true, customCrashLogPath: missingPath);
             Assert.Contains("Windows Layout LANGID: 0x0409", noConflict);
             Assert.Contains("Conflicting IMEs: none", noConflict);
             Assert.DoesNotContain("Recent crash.log:", noConflict);
+        }
+        finally
+        {
+            if (Directory.Exists(dir))
+                Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void CrashLogService_TrimIfOversizedPreservesUtf8CharacterBoundaries()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), $"gvakey_crashutf8_{Guid.NewGuid():N}");
+        string path = Path.Combine(dir, "crash.log");
+        try
+        {
+            Directory.CreateDirectory(dir);
+            // Seed with multi-byte Vietnamese & German UTF-8 text well over 128 KB so TrimIfOversized runs.
+            string chunk = "Tiếng Việt äöüß — lỗi kiểm thử ranh giới UTF-8\n";
+            string bigPayload = string.Concat(Enumerable.Repeat(chunk, 2600));
+            File.WriteAllText(path, bigPayload, new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+
+            Assert.True(CrashLogService.TryLogException("Utf8TrimTest", new Exception("end-marker"), "1.1.5", path));
+
+            byte[] trimmed = File.ReadAllBytes(path);
+            Assert.True(trimmed.Length <= 64 * 1024);
+            Assert.NotEqual(0x80, trimmed[0] & 0xC0);
+
+            string decoded = new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true)
+                .GetString(trimmed);
+            Assert.DoesNotContain('\uFFFD', decoded);
+            Assert.Contains("end-marker", decoded);
+        }
+        finally
+        {
+            if (Directory.Exists(dir))
+                Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void CrashLogService_ReadRecentCrashTailDoesNotSplitSurrogatePair()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), $"gvakey_surrogate_{Guid.NewGuid():N}");
+        string path = Path.Combine(dir, "crash.log");
+        try
+        {
+            Directory.CreateDirectory(dir);
+            // Put a surrogate pair right across the tail boundary: "1234" + "😀" (2 UTF-16 chars) + "abcd" (total 10 chars).
+            // maxChars = 5 lands directly on the low surrogate of "😀".
+            File.WriteAllText(path, "1234😀abcd", new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+
+            string tail = CrashLogService.ReadRecentCrashTail(maxChars: 5, customPath: path);
+            Assert.Equal("...\nabcd", tail);
+            Assert.False(char.IsSurrogate(tail[4]));
         }
         finally
         {

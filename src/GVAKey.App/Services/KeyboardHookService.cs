@@ -20,6 +20,7 @@ public sealed class KeyboardHookService : IDisposable
     private readonly NativeMethods.LowLevelHookProc _mouseProc;
     private readonly NativeMethods.WinEventDelegate _winEventProc;
     private readonly ManualResetEventSlim _started = new(false);
+    private static readonly TimeSpan HookInvokeTimeout = TimeSpan.FromSeconds(1);
 
     private Thread? _hookThread;
     private Dispatcher? _hookDispatcher;
@@ -116,7 +117,7 @@ public sealed class KeyboardHookService : IDisposable
         {
             _startError ??= ex.Message;
             Trace.TraceError($"GVAKey: hook thread failed: {ex}");
-                        _started.Set();
+            _started.Set();
         }
     }
 
@@ -168,6 +169,11 @@ public sealed class KeyboardHookService : IDisposable
         }
         finally
         {
+            if (!_startedOk)
+            {
+                UninstallHooks();
+                Dispatcher.CurrentDispatcher.InvokeShutdown();
+            }
             _started.Set();
         }
     }
@@ -189,7 +195,7 @@ public sealed class KeyboardHookService : IDisposable
 
         try
         {
-            dispatcher.Invoke(action);
+            dispatcher.Invoke(action, DispatcherPriority.Normal, CancellationToken.None, HookInvokeTimeout);
         }
         catch (OperationCanceledException)
         {
@@ -198,6 +204,10 @@ public sealed class KeyboardHookService : IDisposable
         catch (InvalidOperationException)
         {
             // Hook dispatcher already shut down.
+        }
+        catch (TimeoutException)
+        {
+            // Hook thread is busy; do not freeze the UI thread waiting for it.
         }
     }
 
@@ -659,17 +669,25 @@ public sealed class KeyboardHookService : IDisposable
         {
             try
             {
-                dispatcher.Invoke(() =>
-                {
-                    UninstallHooks();
-                    Dispatcher.CurrentDispatcher.InvokeShutdown();
-                });
+                dispatcher.Invoke(
+                    () =>
+                    {
+                        UninstallHooks();
+                        Dispatcher.CurrentDispatcher.InvokeShutdown();
+                    },
+                    DispatcherPriority.Normal,
+                    CancellationToken.None,
+                    HookInvokeTimeout);
             }
             catch (OperationCanceledException)
             {
             }
             catch (InvalidOperationException)
             {
+            }
+            catch (TimeoutException)
+            {
+                // Fall through: an orphaned hook exit thread is harmless.
             }
         }
 

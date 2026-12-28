@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
@@ -86,6 +87,7 @@ public partial class MainWindow : Window
 
     private readonly UpdateService _updateService = new();
     private DispatcherTimer? _updateTimer;
+    private CancellationTokenSource? _updateDownloadCts;
     private ReleaseInfo? _availableUpdate;
     private bool _updateBusy;
 
@@ -202,11 +204,20 @@ public partial class MainWindow : Window
 
     public void ForceClose()
     {
+        _allowClose = true;
         _updateTimer?.Stop();
+        var downloadCts = _updateDownloadCts;
+        _updateDownloadCts = null;
+        try
+        {
+            downloadCts?.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+        }
         FlushPendingSaves();
         StopAllKeycapTimers();
         _canHighlightKeycaps = false;
-        _allowClose = true;
         Close();
     }
 
@@ -1317,6 +1328,9 @@ public partial class MainWindow : Window
             using (var cts = new CancellationTokenSource(TimeSpan.FromSeconds(12)))
                 result = await _updateService.CheckAsync(cts.Token);
 
+            if (_allowClose)
+                return;
+
             if (result.Status == UpdateCheckStatus.Available && result.Release is not null)
             {
                 _availableUpdate = result.Release;
@@ -1369,19 +1383,43 @@ public partial class MainWindow : Window
             MessageBoxResult answer = MessageBox.Show(this,
                 $"Có phiên bản mới v{release.VersionText} cần cập nhật ngay.\n\nBấm Có để tải và cập nhật. Ứng dụng sẽ tự khởi động lại sau khi cập nhật xong.",
                 "GVAKey — Cập nhật", MessageBoxButton.YesNo, MessageBoxImage.Question);
-            if (answer != MessageBoxResult.Yes)
+            if (_allowClose || answer != MessageBoxResult.Yes)
                 return;
 
             SetUpdateUi(UpdateUi.Downloading, "0");
-            var progress = new Progress<int>(percent => SetUpdateUi(UpdateUi.Downloading, percent.ToString()));
-            await _updateService.DownloadAndApplyAsync(release, progress, CancellationToken.None);
+            var progress = new Progress<int>(percent =>
+            {
+                if (!_allowClose)
+                    SetUpdateUi(UpdateUi.Downloading, percent.ToString());
+            });
+
+            using var downloadCts = new CancellationTokenSource();
+            _updateDownloadCts = downloadCts;
+            try
+            {
+                await _updateService.DownloadAndApplyAsync(release, progress, downloadCts.Token);
+            }
+            finally
+            {
+                if (ReferenceEquals(_updateDownloadCts, downloadCts))
+                    _updateDownloadCts = null;
+            }
+
+            if (_allowClose)
+                return;
 
             _availableUpdate = null;
             SetUpdateUi(UpdateUi.Applying);
             _exitApp();
         }
+        catch (OperationCanceledException) when (_allowClose)
+        {
+            // App is closing during update download.
+        }
         catch (Exception ex)
         {
+            if (_allowClose)
+                return;
             SetUpdateUi(UpdateUi.Error, ex.Message);
             MessageBoxResult openPage = MessageBox.Show(this,
                 $"Không thể tự cập nhật: {ex.Message}\n\nBạn có muốn mở trang phát hành để tải bản mới thủ công không?",
@@ -1445,7 +1483,7 @@ public partial class MainWindow : Window
 
     private static void OpenReleasePage(string url)
     {
-        if (string.IsNullOrWhiteSpace(url))
+        if (!GitHubReleaseParser.IsSafeHttpsUrl(url))
             return;
         try
         {
@@ -1456,12 +1494,19 @@ public partial class MainWindow : Window
         }
     }
 
-    private void CopyDiagnostics_Click(object sender, RoutedEventArgs e)
+    private async void CopyDiagnostics_Click(object sender, RoutedEventArgs e)
     {
         try
         {
-            int langId = ConflictingImeDetector.GetActiveWindowsLangId();
-            var imes = ConflictingImeDetector.DetectRunning();
+            var (langId, imes) = await Task.Run(() =>
+            {
+                int id = ConflictingImeDetector.GetActiveWindowsLangId();
+                var names = ConflictingImeDetector.DetectRunning();
+                return (id, names);
+            });
+            if (_allowClose)
+                return;
+
             string report = CrashLogService.BuildDiagnosticsReport(
                 _updateService.CurrentVersionText,
                 _settings.ActiveMode.ToString(),
@@ -1473,13 +1518,28 @@ public partial class MainWindow : Window
                 _settings.ExcludedApps.Count,
                 _settings.AutoCheckUpdates);
 
-            System.Windows.Clipboard.SetText(report);
+            for (int attempt = 0; attempt < 3; attempt++)
+            {
+                try
+                {
+                    System.Windows.Clipboard.SetText(report);
+                    break;
+                }
+                catch (ExternalException) when (attempt < 2)
+                {
+                    await Task.Delay(25);
+                    if (_allowClose)
+                        return;
+                }
+            }
+
             CopyDiagnosticsBtn.Content = "Đã copy!";
             DiagnosticsHintText.Text = "Đã sao chép thông tin chẩn đoán (không chứa phím gõ) vào clipboard.";
         }
         catch
         {
-            CopyDiagnosticsBtn.Content = "Lỗi copy";
+            if (!_allowClose)
+                CopyDiagnosticsBtn.Content = "Lỗi copy";
         }
     }
 

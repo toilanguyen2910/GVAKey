@@ -73,6 +73,9 @@ public static class GitHubReleaseParser
                 return null;
 
             string releaseUrl = ReadString(root, "html_url");
+            if (!IsSafeHttpsUrl(releaseUrl))
+                releaseUrl = string.Empty;
+
             var assets = new Dictionary<string, ReleaseAsset>(StringComparer.OrdinalIgnoreCase);
             if (root.TryGetProperty("assets", out JsonElement assetsElement) &&
                 assetsElement.ValueKind == JsonValueKind.Array)
@@ -84,7 +87,7 @@ public static class GitHubReleaseParser
 
                     string name = ReadString(item, "name");
                     string url = ReadString(item, "browser_download_url");
-                    if (name.Length == 0 || url.Length == 0)
+                    if (name.Length == 0 || !IsSafeHttpsUrl(url))
                         continue;
 
                     long size = 0;
@@ -137,6 +140,11 @@ public static class GitHubReleaseParser
         }
         return true;
     }
+
+    public static bool IsSafeHttpsUrl(string? url) =>
+        !string.IsNullOrWhiteSpace(url) &&
+        Uri.TryCreate(url, UriKind.Absolute, out Uri? uri) &&
+        string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase);
 
     private static string ReadString(JsonElement obj, string property) =>
         obj.TryGetProperty(property, out JsonElement value) && value.ValueKind == JsonValueKind.String

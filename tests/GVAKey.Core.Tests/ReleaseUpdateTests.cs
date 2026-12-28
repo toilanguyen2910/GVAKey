@@ -97,4 +97,53 @@ public sealed class ReleaseUpdateTests
         Assert.False(sums.ContainsKey("ignored.exe"));
         Assert.False(sums.ContainsKey("bad.exe"));
     }
+
+    [Fact]
+    public void ParseLatestRelease_RejectsNonHttpsUrls()
+    {
+        const string json = """
+        {
+          "tag_name": "v1.2.0",
+          "html_url": "file:///C:/Windows/System32/calc.exe",
+          "assets": [
+            {
+              "name": "GVAKey-win-x64-portable.exe",
+              "browser_download_url": "http://example.com/insecure.exe",
+              "size": 100
+            },
+            {
+              "name": "GVAKey-win-x64-standalone.exe",
+              "browser_download_url": "https://github.com/toilanguyen2910/GVAKey/releases/download/v1.2.0/GVAKey-win-x64-standalone.exe",
+              "size": 200
+            },
+            {
+              "name": "SHA256SUMS.txt",
+              "browser_download_url": "javascript:alert(1)",
+              "size": 50
+            }
+          ]
+        }
+        """;
+
+        var release = GitHubReleaseParser.ParseLatestRelease(json);
+
+        Assert.NotNull(release);
+        Assert.Equal(string.Empty, release!.ReleaseUrl);
+        Assert.Null(release.FindAsset(GitHubReleaseParser.PortableAssetName));
+        Assert.Null(release.FindAsset(GitHubReleaseParser.ChecksumsAssetName));
+        Assert.NotNull(release.FindAsset(GitHubReleaseParser.StandaloneAssetName));
+    }
+
+    [Theory]
+    [InlineData("https://github.com/toilanguyen2910/GVAKey/releases/tag/v1.2.0", true)]
+    [InlineData("HTTPS://github.com/toilanguyen2910/GVAKey", true)]
+    [InlineData("http://github.com/toilanguyen2910/GVAKey", false)]
+    [InlineData("file:///C:/test.exe", false)]
+    [InlineData("javascript:alert(1)", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void IsSafeHttpsUrl_AllowsOnlyHttpsUrls(string? url, bool expected)
+    {
+        Assert.Equal(expected, GitHubReleaseParser.IsSafeHttpsUrl(url));
+    }
 }

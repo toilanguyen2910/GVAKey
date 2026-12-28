@@ -25,6 +25,7 @@ public sealed class UpdateService
 {
     private const string LatestReleaseApi = "https://api.github.com/repos/toilanguyen2910/GVAKey/releases/latest";
     private const long StandaloneSizeThresholdBytes = 50L * 1024 * 1024;
+    private static readonly TimeSpan DownloadStallTimeout = TimeSpan.FromSeconds(60);
 
     private static readonly HttpClient Http = CreateHttpClient();
 
@@ -128,9 +129,18 @@ public sealed class UpdateService
 
     private static async Task<string> DownloadStringAsync(string url, CancellationToken ct)
     {
-        using var response = await Http.GetAsync(url, ct).ConfigureAwait(false);
-        response.EnsureSuccessStatusCode();
-        return await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
+        using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeoutCts.CancelAfter(DownloadStallTimeout);
+        try
+        {
+            using var response = await Http.GetAsync(url, timeoutCts.Token).ConfigureAwait(false);
+            response.EnsureSuccessStatusCode();
+            return await response.Content.ReadAsStringAsync(timeoutCts.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            throw new InvalidOperationException("Hết thời gian chờ khi tải danh sách kiểm tra SHA-256. Hãy kiểm tra mạng rồi thử lại.");
+        }
     }
 
     private static async Task DownloadAndVerifyAsync(
@@ -140,32 +150,46 @@ public sealed class UpdateService
         IProgress<int>? progress,
         CancellationToken ct)
     {
-        using (var response = await Http.GetAsync(asset.DownloadUrl, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false))
+        try
         {
-            response.EnsureSuccessStatusCode();
-            long total = response.Content.Headers.ContentLength ?? asset.Size;
-            await using var source = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
-            await using var destination = new FileStream(
-                destinationPath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, useAsync: true);
+            using var readCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            readCts.CancelAfter(DownloadStallTimeout);
 
-            byte[] buffer = new byte[81920];
-            long received = 0;
-            int lastPercent = -1;
-            int read;
-            while ((read = await source.ReadAsync(buffer, ct).ConfigureAwait(false)) > 0)
+            using (var response = await Http.GetAsync(asset.DownloadUrl, HttpCompletionOption.ResponseHeadersRead, readCts.Token).ConfigureAwait(false))
             {
-                await destination.WriteAsync(buffer.AsMemory(0, read), ct).ConfigureAwait(false);
-                received += read;
-                if (total <= 0)
-                    continue;
+                response.EnsureSuccessStatusCode();
+                long total = response.Content.Headers.ContentLength ?? asset.Size;
+                await using var source = await response.Content.ReadAsStreamAsync(readCts.Token).ConfigureAwait(false);
+                await using var destination = new FileStream(
+                    destinationPath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, useAsync: true);
 
-                int percent = (int)Math.Min(100, received * 100 / total);
-                if (percent != lastPercent)
+                byte[] buffer = new byte[81920];
+                long received = 0;
+                int lastPercent = -1;
+                while (true)
                 {
-                    lastPercent = percent;
-                    progress?.Report(percent);
+                    readCts.CancelAfter(DownloadStallTimeout);
+                    int read = await source.ReadAsync(buffer, readCts.Token).ConfigureAwait(false);
+                    if (read <= 0)
+                        break;
+
+                    await destination.WriteAsync(buffer.AsMemory(0, read), ct).ConfigureAwait(false);
+                    received += read;
+                    if (total <= 0)
+                        continue;
+
+                    int percent = (int)Math.Min(100, received * 100 / total);
+                    if (percent != lastPercent)
+                    {
+                        lastPercent = percent;
+                        progress?.Report(percent);
+                    }
                 }
             }
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            throw new InvalidOperationException("Hết thời gian chờ dữ liệu khi tải bản cập nhật. Hãy kiểm tra mạng rồi thử lại.");
         }
 
         string actualHash;
@@ -190,27 +214,56 @@ public sealed class UpdateService
                 Start-Sleep -Milliseconds 250
             }
             Start-Sleep -Milliseconds 300
+            $moved = $false
             for ($i = 0; $i -lt 40; $i++) {
                 try {
                     Move-Item -LiteralPath $source -Destination $target -Force -ErrorAction Stop
+                    $moved = $true
                     break
                 } catch {
                     Start-Sleep -Milliseconds 250
                 }
             }
+            if (-not $moved) {
+                # Swap failed: drop the stale .new file and start the old binary.
+                Remove-Item -LiteralPath $source -Force -ErrorAction SilentlyContinue
+            }
             Start-Process -FilePath $target
-            Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue
+            for ($i = 0; $i -lt 20; $i++) {
+                try {
+                    Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction Stop
+                    break
+                } catch {
+                    Start-Sleep -Milliseconds 100
+                }
+            }
             """;
         File.WriteAllText(scriptPath, script, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
 
+        string systemPs = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.System),
+            @"WindowsPowerShell\v1.0\powershell.exe");
+        string powershellExe = File.Exists(systemPs) ? systemPs : "powershell.exe";
+
         var startInfo = new ProcessStartInfo(
-            "powershell.exe",
+            powershellExe,
             $"-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"{scriptPath}\"")
         {
             UseShellExecute = false,
             CreateNoWindow = true
         };
-        Process.Start(startInfo)?.Dispose();
+
+        try
+        {
+            using var proc = Process.Start(startInfo);
+            if (proc is null)
+                throw new InvalidOperationException("Không khởi chạy được trình áp dụng cập nhật.");
+        }
+        catch
+        {
+            TryDelete(scriptPath);
+            throw;
+        }
     }
 
     private static string EscapeSingleQuotes(string path) => path.Replace("'", "''");

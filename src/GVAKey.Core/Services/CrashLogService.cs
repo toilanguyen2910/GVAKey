@@ -10,6 +10,7 @@ public static class CrashLogService
 {
     private const int MaxLogBytes = 128 * 1024;
     private const int RetainLogBytes = 64 * 1024;
+    private static readonly object LogLock = new();
 
     public static string GetCrashLogPath()
     {
@@ -53,9 +54,11 @@ public static class CrashLogService
                 Directory.CreateDirectory(dir);
 
             string entry = FormatCrashEntry(source, ex, appVersion);
-            File.AppendAllText(path, entry, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
-
-            TrimIfOversized(path);
+            lock (LogLock)
+            {
+                File.AppendAllText(path, entry, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                TrimIfOversized(path);
+            }
             return true;
         }
         catch
@@ -75,7 +78,12 @@ public static class CrashLogService
             string text = File.ReadAllText(path, Encoding.UTF8);
             if (text.Length <= maxChars)
                 return text.Trim();
-            return "...\n" + text[^maxChars..].Trim();
+
+            int start = text.Length - maxChars;
+            // Do not start the tail on a low surrogate (would leave a broken pair).
+            if (char.IsLowSurrogate(text[start]))
+                start++;
+            return "...\n" + text[start..].Trim();
         }
         catch
         {
@@ -129,6 +137,9 @@ public static class CrashLogService
 
         byte[] all = File.ReadAllBytes(path);
         int start = Math.Max(0, all.Length - RetainLogBytes);
+        // Advance past UTF-8 continuation bytes so the file never starts mid-character.
+        while (start < all.Length && (all[start] & 0xC0) == 0x80)
+            start++;
         File.WriteAllBytes(path, all[start..]);
     }
 }

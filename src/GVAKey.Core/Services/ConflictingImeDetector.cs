@@ -89,15 +89,20 @@ public static class ConflictingImeDetector
 
     /// <summary>
     /// Classifies a Windows HKL (keyboard layout handle) by its low-word LANGID.
-    /// Returns a readable warning label for German (0x0407) or Vietnamese (0x042A), or null otherwise.
+    /// Returns a readable warning label for German QWERTZ locales (0x0407, 0x0807, 0x0C07, 0x1007, 0x1407)
+    /// or Vietnamese (0x042A), or null otherwise.
     /// </summary>
-    public static string? GetConflictingLayoutName(int langId) =>
-        (langId & 0xFFFF) switch
+    public static string? GetConflictingLayoutName(int langId)
+    {
+        int low = langId & 0xFFFF;
+        return low switch
         {
-            GermanGermanyLangId => "bàn phím Windows German (QWERTZ, 0x0407)",
+            GermanGermanyLangId or 0x0807 or 0x0C07 or 0x1007 or 0x1407
+                => $"bàn phím Windows German (QWERTZ, 0x{low:X4})",
             VietnameseLangId => "bàn phím Windows Vietnamese (0x042A)",
             _ => null
         };
+    }
 
     public static int GetActiveWindowsLangId()
     {
@@ -107,7 +112,15 @@ public static class ConflictingImeDetector
         try
         {
             IntPtr hwnd = GetForegroundWindow();
-            uint threadId = hwnd != IntPtr.Zero ? GetWindowThreadProcessId(hwnd, out _) : 0;
+            // No foreground window: calling GetKeyboardLayout(0) would return our own
+            // thread's layout and produce a false conflict warning, so report unknown.
+            if (hwnd == IntPtr.Zero)
+                return 0;
+
+            uint threadId = GetWindowThreadProcessId(hwnd, out _);
+            if (threadId == 0)
+                return 0;
+
             IntPtr hkl = GetKeyboardLayout(threadId);
             return unchecked((int)(hkl.ToInt64() & 0xFFFF));
         }

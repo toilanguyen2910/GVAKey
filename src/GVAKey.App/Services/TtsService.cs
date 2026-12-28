@@ -38,13 +38,9 @@ public sealed class TtsService : IDisposable
             }
             return true;
         }
-        catch (COMException)
+        catch (Exception)
         {
-            statusNote = "Không thể phát âm — hãy kiểm tra Windows Speech";
-            return false;
-        }
-        catch (InvalidOperationException)
-        {
+            // COMException, InvalidOperationException and dynamic binder failures from SAPI.
             statusNote = "Không thể phát âm — hãy kiểm tra Windows Speech";
             return false;
         }
@@ -56,17 +52,17 @@ public sealed class TtsService : IDisposable
             return;
         _initialized = true;
 
-        Type? sapiType = Type.GetTypeFromProgID("SAPI.SpVoice");
-        if (sapiType is null)
-            return;
-
-        _voice = Activator.CreateInstance(sapiType);
-        if (_voice is null)
-            return;
-
         object? voicesObj = null;
         try
         {
+            Type? sapiType = Type.GetTypeFromProgID("SAPI.SpVoice");
+            if (sapiType is null)
+                return;
+
+            _voice = Activator.CreateInstance(sapiType);
+            if (_voice is null)
+                return;
+
             dynamic spVoice = _voice;
             voicesObj = spVoice.GetVoices();
             if (voicesObj is null)
@@ -89,9 +85,9 @@ public sealed class TtsService : IDisposable
                     {
                         lang = (string)token.GetAttribute("Language");
                     }
-                    catch (COMException)
+                    catch (Exception)
                     {
-                        // Token has no Language attribute.
+                        // Token has no Language attribute or dynamic binder failed.
                     }
 
                     bool isGerman =
@@ -116,9 +112,9 @@ public sealed class TtsService : IDisposable
                 }
             }
         }
-        catch (COMException)
+        catch (Exception)
         {
-            // Keep default system voice fallback.
+            // Keep default system voice fallback (COMException, RuntimeBinderException, ...).
         }
         finally
         {
@@ -142,7 +138,7 @@ public sealed class TtsService : IDisposable
             dynamic spVoice = voice;
             spVoice.Speak(string.Empty, SVSFlagsAsync | SVSFPurgeBeforeSpeak);
         }
-        catch (COMException)
+        catch (Exception)
         {
             // Best-effort purge during shutdown.
         }
@@ -160,7 +156,7 @@ public sealed class TtsService : IDisposable
             {
                 Marshal.ReleaseComObject(comObj);
             }
-            catch (COMException)
+            catch (Exception)
             {
             }
         }
