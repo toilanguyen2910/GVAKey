@@ -1,16 +1,17 @@
 # Privacy Policy
 
 **Project:** GVAKey (`https://github.com/toilanguyen2910/GVAKey`)  
-**Last updated:** 2026-12-27
+**Last updated:** 2026-12-28
 
-GVAKey is designed as a local-first Windows keyboard utility. It collects **no analytics, no telemetry, no crash reports, and no keystroke logs**.
+GVAKey is designed as a local-first Windows keyboard utility. It collects **no analytics, no telemetry, no remote crash reports, and no keystroke logs**.
 
 ## 1. Local-Only Data Processing
 - **Keystrokes:** Keystrokes intercepted by the Windows low-level keyboard hook (`WH_KEYBOARD_LL`) are processed strictly in transient in-memory word buffers to apply German/Vietnamese character transformations and macros. Buffers are cleared immediately on word boundaries, shortcuts, mouse clicks, and window switches. Keystrokes are never written to disk or transmitted over the network.
 - **Offline Dictionary & TTS:** The embedded 918-noun German `der / die / das` dictionary and Windows SAPI text-to-speech run 100% offline.
 - **Settings & Macros:** User preferences, macro definitions, and excluded-app lists are stored locally in `%AppData%\GVAKey\settings.json` (or beside `GVAKey.exe` when `portable.flag` is present).
 - **Clipboard Capture (`Ctrl + Alt + D`):** Only when you explicitly invoke the Quick Lookup shortcut, GVAKey temporarily backs up common clipboard formats in memory, sends `Ctrl + C` to capture the highlighted word, and immediately restores the previous clipboard without saving it to disk or sending it anywhere.
-- **Conflicting IME Detection:** GVAKey reads local process names solely to warn if a competing Vietnamese keyboard hook (such as EVKey or UniKey) is running simultaneously. Process lists are never stored or transmitted.
+- **Conflicting IME & Layout Detection:** GVAKey reads local process names and the active foreground window's Windows keyboard layout ID solely to warn if a competing Vietnamese keyboard hook (such as EVKey or UniKey) or a conflicting Windows German/Vietnamese layout is active. This information is never stored or transmitted.
+- **Local Crash Diagnostics:** Unhandled exceptions are appended locally to `%AppData%\GVAKey\crash.log` (or beside `GVAKey.exe` when `portable.flag` is present) with version, OS/.NET info, and stack trace only — **never keystrokes**. Logs stay on your machine, are automatically trimmed locally, and are only copied to your clipboard if you explicitly click **Copy chẩn đoán** in Settings.
 
 ## 2. Network Requests (GitHub Releases Update Check)
 GVAKey does not transfer any personal data, user identifiers, or usage telemetry to any server.

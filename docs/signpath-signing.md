@@ -11,7 +11,7 @@ Tài liệu này tổng hợp kết quả rà soát điều kiện đăng ký ch
 | **Giấy phép OSS được OSI công nhận (không dual-license thương mại)** | **Đạt** | MIT License thuần ([LICENSE](../LICENSE)), repo công khai 100%. |
 | **Không chứa mã độc / adware / PUP / mã đóng** | **Đạt** | `GVAKey.Core` và `GVAKey.App` có **0 package NuGet bên thứ ba** (chỉ dùng Microsoft .NET 10 / Win32 API), CodeQL 0 cảnh báo. |
 | **Đã phát hành bản thật đúng định dạng cần ký** | **Đạt** | Đã có 6 release (`v1.0.0` → `v1.1.4`) xuất đúng 2 file `GVAKey-win-x64-portable.exe` và `GVAKey-win-x64-standalone.exe`. |
-| **Build hoàn toàn từ CI công khai (GitHub Actions)** | **Đạt** | `.github/workflows/release.yml` đã tự động build, chạy 1.867 unit test, kiểm tra khớp tag/version và xuất artifact bằng `actions/upload-artifact@v4`. |
+| **Build hoàn toàn từ CI công khai (GitHub Actions)** | **Đạt** | `.github/workflows/release.yml` đã tự động build, chạy 1.881 unit test, kiểm tra khớp tag/version và xuất artifact bằng `actions/upload-artifact@v4`. |
 | **Trang tải & tài liệu chức năng rõ ràng** | **Đạt** | `README.md` song ngữ + trang landing `https://toilanguyen2910.github.io/GVAKey/` + `SECURITY.md`. |
 | **Code Signing Policy & Privacy Policy công khai** | **Đã chuẩn bị** | [CODE_SIGNING_POLICY.md](../CODE_SIGNING_POLICY.md) và [PRIVACY.md](../PRIVACY.md) đã soạn sẵn. Cần push lên `main` trước khi nộp đơn. |
 | **Bảo mật tài khoản maintainer (2FA/MFA)** | **Bạn tự kiểm tra** | Bắt buộc bật 2FA trên GitHub `@toilanguyen2910` (và trên tài khoản SignPath khi tạo). Nên bật thêm branch protection cho `main`. |
@@ -46,7 +46,7 @@ Bạn có thể copy và điều chỉnh thông tin dưới đây khi điền bi
   - `GVAKey-win-x64-portable.exe` (~1.92 MB framework-dependent .NET 10 WPF single-file executable)
   - `GVAKey-win-x64-standalone.exe` (~167 MB self-contained .NET 10 WPF single-file executable)
 - **Short Project Description (for reviewers):**
-  > GVAKey is a free, MIT-licensed native C# / .NET 10 WPF 3-in-1 keyboard utility (German, Vietnamese, English) for Windows 10/11 on US QWERTY keyboards, bundled with an offline 918-noun Goethe A1–B2 German `der/die/das` dictionary and Windows SAPI pronunciation. It uses a single `WH_KEYBOARD_LL` keyboard hook strictly in transient in-memory word buffers to transform German umlauts (`ae/oe/ue/sz`) and Vietnamese Telex/VNI keystrokes without QWERTZ Y/Z swaps or dual-hook conflicts. The app ships with zero third-party NuGet dependencies, zero telemetry, zero keystroke logging, an opt-out toggle for its GitHub Releases update checker, 1,867 automated xUnit tests, and passing GitHub CodeQL analysis (`csharp` + `actions`).
+  > GVAKey is a free, MIT-licensed native C# / .NET 10 WPF 3-in-1 keyboard utility (German, Vietnamese, English) for Windows 10/11 on US QWERTY keyboards, bundled with an offline 918-noun Goethe A1–B2 German `der/die/das` dictionary and Windows SAPI pronunciation. It uses a single `WH_KEYBOARD_LL` keyboard hook strictly in transient in-memory word buffers to transform German umlauts (`ae/oe/ue/sz`) and Vietnamese Telex/VNI keystrokes without QWERTZ Y/Z swaps or dual-hook conflicts. The app ships with zero third-party NuGet dependencies, zero telemetry, zero keystroke logging, an opt-out toggle for its GitHub Releases update checker, 1,881 automated xUnit tests, and passing GitHub CodeQL analysis (`csharp` + `actions`).
 - **Why Code Signing Matters:**
   > Because GVAKey is distributed as standalone Windows `.exe` binaries without a commercial Authenticode certificate, Windows Defender SmartScreen blocks first-time users with an "Unknown publisher" warning. Code signing through SignPath Foundation directly from our public GitHub Actions release pipeline lets users verify authentic builds while maintaining full open-source build transparency.
 
@@ -109,7 +109,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           if ($env:TAG_NAME -notmatch '^v(\d+\.\d+\.\d+)(?:-[0-9A-Za-z.-]+)?$') {
-            throw "Tag '$($env:TAG_NAME)' must follow semantic versioning like v1.1.5."
+            throw "Tag '$($env:TAG_NAME)' must follow semantic versioning like v1.2.0."
           }
           $tagBase = $Matches[1]
           [xml]$csproj = Get-Content 'src/GVAKey.App/GVAKey.App.csproj'

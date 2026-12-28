@@ -84,13 +84,14 @@ Typing German (`ä, ö, ü, ß`) on Windows with a US keyboard usually forces un
   - **Offline German TTS:** one-click pronunciation via Windows SAPI (`de-DE` voice pack when installed).
   - **Editable Macros (Gõ tắt):** expands triggers on word boundary before English auto-restore (`mfg`, `lg`, `zB`, `dh`, `vdiv`, `ggf`, `bzw`, `usw` — collision-free defaults).
   - **Floating Character Bar (`Ctrl + Alt + K`):** non-activating (`WS_EX_NOACTIVATE`) keycap strip (`ä ö ü Ä Ö Ü ß ẞ € „ “ §`) that injects straight into the active app without stealing focus.
-- **In-App Updates & IME Conflict Notice**
+- **In-App Updates, IME Conflict Notice & Local Diagnostics**
   - GVAKey checks GitHub Releases on startup and every 30 minutes (can be toggled off in **Hệ thống** if you prefer manual checks only). The button next to the version in the left rail shows **"Bản mới nhất · vX.Y.Z"** or **"Cập nhật vX.Y.Z ngay"**.
-  - Clicking update downloads the matching single-file build (portable or standalone), verifies it against the release's `SHA256SUMS.txt`, swaps the exe and restarts automatically.
-  - Automatically detects if another Vietnamese keyboard-hook utility (`EVKey`, `UniKey`, `GoTiengViet`, `OpenKey`, `VietKey`) is running alongside GVAKey and shows a light dismissible banner (**Ẩn** or **Không nhắc lại**) to prevent dual-hook conflicts.
+  - Clicking update downloads the matching single-file build (portable or standalone) over HTTPS with stall timeout protection, verifies it against the release's `SHA256SUMS.txt`, swaps the exe and restarts automatically.
+  - Automatically detects if another Vietnamese keyboard-hook utility (`EVKey`, `UniKey`, `GoTiengViet`, `OpenKey`, `VietKey`) or a Windows German (QWERTZ) / Vietnamese keyboard layout is active alongside GVAKey and shows a light dismissible banner (**Ẩn** or **Không nhắc lại**) to prevent dual-hook or layout conflicts.
+  - Keystroke-free local crash logging (`crash.log`) with one-click **Copy chẩn đoán** in **Hệ thống** for structured bug reports.
 - **Ergonomics & Appearance**
   - **Braun / Dieter Rams Graphite UI** with 3 built-in 16:9 wallpapers (`Braun Studio`, `Berlin Dusk`, `Typist Rain`), `Pure Graphite`, and custom image import (`PNG / JPG / BMP`) with live **Scrim Opacity (30%–95%)** and **Blur (0–24 px)** sliders.
-  - Per-app smart exclusion (`Code.exe`, `WindowsTerminal.exe`, `cmd.exe`, `powershell.exe`, `devenv.exe` auto-switch to `EN` and restore on leave).
+  - Per-app smart exclusion (`Code.exe`, `WindowsTerminal.exe`, `cmd.exe`, `powershell.exe`, `pwsh.exe`, `devenv.exe` auto-switch to `EN` and restore on leave).
   - Runs as standard user (`asInvoker`, no UAC prompt) with optional `HKCU\...\Run` startup and a one-click **Restart as Administrator** button for elevated terminals.
   - Portable config support: create an empty `portable.flag` beside `GVAKey.exe` to store `settings.json` locally instead of `%AppData%\GVAKey\`.
 
@@ -111,7 +112,7 @@ Typing German (`ä, ö, ü, ß`) on Windows with a US keyboard usually forces un
 
 ## Download · Tải về
 
-Get the latest Windows x64 binaries from [GitHub Releases (v1.1.5)](https://github.com/toilanguyen2910/GVAKey/releases/tag/v1.1.5) — or [try Smart Telex-DE in your browser first](https://toilanguyen2910.github.io/GVAKey/):
+Get the latest Windows x64 binaries from [GitHub Releases (v1.2.0)](https://github.com/toilanguyen2910/GVAKey/releases/tag/v1.2.0) — or [try Smart Telex-DE in your browser first](https://toilanguyen2910.github.io/GVAKey/):
 
 | Edition | Size | Best for / Phù hợp cho |
 | :--- | :---: | :--- |
@@ -129,7 +130,7 @@ Because GVAKey is a free, open-source indie `.exe` distributed without a paid co
 
 ### Verify SHA-256 & VirusTotal · Kiểm tra mã băm SHA-256
 
-Official `v1.1.5` checksums (also published in [`SHA256SUMS.txt`](https://github.com/toilanguyen2910/GVAKey/releases/download/v1.1.5/SHA256SUMS.txt)):
+Official `v1.2.0` checksums (also published in [`SHA256SUMS.txt`](https://github.com/toilanguyen2910/GVAKey/releases/download/v1.2.0/SHA256SUMS.txt)):
 
 | File | SHA-256 | VirusTotal |
 | :--- | :--- | :--- |
@@ -158,7 +159,7 @@ Requirements: Windows 10/11 (x64) and **.NET 10 SDK**.
 git clone https://github.com/toilanguyen2910/GVAKey.git
 cd GVAKey
 
-# Run unit tests (1,867 tests covering German Smart Telex-DE + Duden §25 sz guards,
+# Run unit tests (1,881 tests covering German Smart Telex-DE + Duden §25 sz guards,
 # Vietnamese Telex/VNI parity with UniKey/EVKey, 566-word English auto-restore list,
 # word-boundary rules, macros, dictionary, and atomic settings)
 dotnet test GVAKey.sln -c Release
@@ -189,7 +190,7 @@ GVAKey/
 │   ├── GVAKey.Core/        # Pure C# DE/VI engines, macro coordinator, offline JSON dictionary, English word list, settings store
 │   └── GVAKey.App/         # Native WPF UI, dedicated-thread Win32 WH_KEYBOARD_LL/SendInput hook, tray, OSD, TTS, wallpapers
 ├── tests/
-│   └── GVAKey.Core.Tests/  # xUnit suite (1,867 tests: DE/VI parity, Duden §25 sz guards, EN auto-restore, plural/dative dictionary, IME conflict detector, macros, atomic settings)
+│   └── GVAKey.Core.Tests/  # xUnit suite (1,881 tests: DE/VI parity, Duden §25 sz guards, EN auto-restore, plural/dative dictionary, IME conflict detector, macros, atomic settings)
 ├── packaging/
 │   └── winget/             # Validated winget 1.6.0 manifests (1.0.0–1.1.5) & submission guide
 ├── docs/
