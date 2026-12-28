@@ -52,13 +52,13 @@ def main(source_path: Path) -> int:
             if form.endswith(":nom.pl")
         ]
         if row["pos"] != "NOUN":
-            errors.append(f"{word}: source POS is {row['pos']}, not NOUN")
+            errors.append(f"{word}: source part of speech does not match NOUN")
         if row["gender"] != entry["article"]:
-            errors.append(f"{word}: source article is {row['gender']}, bundled article is {entry['article']}")
+            errors.append(f"{word}: source article does not match bundled article")
         if entry["plural"].removeprefix("die ") not in plural_forms:
             errors.append(f"{word}: bundled plural is not in source nominative plural forms")
         if row["cefr_estimate"] != entry["level"]:
-            errors.append(f"{word}: source CEFR estimate is {row['cefr_estimate']}, bundled level is {entry['level']}")
+            errors.append(f"{word}: source CEFR estimate does not match bundled level")
 
     if errors:
         print("\n".join(errors), file=sys.stderr)
