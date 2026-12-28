@@ -459,6 +459,53 @@ public sealed class CoordinatorDictionaryAndSettingsTortureTests
         }
     }
 
+    [Fact]
+    public void Dictionary_SearchPage_EmptyQuery_ArticleFilterAppliesBeforeTruncation()
+    {
+        var page = SharedDict.SearchPage(string.Empty, maxResults: 36, article: "das");
+
+        Assert.Equal(36, page.Entries.Count);
+        Assert.All(page.Entries, e => Assert.Equal("das", e.Article));
+        Assert.Equal(192, page.TotalMatches);
+        Assert.True(page.TotalMatches > page.Entries.Count);
+    }
+
+    [Fact]
+    public void Dictionary_SearchPage_Query_ArticleFilterAppliesBeforeTruncationAndCountsAllMatches()
+    {
+        int expectedMatches = SharedDict.Search("e", maxResults: 5000)
+            .Count(e => string.Equals(e.Article, "die", StringComparison.OrdinalIgnoreCase));
+
+        var page = SharedDict.SearchPage("e", maxResults: 36, article: "die");
+
+        Assert.True(expectedMatches > 36);
+        Assert.Equal(36, page.Entries.Count);
+        Assert.All(page.Entries, e => Assert.Equal("die", e.Article));
+        Assert.Equal(expectedMatches, page.TotalMatches);
+    }
+
+    [Fact]
+    public void Dictionary_SearchPage_ArticleAllOrNull_MatchesUnfilteredSearch()
+    {
+        var unfiltered = SharedDict.Search("e", maxResults: 20);
+
+        Assert.Equal(unfiltered, SharedDict.SearchPage("e", maxResults: 20, article: "all").Entries);
+        Assert.Equal(unfiltered, SharedDict.SearchPage("e", maxResults: 20, article: null).Entries);
+        Assert.Equal(unfiltered, SharedDict.SearchPage("e", maxResults: 20, article: "  ").Entries);
+        Assert.Equal(unfiltered, SharedDict.SearchPage("e", maxResults: 20, article: " ALL ").Entries);
+    }
+
+    [Fact]
+    public void Dictionary_SearchPage_NonPositiveMaxResults_ReturnsEmptyPage()
+    {
+        var page = SharedDict.SearchPage("Straße", maxResults: 0, article: "der");
+
+        Assert.Empty(page.Entries);
+        Assert.Equal(0, page.TotalMatches);
+        Assert.Empty(SharedDict.SearchPage(string.Empty, -5, "das").Entries);
+        Assert.Empty(SharedDict.Search("Straße", 0));
+    }
+
     // --- C. SettingsStore torture tests ---
 
     [Fact]

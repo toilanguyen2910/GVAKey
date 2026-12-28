@@ -302,6 +302,9 @@ public partial class App : Application
             _charBar.ShowAnimated();
     }
 
+    private const int QuickLookupClipboardTimeoutMs = 700;
+    private const int QuickLookupClipboardPollMs = 15;
+
     private async Task OpenQuickLookupAsync(bool captureSelection)
     {
         if (_isShuttingDown || _quickLookup is null)
@@ -319,6 +322,7 @@ public partial class App : Application
         _quickLookupCapturing = true;
         string captured = string.Empty;
         DataObject? clipboardBackup = null;
+        string sentinel = string.Empty;
         bool sentinelWritten = false;
 
         try
@@ -335,28 +339,22 @@ public partial class App : Application
                     return;
                 }
 
-                string sentinel = $"__GVAKEY_SENTINEL_{Guid.NewGuid():N}__";
+                sentinel = $"__GVAKEY_SENTINEL_{Guid.NewGuid():N}__";
                 SetClipboardTextNoHistory(sentinel);
                 sentinelWritten = true;
 
                 NativeMethods.SendCtrlC();
-                await Task.Delay(80);
-
-                if (!_isShuttingDown)
-                {
-                    string current = Clipboard.ContainsText() ? Clipboard.GetText() : string.Empty;
-                    if (!string.Equals(current, sentinel, StringComparison.Ordinal))
-                        captured = current;
-                }
+                captured = await WaitForClipboardTextChangeAsync(sentinel);
             }
-            catch (ExternalException)
+            catch (Exception ex) when (ex is ExternalException or COMException or InvalidOperationException)
             {
                 // Clipboard temporarily locked by another process — open empty popup safely.
+                captured = string.Empty;
             }
             finally
             {
                 if (sentinelWritten)
-                    RestoreClipboard(clipboardBackup);
+                    RestoreClipboardIfUnchanged(clipboardBackup, sentinel, captured);
             }
 
             if (!_isShuttingDown)
@@ -365,6 +363,70 @@ public partial class App : Application
         finally
         {
             _quickLookupCapturing = false;
+        }
+    }
+
+    /// <summary>Reads clipboard text without throwing when another process holds the clipboard.</summary>
+    private static bool TryReadClipboardText(out string text)
+    {
+        text = string.Empty;
+        try
+        {
+            if (Clipboard.ContainsText())
+                text = Clipboard.GetText() ?? string.Empty;
+            return true;
+        }
+        catch (Exception ex) when (ex is ExternalException or COMException or InvalidOperationException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Polls the clipboard until its text differs from <paramref name="sentinel"/> or the timeout
+    /// expires. Returns the new text, or an empty string on timeout, shutdown, or a locked clipboard.
+    /// </summary>
+    private async Task<string> WaitForClipboardTextChangeAsync(string sentinel)
+    {
+        long deadline = Environment.TickCount64 + QuickLookupClipboardTimeoutMs;
+        while (!_isShuttingDown)
+        {
+            if (TryReadClipboardText(out string text) &&
+                !string.Equals(text, sentinel, StringComparison.Ordinal))
+            {
+                return text;
+            }
+
+            if (Environment.TickCount64 >= deadline)
+                break;
+
+            await Task.Delay(QuickLookupClipboardPollMs);
+        }
+
+        return string.Empty;
+    }
+
+    /// <summary>
+    /// Restores the backup while the clipboard still holds our sentinel or the captured selection
+    /// text. If another app put different content on the clipboard, or it stays locked, it is left
+    /// untouched.
+    /// </summary>
+    private static void RestoreClipboardIfUnchanged(DataObject? backup, string sentinel, string captured)
+    {
+        for (int attempt = 0; attempt < 4; attempt++)
+        {
+            if (TryReadClipboardText(out string current))
+            {
+                bool unchanged =
+                    string.Equals(current, sentinel, StringComparison.Ordinal) ||
+                    (captured.Length > 0 && string.Equals(current, captured, StringComparison.Ordinal));
+                if (unchanged)
+                    RestoreClipboard(backup);
+                return;
+            }
+
+            if (attempt < 3)
+                Thread.Sleep(25);
         }
     }
 

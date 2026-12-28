@@ -1,5 +1,6 @@
 using System.IO;
 using System.Runtime.InteropServices;
+using GVAKey.Core.Engines;
 
 namespace GVAKey.App.Interop;
 
@@ -26,6 +27,7 @@ internal static class NativeMethods
 
     internal const int VK_BACK = 0x08;
     internal const int VK_TAB = 0x09;
+    internal const int VK_CLEAR = 0x0C;
     internal const int VK_RETURN = 0x0D;
     internal const int VK_SHIFT = 0x10;
     internal const int VK_CONTROL = 0x11;
@@ -41,6 +43,7 @@ internal static class NativeMethods
     internal const int VK_UP = 0x26;
     internal const int VK_RIGHT = 0x27;
     internal const int VK_DOWN = 0x28;
+    internal const int VK_INSERT = 0x2D;
     internal const int VK_DELETE = 0x2E;
     internal const int VK_LWIN = 0x5B;
     internal const int VK_RWIN = 0x5C;
@@ -50,6 +53,7 @@ internal static class NativeMethods
     internal const int VK_RCONTROL = 0xA3;
     internal const int VK_LMENU = 0xA4;
     internal const int VK_RMENU = 0xA5;
+    internal const int VK_NUMLOCK = 0x90;
     internal const ushort VK_MENU_MASK = 0xFF;
 
     internal const uint INPUT_KEYBOARD = 1;
@@ -270,8 +274,11 @@ internal static class NativeMethods
         }
     }
 
-    internal static char? VkToUsChar(uint vkCode, bool shift, bool capsLock)
+    internal static char? VkToUsChar(uint vkCode, bool shift, bool capsLock, bool numLock = false)
     {
+        if (NumpadVniMap.TryMapDigit(vkCode, numLock, out char numpadDigit))
+            return numpadDigit;
+
         if (vkCode is >= 0x41 and <= 0x5A) // A..Z
         {
             bool upper = shift ^ capsLock;

@@ -20,6 +20,8 @@ public sealed class GermanDictionaryService
         string Stripped,
         string StrippedSz);
 
+    public sealed record DictionarySearchPage(IReadOnlyList<GermanDictEntry> Entries, int TotalMatches);
+
     private sealed record IndexedEntry(
         GermanDictEntry Entry,
         IndexedTerm Word,
@@ -93,30 +95,67 @@ public sealed class GermanDictionaryService
         }
     }
 
-    public IReadOnlyList<GermanDictEntry> Search(string rawQuery, int maxResults = 12)
+    public IReadOnlyList<GermanDictEntry> Search(string rawQuery, int maxResults = 12) =>
+        SearchPage(rawQuery, maxResults).Entries;
+
+    /// <summary>
+    /// Searches the dictionary and returns the result page and the total number of distinct
+    /// matches. The article filter runs before truncation, so entries of other genders can never
+    /// push matching entries out of the page. A null or "all" article means no filter.
+    /// </summary>
+    public DictionarySearchPage SearchPage(string rawQuery, int maxResults = 12, string? article = null)
     {
         if (maxResults <= 0)
-            return [];
+            return new DictionarySearchPage([], 0);
+
+        string? articleFilter = article?.Trim();
+        if (string.IsNullOrEmpty(articleFilter) ||
+            string.Equals(articleFilter, "all", StringComparison.OrdinalIgnoreCase))
+        {
+            articleFilter = null;
+        }
+
+        bool MatchesArticle(GermanDictEntry e) =>
+            articleFilter is null ||
+            string.Equals(e.Article, articleFilter, StringComparison.OrdinalIgnoreCase);
 
         if (string.IsNullOrWhiteSpace(rawQuery))
-            return _indexed.Take(maxResults).Select(i => i.Entry).ToList();
+        {
+            var page = new List<GermanDictEntry>(Math.Min(maxResults, _indexed.Count));
+            int total = 0;
+            foreach (var item in _indexed)
+            {
+                if (!MatchesArticle(item.Entry))
+                    continue;
+                total++;
+                if (page.Count < maxResults)
+                    page.Add(item.Entry);
+            }
+            return new DictionarySearchPage(page, total);
+        }
 
         string cleaned = CleanQuery(rawQuery);
         if (cleaned.Length == 0)
-            return [];
+            return new DictionarySearchPage([], 0);
 
         var results = new List<GermanDictEntry>(Math.Min(maxResults, _indexed.Count));
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        int totalMatches = 0;
 
         void AddEntry(GermanDictEntry e)
         {
-            if (results.Count < maxResults && seen.Add($"{e.Article}:{e.Word}"))
+            if (!MatchesArticle(e))
+                return;
+            if (!seen.Add($"{e.Article}:{e.Word}"))
+                return;
+            totalMatches++;
+            if (results.Count < maxResults)
                 results.Add(e);
         }
 
         void AddFromMap(Dictionary<string, List<GermanDictEntry>> map, string key)
         {
-            if (results.Count < maxResults && key.Length > 0 && map.TryGetValue(key, out var hits))
+            if (key.Length > 0 && map.TryGetValue(key, out var hits))
             {
                 foreach (var hit in hits)
                     AddEntry(hit);
@@ -158,67 +197,39 @@ public sealed class GermanDictionaryService
         AddAllQueryForms(_dativePluralMap, query, includeClean: true);
 
         // Tier 4: Word prefix match (always ranked above meaning substrings!)
-        if (results.Count < maxResults)
+        foreach (var item in _indexed)
         {
-            foreach (var item in _indexed)
-            {
-                if (MatchesPrefix(item.Word, query))
-                {
-                    AddEntry(item.Entry);
-                    if (results.Count >= maxResults)
-                        break;
-                }
-            }
+            if (MatchesPrefix(item.Word, query))
+                AddEntry(item.Entry);
         }
 
         // Tier 5: Plural prefix match (nominative and dative plural forms)
-        if (results.Count < maxResults)
+        foreach (var item in _indexed)
         {
-            foreach (var item in _indexed)
-            {
-                if (AnyMatchesPrefix(item.Plurals, query) || AnyMatchesPrefix(item.DativePlurals, query))
-                {
-                    AddEntry(item.Entry);
-                    if (results.Count >= maxResults)
-                        break;
-                }
-            }
+            if (AnyMatchesPrefix(item.Plurals, query) || AnyMatchesPrefix(item.DativePlurals, query))
+                AddEntry(item.Entry);
         }
 
         // Tier 6: Word and plural substring match
-        if (results.Count < maxResults)
+        foreach (var item in _indexed)
         {
-            foreach (var item in _indexed)
-            {
-                if (MatchesSubstring(item.Word, query) ||
-                    AnyMatchesSubstring(item.Plurals, query) ||
-                    AnyMatchesSubstring(item.DativePlurals, query))
-                {
-                    AddEntry(item.Entry);
-                    if (results.Count >= maxResults)
-                        break;
-                }
-            }
+            if (MatchesSubstring(item.Word, query) ||
+                AnyMatchesSubstring(item.Plurals, query) ||
+                AnyMatchesSubstring(item.DativePlurals, query))
+                AddEntry(item.Entry);
         }
 
         // Tier 7: Meaning substring match (Vietnamese exact & diacritic-stripped, plus English)
-        if (results.Count < maxResults)
+        string queryLower = cleaned.ToLowerInvariant();
+        foreach (var item in _indexed)
         {
-            string queryLower = cleaned.ToLowerInvariant();
-            foreach (var item in _indexed)
-            {
-                if (item.Entry.MeaningVi.Contains(cleaned, StringComparison.OrdinalIgnoreCase) ||
-                    item.MeaningViStripped.Contains(query.Stripped, StringComparison.Ordinal) ||
-                    item.MeaningEnLower.Contains(queryLower, StringComparison.Ordinal))
-                {
-                    AddEntry(item.Entry);
-                    if (results.Count >= maxResults)
-                        break;
-                }
-            }
+            if (item.Entry.MeaningVi.Contains(cleaned, StringComparison.OrdinalIgnoreCase) ||
+                item.MeaningViStripped.Contains(query.Stripped, StringComparison.Ordinal) ||
+                item.MeaningEnLower.Contains(queryLower, StringComparison.Ordinal))
+                AddEntry(item.Entry);
         }
 
-        return results;
+        return new DictionarySearchPage(results, totalMatches);
     }
 
     public static string CleanQuery(string input)

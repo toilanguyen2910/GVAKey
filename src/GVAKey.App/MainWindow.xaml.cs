@@ -261,6 +261,9 @@ public partial class MainWindow : Window
 
         PageSubtitle.Text = GetSectionSubtitle(section);
 
+        if (changed && !_initializing)
+            SectionScrollViewer.ScrollToVerticalOffset(0);
+
         (StackPanel targetPanel, TranslateTransform targetTranslate) = section switch
         {
             "dictionary" => (SectionDictionary, DictTranslate),
@@ -775,15 +778,11 @@ public partial class MainWindow : Window
     {
         DictResultsPanel.Children.Clear();
         string query = DictSearchBox.Text;
-        var hits = _dictionary.Search(query, maxResults: 80);
-
-        if (_dictFilter != "all")
-            hits = hits.Where(h => string.Equals(h.Article, _dictFilter, StringComparison.OrdinalIgnoreCase)).ToList();
-
-        var shown = hits.Take(36).ToList();
+        var page = _dictionary.SearchPage(query, maxResults: 36, article: _dictFilter);
+        var shown = page.Entries;
         DictStatusText.Text = string.IsNullOrWhiteSpace(query)
-            ? LocalizationService.Format("Str_Dict_StatusDefaultFmt", shown.Count, _dictionary.Count)
-            : LocalizationService.Format("Str_Dict_StatusSearchFmt", hits.Count, shown.Count);
+            ? LocalizationService.Format("Str_Dict_StatusDefaultFmt", shown.Count, page.TotalMatches)
+            : LocalizationService.Format("Str_Dict_StatusSearchFmt", page.TotalMatches, shown.Count);
 
         foreach (var entry in shown)
             DictResultsPanel.Children.Add(BuildDictRow(entry));

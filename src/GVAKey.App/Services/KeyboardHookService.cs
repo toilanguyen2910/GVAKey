@@ -45,6 +45,10 @@ public sealed class KeyboardHookService : IDisposable
     private bool _ctrlShiftArmed;
     private bool _rightAltChordConsumed;
 
+    // Trigger keys of the global hotkeys that are still held down. Touched only on the hook
+    // thread. Used to swallow auto-repeat keydown events while the user keeps a hotkey pressed.
+    private readonly HashSet<uint> _hotkeyKeysDown = new();
+
     private nint _lastForegroundHwnd;
     private nint _lastKeystrokeHwnd;
     private volatile bool _excludedOverride;
@@ -326,6 +330,9 @@ public sealed class KeyboardHookService : IDisposable
             if (isKeyUp && vk == NativeMethods.VK_RMENU)
                 _rightAltChordConsumed = false;
 
+            if (isKeyUp)
+                _hotkeyKeysDown.Remove(vk);
+
             // 1. Release-triggered Ctrl + Shift mode switch (cancels if any other key was pressed).
             if (Settings.SwitchHotkey == SwitchHotkeyMode.CtrlShift)
             {
@@ -358,10 +365,17 @@ public sealed class KeyboardHookService : IDisposable
             // missed key-ups across UAC, Win+L, elevated windows, or AltGr can never stick.
             SyncModifiersFromOs();
 
+            // Drop latches for keys whose key-up we missed, then swallow auto-repeat keydown
+            // events for a hotkey trigger key that is still held down.
+            _hotkeyKeysDown.RemoveWhere(k => k != vk && !IsKeyAsyncDown((int)k));
+            if (_hotkeyKeysDown.Contains(vk))
+                return 1;
+
             // 2. Alternative switch hotkeys (Alt+Z or Ctrl+Alt+G).
             if (Settings.SwitchHotkey == SwitchHotkeyMode.AltZ &&
                 AnyAltDown && !CtrlDown && !WinDown && vk == 'Z')
             {
+                _hotkeyKeysDown.Add(vk);
                 NativeMethods.SendMenuMaskKey();
                 CycleMode();
                 return 1;
@@ -370,6 +384,7 @@ public sealed class KeyboardHookService : IDisposable
             if (Settings.SwitchHotkey == SwitchHotkeyMode.CtrlAltG &&
                 CtrlDown && AnyAltDown && !WinDown && vk == 'G')
             {
+                _hotkeyKeysDown.Add(vk);
                 NativeMethods.SendMenuMaskKey();
                 CycleMode();
                 return 1;
@@ -380,12 +395,14 @@ public sealed class KeyboardHookService : IDisposable
             {
                 if (vk == 'D')
                 {
+                    _hotkeyKeysDown.Add(vk);
                     NativeMethods.SendMenuMaskKey();
                     QuickLookupRequested?.Invoke();
                     return 1;
                 }
                 if (vk == 'K')
                 {
+                    _hotkeyKeysDown.Add(vk);
                     NativeMethods.SendMenuMaskKey();
                     CharBarToggleRequested?.Invoke();
                     return 1;
@@ -428,7 +445,7 @@ public sealed class KeyboardHookService : IDisposable
             if (vk is NativeMethods.VK_RETURN or NativeMethods.VK_TAB or NativeMethods.VK_ESCAPE or
                 NativeMethods.VK_LEFT or NativeMethods.VK_RIGHT or NativeMethods.VK_UP or NativeMethods.VK_DOWN or
                 NativeMethods.VK_HOME or NativeMethods.VK_END or NativeMethods.VK_PRIOR or NativeMethods.VK_NEXT or
-                NativeMethods.VK_DELETE)
+                NativeMethods.VK_INSERT or NativeMethods.VK_CLEAR or NativeMethods.VK_DELETE)
             {
                 if (!_excludedOverride && vk is NativeMethods.VK_TAB or NativeMethods.VK_RETURN)
                 {
@@ -451,7 +468,8 @@ public sealed class KeyboardHookService : IDisposable
             }
 
             bool capsLock = (NativeMethods.GetKeyState(NativeMethods.VK_CAPITAL) & 0x0001) != 0;
-            char? mappedChar = NativeMethods.VkToUsChar(vk, ShiftDown, capsLock);
+            bool numLock = (NativeMethods.GetKeyState(NativeMethods.VK_NUMLOCK) & 0x0001) != 0;
+            char? mappedChar = NativeMethods.VkToUsChar(vk, ShiftDown, capsLock, numLock);
             if (mappedChar is null)
             {
                 return NativeMethods.CallNextHookEx(_kbHook, nCode, wParam, lParam);
@@ -609,6 +627,7 @@ public sealed class KeyboardHookService : IDisposable
 
         _lastForegroundHwnd = hwnd;
         _lastKeystrokeHwnd = hwnd;
+        _hotkeyKeysDown.Clear();
         _coordinator.ResetWord();
         SyncModifiersFromOs();
 
