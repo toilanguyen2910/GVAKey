@@ -117,10 +117,10 @@ Get the latest Windows x64 binaries from [GitHub Releases (v1.3.0)](https://gith
 
 | Edition | Size | Best for / Phù hợp cho |
 | :--- | :---: | :--- |
-| **`GVAKey-win-x64-portable.exe`** | ~1.93 MB | Lightweight single file if [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) is already installed |
+| **`GVAKey-win-x64-portable.exe`** | ~1.96 MB | Lightweight single file if [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) is already installed |
 | **`GVAKey-win-x64-standalone.exe`** | ~167 MB | Self-contained single file — runs on any Windows 10/11 PC with zero extra installs *(khuyên dùng nếu máy chưa có .NET 10)* |
 
-> **WinGet packaging:** Validated Windows Package Manager (`winget` 1.6.0) manifests for `1.1.5` are maintained in [`packaging/winget/`](packaging/winget/SUBMIT_WINGET.md) for submission to `microsoft/winget-pkgs`.
+> **WinGet packaging:** Validated Windows Package Manager (`winget` 1.6.0) manifests for `1.3.0` are maintained in [`packaging/winget/`](packaging/winget/SUBMIT_WINGET.md) for submission to `microsoft/winget-pkgs`.
 
 ### Windows SmartScreen Notice · Lưu ý cảnh báo SmartScreen
 
@@ -135,8 +135,8 @@ Official `v1.3.0` checksums (also published in [`SHA256SUMS.txt`](https://github
 
 | File | SHA-256 | VirusTotal |
 | :--- | :--- | :--- |
-| `GVAKey-win-x64-portable.exe` | `1B55F8CABC282123FE1BA25247C4C785B44DB1B97077E6E6B5C84713BCB24BCD` | [Inspect hash on VirusTotal](https://www.virustotal.com/gui/file/1b55f8cabc282123fe1ba25247c4c785b44db1b97077e6e6b5c84713bcb24bcd) |
-| `GVAKey-win-x64-standalone.exe` | `8B7483E53743720BCA43F79897FD58267D726BC5C991085D2604DACB1FB53017` | [Inspect hash on VirusTotal](https://www.virustotal.com/gui/file/8b7483e53743720bca43f79897fd58267d726bc5c991085d2604dacb1fb53017) |
+| `GVAKey-win-x64-portable.exe` | `138F9DB027071FD90CCBC6FFE31B9443A303F38AF9A4EAA867EE10EA1B098983` | [Inspect hash on VirusTotal](https://www.virustotal.com/gui/file/138f9db027071fd90ccbc6ffe31b9443a303f38af9a4eaa867ee10ea1b098983) |
+| `GVAKey-win-x64-standalone.exe` | `328BB7736DE265563B9A5BB7D9930993BC4DB84190189DE853CA105EAD1513FC` | [Inspect hash on VirusTotal](https://www.virustotal.com/gui/file/328bb7736de265563b9a5bb7d9930993bc4db84190189de853ca105ead1513fc) |
 
 *Note: VirusTotal links above look up each release binary by its exact SHA-256 hash. If a binary has not yet been indexed on VirusTotal, you can upload your downloaded `.exe` directly at [virustotal.com](https://www.virustotal.com/) to run a fresh multi-engine scan yourself.*
 
@@ -144,10 +144,10 @@ Verify locally in PowerShell before launching:
 
 ```powershell
 Get-FileHash .\GVAKey-win-x64-portable.exe -Algorithm SHA256
-# Expected: 1B55F8CABC282123FE1BA25247C4C785B44DB1B97077E6E6B5C84713BCB24BCD
+# Expected: 138F9DB027071FD90CCBC6FFE31B9443A303F38AF9A4EAA867EE10EA1B098983
 
 Get-FileHash .\GVAKey-win-x64-standalone.exe -Algorithm SHA256
-# Expected: 8B7483E53743720BCA43F79897FD58267D726BC5C991085D2604DACB1FB53017
+# Expected: 328BB7736DE265563B9A5BB7D9930993BC4DB84190189DE853CA105EAD1513FC
 ```
 
 ---
@@ -193,7 +193,7 @@ GVAKey/
 ├── tests/
 │   └── GVAKey.Core.Tests/  # xUnit suite (1,900 tests: DE/VI parity, Duden §25 sz guards, EN auto-restore, plural/dative dictionary, IME conflict detector, macros, atomic settings, UI language)
 ├── packaging/
-│   └── winget/             # Validated winget 1.6.0 manifests (1.0.0–1.1.5) & submission guide
+│   └── winget/             # Validated winget 1.6.0 manifests (1.0.0–1.3.0) & submission guide
 ├── docs/
 │   ├── index.html          # GitHub Pages landing page & live browser Smart Telex-DE demo
 │   ├── robots.txt          # Search engine crawl rules for GitHub Pages

@@ -43,7 +43,7 @@ Bạn có thể copy và điều chỉnh thông tin dưới đây khi điền bi
 - **Security Policy URL:** `https://github.com/toilanguyen2910/GVAKey/blob/main/SECURITY.md`
 - **CI / Build System:** `GitHub Actions` (`https://github.com/toilanguyen2910/GVAKey/blob/main/.github/workflows/release.yml`)
 - **Artifacts to Sign:**
-  - `GVAKey-win-x64-portable.exe` (~1.92 MB framework-dependent .NET 10 WPF single-file executable)
+  - `GVAKey-win-x64-portable.exe` (~1.96 MB framework-dependent .NET 10 WPF single-file executable)
   - `GVAKey-win-x64-standalone.exe` (~167 MB self-contained .NET 10 WPF single-file executable)
 - **Short Project Description (for reviewers):**
   > GVAKey is a free, MIT-licensed native C# / .NET 10 WPF 3-in-1 keyboard utility (German, Vietnamese, English) for Windows 10/11 on US QWERTY keyboards, bundled with an offline 918-noun Goethe A1–B2 German `der/die/das` dictionary and Windows SAPI pronunciation. It uses a single `WH_KEYBOARD_LL` keyboard hook strictly in transient in-memory word buffers to transform German umlauts (`ae/oe/ue/sz`) and Vietnamese Telex/VNI keystrokes without QWERTZ Y/Z swaps or dual-hook conflicts. The app ships with zero third-party NuGet dependencies, zero telemetry, zero keystroke logging, an opt-out toggle for its GitHub Releases update checker, a bilingual English/Vietnamese auto-detecting interface, 1,900 automated xUnit tests, and passing GitHub CodeQL analysis (`csharp` + `actions`).
