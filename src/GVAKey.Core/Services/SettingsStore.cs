@@ -110,6 +110,8 @@ public static class SettingsStore
             loaded.VietnameseMethod = VietnameseInputMethod.Telex;
         if (!Enum.IsDefined(loaded.SwitchHotkey))
             loaded.SwitchHotkey = SwitchHotkeyMode.CtrlShift;
+        if (!Enum.IsDefined(loaded.UiLanguage))
+            loaded.UiLanguage = UiLanguageMode.Auto;
 
         if (string.IsNullOrWhiteSpace(loaded.SelectedWallpaper))
             loaded.SelectedWallpaper = "01-braun-studio";

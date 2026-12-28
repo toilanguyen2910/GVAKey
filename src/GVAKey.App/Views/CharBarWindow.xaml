@@ -22,7 +22,7 @@
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
             <Ellipse Width="6" Height="6" Fill="#D89232" Margin="4,0,8,0"/>
             <UniformGrid x:Name="KeyGrid" Rows="1" VerticalAlignment="Center"/>
-            <Button Style="{StaticResource ChromeIconButton}" Width="28" Height="28" Margin="6,0,0,0" Click="Close_Click" ToolTip="Ẩn (Ctrl+Alt+K)">
+            <Button Style="{StaticResource ChromeIconButton}" Width="28" Height="28" Margin="6,0,0,0" Click="Close_Click" ToolTip="{DynamicResource Str_CharBar_HideTooltip}">
                 <Path Data="M 4,4 L 10,10 M 10,4 L 4,10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" Width="14" Height="14" Stretch="None" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Button>
         </StackPanel>

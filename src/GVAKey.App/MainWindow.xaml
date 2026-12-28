@@ -111,40 +111,40 @@
 
                     <!-- Navigation Items -->
                     <StackPanel Grid.Row="2">
-                        <TextBlock x:Name="NavGroupLabel" Text="Không gian làm việc" FontFamily="{StaticResource FontUi}" FontSize="11.5" Foreground="#85858B" Margin="12,0,0,8"/>
+                        <TextBlock x:Name="NavGroupLabel" Text="{DynamicResource Str_Nav_Workspace}" FontFamily="{StaticResource FontUi}" FontSize="11.5" Foreground="#85858B" Margin="12,0,0,8"/>
 
                         <RadioButton x:Name="NavTyping" Style="{StaticResource NavButtonStyle}" IsChecked="True" Click="Nav_Click" Tag="typing">
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="M 1,4 L 15,4 L 15,12 L 1,12 Z M 4,7 L 5,7 M 7.5,7 L 8.5,7 M 11,7 L 12,7 M 4.5,10 L 11.5,10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" StrokeThickness="1.4" Width="16" Height="16" Stretch="None" Margin="0,0,10,0"/>
-                                <TextBlock x:Name="NavTypingLabel" Text="Bộ gõ" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="NavTypingLabel" Text="{DynamicResource Str_Nav_Typing}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
 
                         <RadioButton x:Name="NavDictionary" Style="{StaticResource NavButtonStyle}" Click="Nav_Click" Tag="dictionary">
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="M 3,2 L 13,2 L 13,14 L 3,14 Z M 6,6 L 10,6 M 6,9 L 10,9" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" StrokeThickness="1.4" Width="16" Height="16" Stretch="None" Margin="0,0,10,0"/>
-                                <TextBlock x:Name="NavDictLabel" Text="Từ điển Đức" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="NavDictLabel" Text="{DynamicResource Str_Nav_Dictionary}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
 
                         <RadioButton x:Name="NavMacros" Style="{StaticResource NavButtonStyle}" Click="Nav_Click" Tag="macros">
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="M 2,5 L 14,5 M 2,11 L 10,11 M 12,9 L 14,11 L 12,13" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" StrokeThickness="1.4" Width="16" Height="16" Stretch="None" Margin="0,0,10,0"/>
-                                <TextBlock x:Name="NavMacrosLabel" Text="Gõ tắt" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="NavMacrosLabel" Text="{DynamicResource Str_Nav_Macros}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
 
                         <RadioButton x:Name="NavAppearance" Style="{StaticResource NavButtonStyle}" Click="Nav_Click" Tag="appearance">
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="M 2,3 L 14,3 L 14,13 L 2,13 Z M 2,11 L 6,7 L 9,10 L 11,8 L 14,11" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" StrokeThickness="1.4" Width="16" Height="16" Stretch="None" Margin="0,0,10,0"/>
-                                <TextBlock x:Name="NavAppearLabel" Text="Hình nền" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="NavAppearLabel" Text="{DynamicResource Str_Nav_Appearance}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
 
                         <RadioButton x:Name="NavSettings" Style="{StaticResource NavButtonStyle}" Click="Nav_Click" Tag="settings">
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="M 3,5 L 13,5 M 3,11 L 13,11 M 6,3 L 6,7 M 10,9 L 10,13" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" StrokeThickness="1.4" Width="16" Height="16" Stretch="None" Margin="0,0,10,0"/>
-                                <TextBlock x:Name="NavSettingsLabel" Text="Hệ thống" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="NavSettingsLabel" Text="{DynamicResource Str_Nav_Settings}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
                     </StackPanel>
@@ -156,7 +156,7 @@
                             <TextBlock x:Name="VersionText" Text="v1.2.0" FontFamily="{StaticResource FontMono}" FontSize="11" Foreground="#85858B" VerticalAlignment="Center"/>
                             <TextBlock x:Name="PrivilegeBadge" Text="Standard" FontFamily="{StaticResource FontMono}" FontSize="11" Foreground="#A1A1A6" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
-                        <Button x:Name="UpdateButton" Style="{StaticResource SecondaryButtonStyle}" Height="28" Padding="6,0" FontSize="11" Margin="0,8,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="UpdateButton_Click" ToolTip="Kiểm tra phiên bản mới trên GitHub" Content="Kiểm tra cập nhật"/>
+                        <Button x:Name="UpdateButton" Style="{StaticResource SecondaryButtonStyle}" Height="28" Padding="6,0" FontSize="11" Margin="0,8,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="UpdateButton_Click" ToolTip="{DynamicResource Str_Update_IdleTooltip}" Content="{DynamicResource Str_Update_Idle}"/>
                     </StackPanel>
                 </Grid>
             </Border>
@@ -171,12 +171,12 @@
 
                 <!-- Minimal Titlebar Caption Area -->
                 <Grid Grid.Row="0" Background="Transparent" Margin="24,0,8,0">
-                    <TextBlock x:Name="PageSubtitle" Text="Bộ gõ 3-trong-1 trên bàn phím US QWERTY" FontFamily="{StaticResource FontUi}" FontSize="12" Foreground="#85858B" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="PageSubtitle" Text="{DynamicResource Str_Sub_Typing}" FontFamily="{StaticResource FontUi}" FontSize="12" Foreground="#85858B" VerticalAlignment="Center"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" shell:WindowChrome.IsHitTestVisibleInChrome="True">
-                        <Button Style="{StaticResource ChromeIconButton}" Click="Minimize_Click" ToolTip="Thu nhỏ">
+                        <Button Style="{StaticResource ChromeIconButton}" Click="Minimize_Click" ToolTip="{DynamicResource Str_Chrome_Minimize}">
                             <Path Data="M 4,8 L 12,8" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" Width="16" Height="16" Stretch="None"/>
                         </Button>
-                        <Button Style="{StaticResource ChromeIconButton}" Click="HideToTray_Click" ToolTip="Ẩn xuống khay hệ thống">
+                        <Button Style="{StaticResource ChromeIconButton}" Click="HideToTray_Click" ToolTip="{DynamicResource Str_Chrome_HideToTray}">
                             <Path Data="M 4,4 L 12,12 M 12,4 L 4,12" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" Width="16" Height="16" Stretch="None"/>
                         </Button>
                     </StackPanel>
@@ -196,12 +196,12 @@
                         <TextBlock x:Name="ImeConflictText" Grid.Column="1" FontSize="12" Foreground="#ECEEF2"
                                    TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
                         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button Style="{StaticResource SecondaryButtonStyle}" Content="Ẩn" Height="26"
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Str_Banner_Hide}" Height="26"
                                     Padding="10,0" FontSize="11.5" Margin="0,0,6,0" Click="DismissImeBannerSession_Click"
-                                    ToolTip="Ẩn cảnh báo trong phiên làm việc này"/>
-                            <Button Style="{StaticResource SecondaryButtonStyle}" Content="Không nhắc lại" Height="26"
+                                    ToolTip="{DynamicResource Str_Banner_HideTooltip}"/>
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Str_Banner_DismissForever}" Height="26"
                                     Padding="10,0" FontSize="11.5" Click="DismissImeBannerForever_Click"
-                                    ToolTip="Ẩn cảnh báo xung đột bộ gõ này vĩnh viễn"/>
+                                    ToolTip="{DynamicResource Str_Banner_DismissForeverTooltip}"/>
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -217,8 +217,8 @@
                             </StackPanel.RenderTransform>
                             <Grid Margin="0,0,0,20">
                                 <StackPanel>
-                                    <TextBlock x:Name="TypingTitle" Text="Bộ gõ" FontSize="26" FontWeight="Medium" Foreground="#EDEDED"/>
-                                    <TextBlock x:Name="TypingDesc" Text="Chuyển đổi Đức, Việt, Anh trong cùng một tiến trình nhẹ" FontSize="13" Foreground="#A1A1A6" Margin="0,4,0,0"/>
+                                    <TextBlock x:Name="TypingTitle" Text="{DynamicResource Str_Typing_Title}" FontSize="26" FontWeight="Medium" Foreground="#EDEDED"/>
+                                    <TextBlock x:Name="TypingDesc" Text="{DynamicResource Str_Typing_Desc}" FontSize="13" Foreground="#A1A1A6" Margin="0,4,0,0"/>
                                 </StackPanel>
 
                                 <!-- 3-way hardware mode switch -->
@@ -250,8 +250,8 @@
                             <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
                                 <StackPanel>
                                     <Grid Margin="0,0,0,12">
-                                        <TextBlock x:Name="PresetHeader" Text="Kiểu gõ tiếng Đức" FontSize="14" FontWeight="Medium" Foreground="#EDEDED" VerticalAlignment="Center"/>
-                                        <TextBlock x:Name="PresetHint" Text="Tự bảo vệ cụm aue, eue, que và giữ nguyên Y/Z" FontSize="12" Foreground="#85858B" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="PresetHeader" Text="{DynamicResource Str_Typing_DeHeader}" FontSize="14" FontWeight="Medium" Foreground="#EDEDED" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="PresetHint" Text="{DynamicResource Str_Typing_DeHint}" FontSize="12" Foreground="#85858B" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                     </Grid>
 
                                     <UniformGrid x:Name="GermanPresetGrid" Columns="3" Margin="0,0,0,16">
@@ -260,7 +260,7 @@
                                                 <ControlTemplate TargetType="RadioButton">
                                                     <Border x:Name="Bd" Background="#202126" BorderBrush="#1CEDEDED" BorderThickness="1" CornerRadius="10" Padding="12,10" Cursor="Hand">
                                                         <StackPanel>
-                                                            <TextBlock Text="Smart Telex-DE" FontSize="13" FontWeight="Medium" Foreground="#EDEDED"/>
+                                                            <TextBlock Text="{DynamicResource Str_Preset_SmartTelex}" FontSize="13" FontWeight="Medium" Foreground="#EDEDED"/>
                                                             <TextBlock Text="ae oe ue sz → ä ö ü ß" FontFamily="{StaticResource FontMono}" FontSize="11.5" Foreground="#A1A1A6" Margin="0,4,0,0"/>
                                                         </StackPanel>
                                                     </Border>
@@ -279,7 +279,7 @@
                                                 <ControlTemplate TargetType="RadioButton">
                                                     <Border x:Name="Bd" Background="#202126" BorderBrush="#1CEDEDED" BorderThickness="1" CornerRadius="10" Padding="12,10" Cursor="Hand">
                                                         <StackPanel>
-                                                            <TextBlock Text="Phím Đức US-Safe" FontSize="13" FontWeight="Medium" Foreground="#EDEDED"/>
+                                                            <TextBlock Text="{DynamicResource Str_Preset_GermanKeymap}" FontSize="13" FontWeight="Medium" Foreground="#EDEDED"/>
                                                             <TextBlock Text="[ ; ' - → ü ö ä ß" FontFamily="{StaticResource FontMono}" FontSize="11.5" Foreground="#A1A1A6" Margin="0,4,0,0"/>
                                                         </StackPanel>
                                                     </Border>
@@ -298,7 +298,7 @@
                                                 <ControlTemplate TargetType="RadioButton">
                                                     <Border x:Name="Bd" Background="#202126" BorderBrush="#1CEDEDED" BorderThickness="1" CornerRadius="10" Padding="12,10" Cursor="Hand">
                                                         <StackPanel>
-                                                            <TextBlock Text="Telex kiểu Việt" FontSize="13" FontWeight="Medium" Foreground="#EDEDED"/>
+                                                            <TextBlock Text="{DynamicResource Str_Preset_VietTelex}" FontSize="13" FontWeight="Medium" Foreground="#EDEDED"/>
                                                             <TextBlock Text="aw ow uw sz → ä ö ü ß" FontFamily="{StaticResource FontMono}" FontSize="11.5" Foreground="#A1A1A6" Margin="0,4,0,0"/>
                                                         </StackPanel>
                                                     </Border>
@@ -317,10 +317,10 @@
 
                                     <!-- Compact Options Row -->
                                     <UniformGrid Columns="2" Margin="0,0,0,4">
-                                        <CheckBox x:Name="OptRightAltGlobal" Style="{StaticResource BraunSwitchStyle}" Content="Right Alt nhanh ở mọi chế độ" Margin="0,0,16,8" Click="OptionToggle_Click"/>
-                                        <CheckBox x:Name="OptSsToEszett" Style="{StaticResource BraunSwitchStyle}" Content="Cho phép ss → ß (khuyên tắt)" ToolTip="Khi bật, mọi cặp ss sau nguyên âm đều thành ß — kể cả Wasser → Waßer, müssen → müßen, dass → daß. Chỉ bật khi bạn chủ ý gõ ss thay cho ß." Margin="16,0,0,8" Click="OptionToggle_Click"/>
-                                        <CheckBox x:Name="OptSwapYZ" Style="{StaticResource BraunSwitchStyle}" Content="Đảo Y / Z trong phím Đức" Margin="0,0,16,0" Click="OptionToggle_Click"/>
-                                        <CheckBox x:Name="OptModernTone" Style="{StaticResource BraunSwitchStyle}" Content="Đặt dấu Việt kiểu mới (hoà, thuý)" Margin="16,0,0,0" Click="OptionToggle_Click"/>
+                                        <CheckBox x:Name="OptRightAltGlobal" Style="{StaticResource BraunSwitchStyle}" Content="{DynamicResource Str_Opt_RightAltGlobal}" Margin="0,0,16,8" Click="OptionToggle_Click"/>
+                                        <CheckBox x:Name="OptSsToEszett" Style="{StaticResource BraunSwitchStyle}" Content="{DynamicResource Str_Opt_SsToEszett}" ToolTip="{DynamicResource Str_Opt_SsToEszettTooltip}" Margin="16,0,0,8" Click="OptionToggle_Click"/>
+                                        <CheckBox x:Name="OptSwapYZ" Style="{StaticResource BraunSwitchStyle}" Content="{DynamicResource Str_Opt_SwapYZ}" Margin="0,0,16,0" Click="OptionToggle_Click"/>
+                                        <CheckBox x:Name="OptModernTone" Style="{StaticResource BraunSwitchStyle}" Content="{DynamicResource Str_Opt_ModernTone}" Margin="16,0,0,0" Click="OptionToggle_Click"/>
                                     </UniformGrid>
 
                                     <Grid Margin="0,12,0,0">
@@ -329,14 +329,14 @@
                                             <ColumnDefinition Width="Auto"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Text="Kiểu gõ Việt" FontSize="12.5" Foreground="#A1A1A6" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                        <TextBlock Text="{DynamicResource Str_Typing_ViMethod}" FontSize="12.5" Foreground="#A1A1A6" VerticalAlignment="Center" Margin="0,0,12,0"/>
                                         <Border Grid.Column="1" Background="#202126" BorderBrush="{StaticResource BrushHairline}" BorderThickness="1" CornerRadius="8" Padding="2">
                                             <StackPanel Orientation="Horizontal">
                                                 <RadioButton x:Name="ViTelexBtn" Style="{StaticResource SegmentRadioStyle}" Height="26" GroupName="ViMethod" Content="Telex" IsChecked="True" Click="ViMethod_Click" Tag="Telex"/>
                                                 <RadioButton x:Name="ViVniBtn" Style="{StaticResource SegmentRadioStyle}" Height="26" GroupName="ViMethod" Content="VNI" Click="ViMethod_Click" Tag="Vni"/>
                                             </StackPanel>
                                         </Border>
-                                        <CheckBox x:Name="OptEnglishRestore" Grid.Column="2" Style="{StaticResource BraunSwitchStyle}" Content="Tự khôi phục từ tiếng Anh" ToolTip="Tự khôi phục từ tiếng Anh khi gõ dấu cách. Âm tiết Việt hợp lệ luôn được ưu tiên (ví dụ test → tét, six → sĩ, there → thể)." HorizontalAlignment="Right" Margin="16,0,0,0" Click="OptionToggle_Click"/>
+                                        <CheckBox x:Name="OptEnglishRestore" Grid.Column="2" Style="{StaticResource BraunSwitchStyle}" Content="{DynamicResource Str_Opt_EnglishRestore}" ToolTip="{DynamicResource Str_Opt_EnglishRestoreTooltip}" HorizontalAlignment="Right" Margin="16,0,0,0" Click="OptionToggle_Click"/>
                                     </Grid>
                                 </StackPanel>
                             </Border>
@@ -345,8 +345,8 @@
                             <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
                                 <StackPanel>
                                     <Grid Margin="0,0,0,12">
-                                        <TextBlock x:Name="KeymapHeader" Text="Bản đồ phím tắt tiếng Đức" FontSize="14" FontWeight="Medium" Foreground="#EDEDED"/>
-                                        <TextBlock Text="Bấm lặp phím để hoàn tác · RAlt + phím để gõ nhanh" FontSize="12" Foreground="#85858B" HorizontalAlignment="Right"/>
+                                        <TextBlock x:Name="KeymapHeader" Text="{DynamicResource Str_Keymap_Header}" FontSize="14" FontWeight="Medium" Foreground="#EDEDED"/>
+                                        <TextBlock Text="{DynamicResource Str_Keymap_Hint}" FontSize="12" Foreground="#85858B" HorizontalAlignment="Right"/>
                                     </Grid>
                                     <UniformGrid x:Name="KeycapLegendPanel" Columns="4" Margin="0,0,0,4"/>
                                 </StackPanel>
@@ -360,9 +360,9 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Thử gõ" FontSize="13" Foreground="#A1A1A6" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                    <TextBlock Text="{DynamicResource Str_TryTyping_Label}" FontSize="13" Foreground="#A1A1A6" VerticalAlignment="Center" Margin="0,0,12,0"/>
                                     <TextBox x:Name="TestInputBox" Grid.Column="1" Style="{StaticResource DarkTextBoxStyle}" FontFamily="{StaticResource FontMono}" FontSize="13" Text="ueber · Strasze · neue · Feuer · tiếng Việt"/>
-                                    <Button Grid.Column="2" Style="{StaticResource SecondaryButtonStyle}" Content="Xóa" Margin="8,0,0,0" Click="ClearTest_Click"/>
+                                    <Button Grid.Column="2" Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Str_Btn_Clear}" Margin="8,0,0,0" Click="ClearTest_Click"/>
                                 </Grid>
                             </Border>
                         </StackPanel>
@@ -378,10 +378,10 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" Margin="0,0,16,0">
-                                    <TextBlock Text="Từ điển Đức" FontSize="26" FontWeight="Medium" Foreground="#EDEDED"/>
-                                    <TextBlock x:Name="DictSubtitle" Text="918 danh từ Goethe A1–B2 offline · tra theo số ít/số nhiều, ae/oe/ue/ss, tiếng Việt hoặc Anh" FontSize="13" Foreground="#A1A1A6" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{DynamicResource Str_Dict_Title}" FontSize="26" FontWeight="Medium" Foreground="#EDEDED"/>
+                                    <TextBlock x:Name="DictSubtitle" Text="918 Goethe A1–B2 nouns offline" FontSize="13" Foreground="#A1A1A6" Margin="0,4,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
-                                <Button Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}" Content="Mở popup (Ctrl+Alt+D)" HorizontalAlignment="Right" VerticalAlignment="Bottom" Click="OpenPopup_Click"/>
+                                <Button Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Str_Dict_OpenPopup}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Click="OpenPopup_Click"/>
                             </Grid>
 
                             <Grid Margin="0,0,0,12">
@@ -392,7 +392,7 @@
                                 <TextBox x:Name="DictSearchBox" Grid.Column="0" Style="{StaticResource DarkTextBoxStyle}" Margin="0,0,12,0" TextChanged="DictSearchBox_TextChanged"/>
                                 <Border Grid.Column="1" Background="#D919191B" BorderBrush="{StaticResource BrushHairlineStrong}" BorderThickness="1" CornerRadius="8" Padding="2">
                                     <StackPanel Orientation="Horizontal">
-                                        <RadioButton x:Name="FilterAll" Style="{StaticResource SegmentRadioStyle}" Height="28" GroupName="ArtFilter" Content="Tất cả" IsChecked="True" Click="ArtFilter_Click" Tag="all"/>
+                                        <RadioButton x:Name="FilterAll" Style="{StaticResource SegmentRadioStyle}" Height="28" GroupName="ArtFilter" Content="{DynamicResource Str_Dict_FilterAll}" IsChecked="True" Click="ArtFilter_Click" Tag="all"/>
                                         <RadioButton x:Name="FilterDer" Style="{StaticResource SegmentRadioStyle}" Height="28" GroupName="ArtFilter" Content="der" Foreground="#5B9BD5" Click="ArtFilter_Click" Tag="der"/>
                                         <RadioButton x:Name="FilterDie" Style="{StaticResource SegmentRadioStyle}" Height="28" GroupName="ArtFilter" Content="die" Foreground="#D96B6B" Click="ArtFilter_Click" Tag="die"/>
                                         <RadioButton x:Name="FilterDas" Style="{StaticResource SegmentRadioStyle}" Height="28" GroupName="ArtFilter" Content="das" Foreground="#63B383" Click="ArtFilter_Click" Tag="das"/>
@@ -400,7 +400,7 @@
                                 </Border>
                             </Grid>
 
-                            <TextBlock x:Name="DictStatusText" Text="Hiển thị 40 kết quả đầu" FontFamily="{StaticResource FontMono}" FontSize="11.5" Foreground="#85858B" Margin="2,0,0,10"/>
+                            <TextBlock x:Name="DictStatusText" Text="" FontFamily="{StaticResource FontMono}" FontSize="11.5" Foreground="#85858B" Margin="2,0,0,10"/>
 
                             <StackPanel x:Name="DictResultsPanel"/>
                         </StackPanel>
@@ -412,17 +412,17 @@
                             </StackPanel.RenderTransform>
                             <Grid Margin="0,0,0,16">
                                 <StackPanel>
-                                    <TextBlock Text="Gõ tắt" FontSize="26" FontWeight="Medium" Foreground="#EDEDED"/>
-                                    <TextBlock Text="Bung cụm từ tiếng Đức khi nhấn Space, Enter hoặc dấu câu (ưu tiên trước khôi phục tiếng Anh)" FontSize="13" Foreground="#A1A1A6" Margin="0,4,0,0"/>
+                                    <TextBlock Text="{DynamicResource Str_Macros_Title}" FontSize="26" FontWeight="Medium" Foreground="#EDEDED"/>
+                                    <TextBlock Text="{DynamicResource Str_Macros_Desc}" FontSize="13" Foreground="#A1A1A6" Margin="0,4,0,0"/>
                                 </StackPanel>
-                                <Button Style="{StaticResource SecondaryButtonStyle}" Content="Đặt lại mặc định" HorizontalAlignment="Right" VerticalAlignment="Bottom" Click="ResetMacros_Click"/>
+                                <Button Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Str_Macros_Reset}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Click="ResetMacros_Click"/>
                             </Grid>
 
                             <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
                                 <StackPanel>
                                     <UniformGrid Columns="2" Margin="0,0,0,12">
-                                        <CheckBox x:Name="OptMacrosEnabled" Style="{StaticResource BraunSwitchStyle}" Content="Bật gõ tắt" Margin="0,0,16,0" Click="OptionToggle_Click"/>
-                                        <CheckBox x:Name="OptMacrosInVi" Style="{StaticResource BraunSwitchStyle}" Content="Áp dụng cả trong chế độ VI" Margin="16,0,0,0" Click="OptionToggle_Click"/>
+                                        <CheckBox x:Name="OptMacrosEnabled" Style="{StaticResource BraunSwitchStyle}" Content="{DynamicResource Str_Opt_MacrosEnabled}" Margin="0,0,16,0" Click="OptionToggle_Click"/>
+                                        <CheckBox x:Name="OptMacrosInVi" Style="{StaticResource BraunSwitchStyle}" Content="{DynamicResource Str_Opt_MacrosInVi}" Margin="16,0,0,0" Click="OptionToggle_Click"/>
                                     </UniformGrid>
 
                                     <Border Height="1" Background="{StaticResource BrushHairline}" Margin="0,0,0,12"/>
@@ -434,10 +434,10 @@
                                             <ColumnDefinition Width="Auto"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBox x:Name="MacroTriggerBox" Grid.Column="0" Style="{StaticResource DarkTextBoxStyle}" FontFamily="{StaticResource FontMono}" Margin="0,0,8,0" ToolTip="Từ tắt"/>
-                                        <TextBox x:Name="MacroReplaceBox" Grid.Column="1" Style="{StaticResource DarkTextBoxStyle}" Margin="0,0,8,0" ToolTip="Nội dung thay thế"/>
-                                        <CheckBox x:Name="MacroCaseCheck" Grid.Column="2" Content="Phân biệt hoa" Foreground="#A1A1A6" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                                        <Button Grid.Column="3" Style="{StaticResource PrimaryButtonStyle}" Content="Thêm" Click="AddMacro_Click"/>
+                                        <TextBox x:Name="MacroTriggerBox" Grid.Column="0" Style="{StaticResource DarkTextBoxStyle}" FontFamily="{StaticResource FontMono}" Margin="0,0,8,0" ToolTip="{DynamicResource Str_Macros_TriggerTooltip}"/>
+                                        <TextBox x:Name="MacroReplaceBox" Grid.Column="1" Style="{StaticResource DarkTextBoxStyle}" Margin="0,0,8,0" ToolTip="{DynamicResource Str_Macros_ReplaceTooltip}"/>
+                                        <CheckBox x:Name="MacroCaseCheck" Grid.Column="2" Content="{DynamicResource Str_Macros_CaseSensitive}" Foreground="#A1A1A6" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                        <Button Grid.Column="3" Style="{StaticResource PrimaryButtonStyle}" Content="{DynamicResource Str_Btn_Add}" Click="AddMacro_Click"/>
                                     </Grid>
                                 </StackPanel>
                             </Border>
@@ -452,10 +452,10 @@
                             </StackPanel.RenderTransform>
                             <Grid Margin="0,0,0,16">
                                 <StackPanel>
-                                    <TextBlock Text="Hình nền" FontSize="26" FontWeight="Medium" Foreground="#EDEDED"/>
-                                    <TextBlock Text="Chọn ảnh nền tích hợp hoặc ảnh riêng từ máy, cân chỉnh lớp phủ để chữ luôn sắc nét" FontSize="13" Foreground="#A1A1A6" Margin="0,4,0,0"/>
+                                    <TextBlock Text="{DynamicResource Str_Appear_Title}" FontSize="26" FontWeight="Medium" Foreground="#EDEDED"/>
+                                    <TextBlock Text="{DynamicResource Str_Appear_Desc}" FontSize="13" Foreground="#A1A1A6" Margin="0,4,0,0"/>
                                 </StackPanel>
-                                <Button Style="{StaticResource SecondaryButtonStyle}" Content="Thanh ký tự (Ctrl+Alt+K)" HorizontalAlignment="Right" VerticalAlignment="Bottom" Click="ToggleCharBar_Click"/>
+                                <Button Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Str_Appear_CharBar}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Click="ToggleCharBar_Click"/>
                             </Grid>
 
                             <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
@@ -463,8 +463,8 @@
                                     <UniformGrid x:Name="WallpaperGrid" Columns="4" Margin="0,0,0,16"/>
 
                                     <Grid Margin="0,0,0,16">
-                                        <Button Style="{StaticResource PrimaryButtonStyle}" Content="Chọn ảnh từ máy" HorizontalAlignment="Left" Click="BrowseWallpaper_Click"/>
-                                        <TextBlock x:Name="CustomWallpaperPathText" Text="Chưa chọn ảnh riêng" FontFamily="{StaticResource FontMono}" FontSize="11.5" Foreground="#85858B" VerticalAlignment="Center" HorizontalAlignment="Right" MaxWidth="360" TextTrimming="CharacterEllipsis"/>
+                                        <Button Style="{StaticResource PrimaryButtonStyle}" Content="{DynamicResource Str_Appear_Browse}" HorizontalAlignment="Left" Click="BrowseWallpaper_Click"/>
+                                        <TextBlock x:Name="CustomWallpaperPathText" Text="{DynamicResource Str_Appear_NoCustom}" FontFamily="{StaticResource FontMono}" FontSize="11.5" Foreground="#85858B" VerticalAlignment="Center" HorizontalAlignment="Right" MaxWidth="360" TextTrimming="CharacterEllipsis"/>
                                     </Grid>
 
                                     <Border Height="1" Background="{StaticResource BrushHairline}" Margin="0,0,0,16"/>
@@ -476,7 +476,7 @@
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="52"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Text="Độ tối lớp phủ" FontSize="13" Foreground="#EDEDED" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{DynamicResource Str_Appear_Scrim}" FontSize="13" Foreground="#EDEDED" VerticalAlignment="Center"/>
                                         <Slider x:Name="ScrimSlider" Grid.Column="1" Style="{StaticResource BraunSliderStyle}" Minimum="0.30" Maximum="0.95" Value="0.78" ValueChanged="WallpaperSlider_Changed"/>
                                         <TextBlock x:Name="ScrimValueText" Grid.Column="2" Text="78%" FontFamily="{StaticResource FontMono}" FontSize="12" Foreground="#A1A1A6" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                     </Grid>
@@ -488,7 +488,7 @@
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="52"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Text="Độ mờ hình nền" FontSize="13" Foreground="#EDEDED" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{DynamicResource Str_Appear_Blur}" FontSize="13" Foreground="#EDEDED" VerticalAlignment="Center"/>
                                         <Slider x:Name="BlurSlider" Grid.Column="1" Style="{StaticResource BraunSliderStyle}" Minimum="0" Maximum="24" Value="4" ValueChanged="WallpaperSlider_Changed"/>
                                         <TextBlock x:Name="BlurValueText" Grid.Column="2" Text="4 px" FontFamily="{StaticResource FontMono}" FontSize="12" Foreground="#A1A1A6" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                     </Grid>
@@ -502,14 +502,27 @@
                                 <TranslateTransform x:Name="SettingsTranslate" Y="0"/>
                             </StackPanel.RenderTransform>
                             <StackPanel Margin="0,0,0,16">
-                                <TextBlock Text="Hệ thống" FontSize="26" FontWeight="Medium" Foreground="#EDEDED"/>
-                                <TextBlock Text="Phím tắt chuyển chế độ, loại trừ ứng dụng lập trình và quyền chạy Windows" FontSize="13" Foreground="#A1A1A6" Margin="0,4,0,0"/>
+                                <TextBlock Text="{DynamicResource Str_Settings_Title}" FontSize="26" FontWeight="Medium" Foreground="#EDEDED"/>
+                                <TextBlock Text="{DynamicResource Str_Settings_Desc}" FontSize="13" Foreground="#A1A1A6" Margin="0,4,0,0"/>
                             </StackPanel>
 
                             <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
                                 <StackPanel>
                                     <Grid Margin="0,0,0,12">
-                                        <TextBlock Text="Phím tắt chuyển DE / VI / EN" FontSize="13" Foreground="#EDEDED" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{DynamicResource Str_Settings_UiLanguage}" FontSize="13" Foreground="#EDEDED" VerticalAlignment="Center"/>
+                                        <Border Background="#202126" BorderBrush="{StaticResource BrushHairline}" BorderThickness="1" CornerRadius="8" Padding="2" HorizontalAlignment="Right">
+                                            <StackPanel Orientation="Horizontal">
+                                                <RadioButton x:Name="UiLangAuto" Style="{StaticResource SegmentRadioStyle}" Height="28" GroupName="UiLangGroup" Content="{DynamicResource Str_Settings_UiLangAuto}" IsChecked="True" Click="UiLanguage_Click" Tag="Auto"/>
+                                                <RadioButton x:Name="UiLangEn" Style="{StaticResource SegmentRadioStyle}" Height="28" GroupName="UiLangGroup" Content="English" Click="UiLanguage_Click" Tag="English"/>
+                                                <RadioButton x:Name="UiLangVi" Style="{StaticResource SegmentRadioStyle}" Height="28" GroupName="UiLangGroup" Content="Tiếng Việt" Click="UiLanguage_Click" Tag="Vietnamese"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+
+                                    <Border Height="1" Background="{StaticResource BrushHairline}" Margin="0,0,0,12"/>
+
+                                    <Grid Margin="0,0,0,12">
+                                        <TextBlock Text="{DynamicResource Str_Settings_SwitchHotkey}" FontSize="13" Foreground="#EDEDED" VerticalAlignment="Center"/>
                                         <Border Background="#202126" BorderBrush="{StaticResource BrushHairline}" BorderThickness="1" CornerRadius="8" Padding="2" HorizontalAlignment="Right">
                                             <StackPanel Orientation="Horizontal">
                                                 <RadioButton x:Name="HotkeyCtrlShift" Style="{StaticResource SegmentRadioStyle}" Height="28" GroupName="HotkeyGroup" Content="Ctrl + Shift" IsChecked="True" Click="Hotkey_Click" Tag="CtrlShift"/>
@@ -521,27 +534,27 @@
 
                                     <Border Height="1" Background="{StaticResource BrushHairline}" Margin="0,0,0,12"/>
 
-                                    <CheckBox x:Name="OptShowOsd" Style="{StaticResource BraunSwitchStyle}" Content="Hiện nhãn nhỏ (OSD) ở góc màn hình khi chuyển chế độ" Margin="0,0,0,12" Click="OptionToggle_Click"/>
-                                    <CheckBox x:Name="OptPerAppExclusion" Style="{StaticResource BraunSwitchStyle}" Content="Tự chuyển EN trong IDE và terminal (khôi phục khi rời)" Margin="0,0,0,12" Click="OptionToggle_Click"/>
-                                    <CheckBox x:Name="OptRunAtStartup" Style="{StaticResource BraunSwitchStyle}" Content="Khởi động cùng Windows (HKCU Run)" Margin="0,0,0,12" Click="StartupToggle_Click"/>
-                                    <CheckBox x:Name="OptStartMinimized" Style="{StaticResource BraunSwitchStyle}" Content="Ẩn sẵn xuống khay hệ thống khi mở máy" Margin="0,0,0,12" Click="OptionToggle_Click"/>
-                                    <CheckBox x:Name="OptAutoCheckUpdates" Style="{StaticResource BraunSwitchStyle}" Content="Tự kiểm tra cập nhật nền qua GitHub Releases" ToolTip="Tự kiểm tra phiên bản mới khi mở ứng dụng và mỗi 30 phút. Tắt nếu bạn chỉ muốn kiểm tra khi bấm nút thủ công." Click="OptionToggle_Click"/>
+                                    <CheckBox x:Name="OptShowOsd" Style="{StaticResource BraunSwitchStyle}" Content="{DynamicResource Str_Opt_ShowOsd}" Margin="0,0,0,12" Click="OptionToggle_Click"/>
+                                    <CheckBox x:Name="OptPerAppExclusion" Style="{StaticResource BraunSwitchStyle}" Content="{DynamicResource Str_Opt_PerAppExclusion}" Margin="0,0,0,12" Click="OptionToggle_Click"/>
+                                    <CheckBox x:Name="OptRunAtStartup" Style="{StaticResource BraunSwitchStyle}" Content="{DynamicResource Str_Opt_RunAtStartup}" Margin="0,0,0,12" Click="StartupToggle_Click"/>
+                                    <CheckBox x:Name="OptStartMinimized" Style="{StaticResource BraunSwitchStyle}" Content="{DynamicResource Str_Opt_StartMinimized}" Margin="0,0,0,12" Click="OptionToggle_Click"/>
+                                    <CheckBox x:Name="OptAutoCheckUpdates" Style="{StaticResource BraunSwitchStyle}" Content="{DynamicResource Str_Opt_AutoCheckUpdates}" ToolTip="{DynamicResource Str_Opt_AutoCheckUpdatesTooltip}" Click="OptionToggle_Click"/>
                                 </StackPanel>
                             </Border>
 
                             <!-- Excluded Apps Card -->
                             <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
                                 <StackPanel>
-                                    <TextBlock Text="Ứng dụng tự động chuyển sang EN" FontSize="13.5" FontWeight="Medium" Foreground="#EDEDED" Margin="0,0,0,8"/>
+                                    <TextBlock Text="{DynamicResource Str_Excluded_Title}" FontSize="13.5" FontWeight="Medium" Foreground="#EDEDED" Margin="0,0,0,8"/>
                                     <Grid Margin="0,0,0,8">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <TextBox x:Name="ExcludedAppsBox" Grid.Column="0" Style="{StaticResource DarkTextBoxStyle}" FontFamily="{StaticResource FontMono}" FontSize="12.5" Margin="0,0,8,0"/>
-                                        <Button Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}" Content="Lưu danh sách" Click="SaveExcludedApps_Click"/>
+                                        <Button Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Str_Excluded_Save}" Click="SaveExcludedApps_Click"/>
                                     </Grid>
-                                    <TextBlock Text="Phân cách bằng dấu phẩy, ví dụ: Code.exe, WindowsTerminal.exe, cmd.exe" FontSize="11.5" Foreground="#85858B"/>
+                                    <TextBlock Text="{DynamicResource Str_Excluded_Hint}" FontSize="11.5" Foreground="#85858B"/>
                                 </StackPanel>
                             </Border>
 
@@ -553,10 +566,10 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0" Margin="0,0,16,0">
-                                        <TextBlock Text="Quyền Administrator (Windows UIPI)" FontSize="13.5" FontWeight="Medium" Foreground="#EDEDED"/>
-                                        <TextBlock Text="Mặc định chạy quyền chuẩn để không hiện hộp thoại UAC. Chỉ bật khi cần gõ trong cửa sổ Admin." FontSize="12" Foreground="#85858B" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{DynamicResource Str_Admin_Title}" FontSize="13.5" FontWeight="Medium" Foreground="#EDEDED"/>
+                                        <TextBlock Text="{DynamicResource Str_Admin_Desc}" FontSize="12" Foreground="#85858B" Margin="0,4,0,0" TextWrapping="Wrap"/>
                                     </StackPanel>
-                                    <Button x:Name="ElevateBtn" Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}" Content="Chạy lại với quyền Admin" HorizontalAlignment="Right" VerticalAlignment="Center" Click="Elevate_Click"/>
+                                    <Button x:Name="ElevateBtn" Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Str_Admin_RestartBtn}" HorizontalAlignment="Right" VerticalAlignment="Center" Click="Elevate_Click"/>
                                 </Grid>
                             </Border>
 
@@ -567,10 +580,10 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0" Margin="0,0,16,0">
-                                        <TextBlock Text="Chẩn đoán &amp; báo lỗi" FontSize="13.5" FontWeight="Medium" Foreground="#EDEDED"/>
-                                        <TextBlock x:Name="DiagnosticsHintText" Text="Chép phiên bản, Windows, layout bàn phím và crash.log gần nhất (không bao giờ ghi phím gõ)." FontSize="12" Foreground="#85858B" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{DynamicResource Str_Diag_Title}" FontSize="13.5" FontWeight="Medium" Foreground="#EDEDED"/>
+                                        <TextBlock x:Name="DiagnosticsHintText" Text="{DynamicResource Str_Diag_Desc}" FontSize="12" Foreground="#85858B" Margin="0,4,0,0" TextWrapping="Wrap"/>
                                     </StackPanel>
-                                    <Button x:Name="CopyDiagnosticsBtn" Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}" Content="Copy chẩn đoán" HorizontalAlignment="Right" VerticalAlignment="Center" Click="CopyDiagnostics_Click"/>
+                                    <Button x:Name="CopyDiagnosticsBtn" Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Str_Diag_CopyBtn}" HorizontalAlignment="Right" VerticalAlignment="Center" Click="CopyDiagnostics_Click"/>
                                 </Grid>
                             </Border>
                         </StackPanel>

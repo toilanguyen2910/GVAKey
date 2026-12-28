@@ -56,15 +56,15 @@ public sealed class UpdateService
             {
                 int code = (int)response.StatusCode;
                 string message = code is 403 or 429
-                    ? "GitHub đang giới hạn tần suất kiểm tra. Hãy thử lại sau ít phút."
-                    : $"Máy chủ GitHub trả về lỗi HTTP {code}.";
+                    ? LocalizationService.Get("Str_UpdErr_RateLimit")
+                    : LocalizationService.Format("Str_UpdErr_HttpFmt", code);
                 return new UpdateCheckResult(UpdateCheckStatus.Failed, Error: message);
             }
 
             string json = await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
             ReleaseInfo? release = GitHubReleaseParser.ParseLatestRelease(json);
             if (release is null)
-                return new UpdateCheckResult(UpdateCheckStatus.Failed, Error: "Dữ liệu bản phát hành không hợp lệ.");
+                return new UpdateCheckResult(UpdateCheckStatus.Failed, Error: LocalizationService.Get("Str_UpdErr_InvalidData"));
 
             if (!UpdateVersion.IsNewer(release.Tag, CurrentVersion))
                 return new UpdateCheckResult(UpdateCheckStatus.UpToDate);
@@ -73,15 +73,15 @@ public sealed class UpdateService
         }
         catch (OperationCanceledException)
         {
-            return new UpdateCheckResult(UpdateCheckStatus.Failed, Error: "Hết thời gian chờ kết nối GitHub.");
+            return new UpdateCheckResult(UpdateCheckStatus.Failed, Error: LocalizationService.Get("Str_UpdErr_Timeout"));
         }
         catch (HttpRequestException)
         {
-            return new UpdateCheckResult(UpdateCheckStatus.Failed, Error: "Không kết nối được GitHub. Kiểm tra mạng rồi thử lại.");
+            return new UpdateCheckResult(UpdateCheckStatus.Failed, Error: LocalizationService.Get("Str_UpdErr_Network"));
         }
         catch (Exception)
         {
-            return new UpdateCheckResult(UpdateCheckStatus.Failed, Error: "Không kiểm tra được cập nhật.");
+            return new UpdateCheckResult(UpdateCheckStatus.Failed, Error: LocalizationService.Get("Str_UpdErr_Generic"));
         }
     }
 
@@ -89,20 +89,20 @@ public sealed class UpdateService
     {
         string? exePath = Environment.ProcessPath;
         if (string.IsNullOrWhiteSpace(exePath) || !File.Exists(exePath))
-            throw new InvalidOperationException("Không xác định được file ứng dụng đang chạy.");
+            throw new InvalidOperationException(LocalizationService.Get("Str_UpdErr_ExePath"));
 
         bool isStandalone = new FileInfo(exePath).Length > StandaloneSizeThresholdBytes;
         string assetName = isStandalone
             ? GitHubReleaseParser.StandaloneAssetName
             : GitHubReleaseParser.PortableAssetName;
         ReleaseAsset asset = release.FindAsset(assetName)
-            ?? throw new InvalidOperationException($"Bản phát hành {release.Tag} không có file {assetName}.");
+            ?? throw new InvalidOperationException(LocalizationService.Format("Str_UpdErr_MissingAssetFmt", release.Tag, assetName));
         ReleaseAsset checksumsAsset = release.FindAsset(GitHubReleaseParser.ChecksumsAssetName)
-            ?? throw new InvalidOperationException("Bản phát hành thiếu SHA256SUMS.txt nên đã hủy cập nhật để an toàn.");
+            ?? throw new InvalidOperationException(LocalizationService.Get("Str_UpdErr_MissingChecksums"));
 
         var checksums = GitHubReleaseParser.ParseChecksums(await DownloadStringAsync(checksumsAsset.DownloadUrl, ct).ConfigureAwait(false));
         if (!checksums.TryGetValue(assetName, out string? expectedHash))
-            throw new InvalidOperationException("SHA256SUMS.txt không có mã băm cho file cần tải.");
+            throw new InvalidOperationException(LocalizationService.Get("Str_UpdErr_MissingHash"));
 
         string newExePath = exePath + ".new";
         try
@@ -118,7 +118,7 @@ public sealed class UpdateService
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             TryDelete(newExePath);
-            throw new InvalidOperationException("Không ghi được file cập nhật vào thư mục ứng dụng. Hãy tải bản mới thủ công từ trang phát hành.", ex);
+            throw new InvalidOperationException(LocalizationService.Get("Str_UpdErr_WriteDenied"), ex);
         }
         catch
         {
@@ -139,7 +139,7 @@ public sealed class UpdateService
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
-            throw new InvalidOperationException("Hết thời gian chờ khi tải danh sách kiểm tra SHA-256. Hãy kiểm tra mạng rồi thử lại.");
+            throw new InvalidOperationException(LocalizationService.Get("Str_UpdErr_ChecksumsTimeout"));
         }
     }
 
@@ -189,7 +189,7 @@ public sealed class UpdateService
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
-            throw new InvalidOperationException("Hết thời gian chờ dữ liệu khi tải bản cập nhật. Hãy kiểm tra mạng rồi thử lại.");
+            throw new InvalidOperationException(LocalizationService.Get("Str_UpdErr_DownloadTimeout"));
         }
 
         string actualHash;
@@ -197,7 +197,7 @@ public sealed class UpdateService
             actualHash = Convert.ToHexString(await SHA256.HashDataAsync(stream, ct).ConfigureAwait(false));
 
         if (!string.Equals(actualHash, expectedHash, StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("File tải về không khớp mã SHA-256. Đã hủy cập nhật.");
+            throw new InvalidOperationException(LocalizationService.Get("Str_UpdErr_HashMismatch"));
     }
 
     private static void StartApplyScript(string exePath, string newExePath)
@@ -257,7 +257,7 @@ public sealed class UpdateService
         {
             using var proc = Process.Start(startInfo);
             if (proc is null)
-                throw new InvalidOperationException("Không khởi chạy được trình áp dụng cập nhật.");
+                throw new InvalidOperationException(LocalizationService.Get("Str_UpdErr_StartApply"));
         }
         catch
         {

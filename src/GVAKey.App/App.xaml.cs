@@ -53,7 +53,21 @@ public partial class App : Application
         if (e.Args.Length >= 2 && string.Equals(e.Args[0], "--screenshot-qa", StringComparison.OrdinalIgnoreCase))
         {
             _isQaMode = true;
-            RunScreenshotQa(e.Args[1]);
+            UiLanguageMode qaLang = UiLanguageMode.Auto;
+            for (int i = 2; i < e.Args.Length - 1; i++)
+            {
+                if (string.Equals(e.Args[i], "--lang", StringComparison.OrdinalIgnoreCase))
+                {
+                    qaLang = e.Args[i + 1].Trim().ToLowerInvariant() switch
+                    {
+                        "en" or "english" => UiLanguageMode.English,
+                        "vi" or "vietnamese" => UiLanguageMode.Vietnamese,
+                        _ => UiLanguageMode.Auto
+                    };
+                    break;
+                }
+            }
+            RunScreenshotQa(e.Args[1], qaLang);
             return;
         }
 
@@ -91,6 +105,7 @@ public partial class App : Application
             executeOnlyOnce: false);
 
         _settings = SettingsStore.Load();
+        LocalizationService.Apply(_settings.UiLanguage);
         _dictionary = new GermanDictionaryService();
         _tts = new TtsService();
         _hook = new KeyboardHookService(_settings);
@@ -160,8 +175,10 @@ public partial class App : Application
         {
             ShowMainWindow();
             MessageBox.Show(
-                $"GVAKey không cài được bộ gõ bàn phím toàn cục.\n\n{_hook.StartError ?? "Lỗi không xác định."}\n\nỨng dụng vẫn chạy, nhưng bộ gõ và phím tắt sẽ không hoạt động. Hãy thử mở lại ứng dụng hoặc bấm \"Chạy lại với quyền Admin\".",
-                "GVAKey — Lỗi bàn phím",
+                LocalizationService.Format(
+                    "Str_Hook_StartupDialogBodyFmt",
+                    _hook.StartError ?? LocalizationService.Get("Str_Hook_UnknownError")),
+                LocalizationService.Get("Str_Hook_StartupDialogTitle"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
         }
@@ -565,7 +582,7 @@ public partial class App : Application
         }
     }
 
-    private void RunScreenshotQa(string outputDir)
+    private void RunScreenshotQa(string outputDir, UiLanguageMode qaLanguage = UiLanguageMode.Auto)
     {
         try
         {
@@ -575,10 +592,12 @@ public partial class App : Application
             {
                 ActiveMode = InputMode.German,
                 GermanLayout = GermanLayoutMode.SmartTelex,
+                UiLanguage = qaLanguage,
                 SelectedWallpaper = "01-braun-studio",
                 WallpaperScrimOpacity = 0.72,
                 WallpaperBlurRadius = 2.0
             };
+            LocalizationService.Apply(_settings.UiLanguage);
             _dictionary = new GermanDictionaryService();
             _tts = new TtsService();
             _hook = new KeyboardHookService(_settings);

@@ -25,7 +25,7 @@ public sealed class TtsService : IDisposable
             EnsureInitialized();
             if (_voice is null)
             {
-                statusNote = "Windows Speech không khả dụng trên máy này";
+                statusNote = LocalizationService.Get("Str_Tts_Unavailable");
                 return false;
             }
 
@@ -34,14 +34,14 @@ public sealed class TtsService : IDisposable
 
             if (!HasGermanVoice)
             {
-                statusNote = "Chưa cài giọng Deutsch — Settings > Time & language > Speech > Add voices";
+                statusNote = LocalizationService.Get("Str_Tts_NoGermanVoice");
             }
             return true;
         }
         catch (Exception)
         {
             // COMException, InvalidOperationException and dynamic binder failures from SAPI.
-            statusNote = "Không thể phát âm — hãy kiểm tra Windows Speech";
+            statusNote = LocalizationService.Get("Str_Tts_Failed");
             return false;
         }
     }

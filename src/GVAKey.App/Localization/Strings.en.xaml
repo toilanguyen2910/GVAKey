@@ -1,0 +1,183 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Navigation & Shell -->
+    <sys:String x:Key="Str_Nav_Workspace">Workspace</sys:String>
+    <sys:String x:Key="Str_Nav_Typing">Typing</sys:String>
+    <sys:String x:Key="Str_Nav_Dictionary">Dictionary</sys:String>
+    <sys:String x:Key="Str_Nav_Macros">Macros</sys:String>
+    <sys:String x:Key="Str_Nav_Appearance">Appearance</sys:String>
+    <sys:String x:Key="Str_Nav_Settings">Settings</sys:String>
+
+    <sys:String x:Key="Str_Sub_Typing">3-in-1 keyboard utility on US QWERTY</sys:String>
+    <sys:String x:Key="Str_Sub_Dictionary">Offline der / die / das noun dictionary with speech</sys:String>
+    <sys:String x:Key="Str_Sub_Macros">Text expansion shortcuts for German phrases &amp; email</sys:String>
+    <sys:String x:Key="Str_Sub_Appearance">Customize wallpaper backdrop, scrim darkness, and blur</sys:String>
+    <sys:String x:Key="Str_Sub_Settings">Language, switch hotkey, IDE exclusion, and startup</sys:String>
+
+    <sys:String x:Key="Str_Mode_De">DE · Deutsch</sys:String>
+    <sys:String x:Key="Str_Mode_Vi">VI · Vietnamese</sys:String>
+    <sys:String x:Key="Str_Mode_En">EN · English</sys:String>
+
+    <sys:String x:Key="Str_Chrome_Minimize">Minimize</sys:String>
+    <sys:String x:Key="Str_Chrome_HideToTray">Hide to system tray</sys:String>
+
+    <!-- IME Conflict Banner -->
+    <sys:String x:Key="Str_Banner_Hide">Hide</sys:String>
+    <sys:String x:Key="Str_Banner_HideTooltip">Hide this warning for the current session</sys:String>
+    <sys:String x:Key="Str_Banner_DismissForever">Don't show again</sys:String>
+    <sys:String x:Key="Str_Banner_DismissForeverTooltip">Permanently hide this keyboard conflict warning</sys:String>
+
+    <!-- Typing Section -->
+    <sys:String x:Key="Str_Typing_Title">Typing</sys:String>
+    <sys:String x:Key="Str_Typing_Desc">Switch between German, Vietnamese, and English in one lightweight hook</sys:String>
+    <sys:String x:Key="Str_Typing_DeHeader">German typing style</sys:String>
+    <sys:String x:Key="Str_Typing_DeHint">Protects aue, eue, que and keeps US Y/Z</sys:String>
+    <sys:String x:Key="Str_Preset_SmartTelex">Smart Telex-DE</sys:String>
+    <sys:String x:Key="Str_Preset_GermanKeymap">US-Safe German</sys:String>
+    <sys:String x:Key="Str_Preset_VietTelex">Viet-Telex DE</sys:String>
+
+    <sys:String x:Key="Str_Opt_RightAltGlobal">Global Right Alt chords in all modes</sys:String>
+    <sys:String x:Key="Str_Opt_SsToEszett">Allow ss → ß (off recommended)</sys:String>
+    <sys:String x:Key="Str_Opt_SsToEszettTooltip">When enabled, every vowel + ss becomes ß — including Wasser → Waßer, müssen → müßen, dass → daß. Keep off unless you intentionally type ss for ß.</sys:String>
+    <sys:String x:Key="Str_Opt_SwapYZ">Swap Y / Z in German Keymap</sys:String>
+    <sys:String x:Key="Str_Opt_ModernTone">Modern VI tones (hoà, thuý)</sys:String>
+    <sys:String x:Key="Str_Typing_ViMethod">Vietnamese input</sys:String>
+    <sys:String x:Key="Str_Opt_EnglishRestore">Auto-restore English words</sys:String>
+    <sys:String x:Key="Str_Opt_EnglishRestoreTooltip">Restores common English words on Space while in VI mode. Valid standalone Vietnamese Telex syllables stay Vietnamese (e.g. test → tét, six → sĩ, there → thể).</sys:String>
+
+    <sys:String x:Key="Str_Keymap_Header">German keycap map</sys:String>
+    <sys:String x:Key="Str_Keymap_Hint">Repeat last key to undo · Right Alt + key for quick chords</sys:String>
+    <sys:String x:Key="Str_TryTyping_Label">Try typing</sys:String>
+    <sys:String x:Key="Str_Btn_Clear">Clear</sys:String>
+
+    <!-- Dictionary Section -->
+    <sys:String x:Key="Str_Dict_Title">German Dictionary</sys:String>
+    <sys:String x:Key="Str_Dict_SubtitleFmt">{0} Goethe A1–B2 nouns offline · search singular/plural, ae/oe/ue/ss, EN or VI</sys:String>
+    <sys:String x:Key="Str_Dict_OpenPopup">Open popup (Ctrl+Alt+D)</sys:String>
+    <sys:String x:Key="Str_Dict_FilterAll">All</sys:String>
+    <sys:String x:Key="Str_Dict_StatusDefaultFmt">Showing {0} / {1} nouns</sys:String>
+    <sys:String x:Key="Str_Dict_StatusSearchFmt">Found {0} matches (showing {1})</sys:String>
+    <sys:String x:Key="Str_Dict_SpeakTooltipFmt">Listen: {0}</sys:String>
+
+    <!-- Macros Section -->
+    <sys:String x:Key="Str_Macros_Title">Macros</sys:String>
+    <sys:String x:Key="Str_Macros_Desc">Expand German phrases on Space, Enter, or punctuation (runs before English restore)</sys:String>
+    <sys:String x:Key="Str_Macros_Reset">Reset defaults</sys:String>
+    <sys:String x:Key="Str_Opt_MacrosEnabled">Enable macros</sys:String>
+    <sys:String x:Key="Str_Opt_MacrosInVi">Also expand in VI mode</sys:String>
+    <sys:String x:Key="Str_Macros_TriggerTooltip">Trigger</sys:String>
+    <sys:String x:Key="Str_Macros_ReplaceTooltip">Replacement text</sys:String>
+    <sys:String x:Key="Str_Macros_CaseSensitive">Case-sensitive</sys:String>
+    <sys:String x:Key="Str_Btn_Add">Add</sys:String>
+    <sys:String x:Key="Str_Btn_Delete">Delete</sys:String>
+
+    <!-- Appearance Section -->
+    <sys:String x:Key="Str_Appear_Title">Appearance</sys:String>
+    <sys:String x:Key="Str_Appear_Desc">Pick a built-in backdrop or custom image, and tune scrim darkness for legibility</sys:String>
+    <sys:String x:Key="Str_Appear_CharBar">Character bar (Ctrl+Alt+K)</sys:String>
+    <sys:String x:Key="Str_Appear_Browse">Choose image</sys:String>
+    <sys:String x:Key="Str_Appear_NoCustom">No custom image selected</sys:String>
+    <sys:String x:Key="Str_Appear_InvalidCustom">Invalid image or larger than 25 MB</sys:String>
+    <sys:String x:Key="Str_Appear_DialogTitle">Choose a wallpaper for GVAKey</sys:String>
+    <sys:String x:Key="Str_Appear_DialogFilter">Images (*.png;*.jpg;*.jpeg;*.bmp)|*.png;*.jpg;*.jpeg;*.bmp</sys:String>
+    <sys:String x:Key="Str_Appear_Scrim">Scrim darkness</sys:String>
+    <sys:String x:Key="Str_Appear_Blur">Background blur</sys:String>
+
+    <!-- Settings Section -->
+    <sys:String x:Key="Str_Settings_Title">Settings</sys:String>
+    <sys:String x:Key="Str_Settings_Desc">Interface language, mode switch hotkey, IDE exclusion, and Windows startup</sys:String>
+    <sys:String x:Key="Str_Settings_UiLanguage">Interface language</sys:String>
+    <sys:String x:Key="Str_Settings_UiLangAuto">Auto</sys:String>
+    <sys:String x:Key="Str_Settings_SwitchHotkey">DE / VI / EN switch hotkey</sys:String>
+
+    <sys:String x:Key="Str_Opt_ShowOsd">Show mini corner badge (OSD) on mode switch</sys:String>
+    <sys:String x:Key="Str_Opt_PerAppExclusion">Auto-switch to EN in IDEs and terminals (restore on leave)</sys:String>
+    <sys:String x:Key="Str_Opt_RunAtStartup">Start with Windows (HKCU Run)</sys:String>
+    <sys:String x:Key="Str_Opt_StartMinimized">Start minimized to system tray</sys:String>
+    <sys:String x:Key="Str_Opt_AutoCheckUpdates">Check for updates automatically via GitHub Releases</sys:String>
+    <sys:String x:Key="Str_Opt_AutoCheckUpdatesTooltip">Checks for new releases on startup and every 30 minutes. Turn off for zero background network requests.</sys:String>
+
+    <sys:String x:Key="Str_Excluded_Title">Apps that auto-switch to EN</sys:String>
+    <sys:String x:Key="Str_Excluded_Save">Save list</sys:String>
+    <sys:String x:Key="Str_Excluded_Hint">Comma-separated process names, e.g. Code.exe, WindowsTerminal.exe, cmd.exe</sys:String>
+
+    <sys:String x:Key="Str_Admin_Title">Administrator privilege (Windows UIPI)</sys:String>
+    <sys:String x:Key="Str_Admin_Desc">Runs as standard user by default with no UAC prompt. Use only when typing inside elevated Admin windows.</sys:String>
+    <sys:String x:Key="Str_Admin_RestartBtn">Restart as Admin</sys:String>
+
+    <sys:String x:Key="Str_Diag_Title">Diagnostics &amp; bug reports</sys:String>
+    <sys:String x:Key="Str_Diag_Desc">Copies version, Windows info, keyboard layout, and recent crash.log (never logs keystrokes).</sys:String>
+    <sys:String x:Key="Str_Diag_CopyBtn">Copy diagnostics</sys:String>
+    <sys:String x:Key="Str_Diag_CopiedBtn">Copied</sys:String>
+    <sys:String x:Key="Str_Diag_CopyFailedBtn">Copy failed</sys:String>
+    <sys:String x:Key="Str_Diag_CopiedHint">Diagnostics copied to clipboard (keystroke-free).</sys:String>
+
+    <!-- Update UI & Dialogs -->
+    <sys:String x:Key="Str_Update_Idle">Check for updates</sys:String>
+    <sys:String x:Key="Str_Update_IdleTooltip">Check GitHub Releases for a newer version</sys:String>
+    <sys:String x:Key="Str_Update_Checking">Checking…</sys:String>
+    <sys:String x:Key="Str_Update_UpToDateFmt">Up to date · v{0}</sys:String>
+    <sys:String x:Key="Str_Update_UpToDateTooltip">You are running the latest version. Click to check again.</sys:String>
+    <sys:String x:Key="Str_Update_AvailableFmt">Update to v{0}</sys:String>
+    <sys:String x:Key="Str_Update_AvailableTooltipFmt">Version v{0} is available. Click to download and update.</sys:String>
+    <sys:String x:Key="Str_Update_Downloading">Downloading…</sys:String>
+    <sys:String x:Key="Str_Update_DownloadingFmt">Downloading… {0}%</sys:String>
+    <sys:String x:Key="Str_Update_DownloadingTooltip">Downloading update from GitHub Releases</sys:String>
+    <sys:String x:Key="Str_Update_Applying">Restarting…</sys:String>
+    <sys:String x:Key="Str_Update_ApplyingTooltip">Swapping binary and restarting GVAKey</sys:String>
+    <sys:String x:Key="Str_Update_Error">Check failed — retry</sys:String>
+    <sys:String x:Key="Str_Update_ErrorDefault">Unable to check for updates.</sys:String>
+
+    <sys:String x:Key="Str_Update_DialogTitle">GVAKey — Updates</sys:String>
+    <sys:String x:Key="Str_Update_UpToDateMsgFmt">You are already running the latest version (v{0}).</sys:String>
+    <sys:String x:Key="Str_Update_CheckFailedMsgFmt">Could not check for updates.&#x0a;&#x0a;{0}&#x0a;&#x0a;Check your internet connection and try again.</sys:String>
+    <sys:String x:Key="Str_Update_ConfirmMsgFmt">A new version v{0} is available.&#x0a;&#x0a;Click Yes to download and verify SHA-256. GVAKey will restart automatically once updated.</sys:String>
+    <sys:String x:Key="Str_Update_ApplyFailedMsgFmt">Automatic update failed: {0}&#x0a;&#x0a;Would you like to open the GitHub Release page to download it manually?</sys:String>
+
+    <!-- UpdateService Errors -->
+    <sys:String x:Key="Str_UpdErr_RateLimit">GitHub is temporarily rate-limiting update checks. Try again in a few minutes.</sys:String>
+    <sys:String x:Key="Str_UpdErr_HttpFmt">GitHub returned HTTP {0}.</sys:String>
+    <sys:String x:Key="Str_UpdErr_InvalidData">Invalid release metadata from GitHub.</sys:String>
+    <sys:String x:Key="Str_UpdErr_Timeout">Timed out connecting to GitHub.</sys:String>
+    <sys:String x:Key="Str_UpdErr_Network">Could not reach GitHub. Check your network and try again.</sys:String>
+    <sys:String x:Key="Str_UpdErr_Generic">Could not check for updates.</sys:String>
+    <sys:String x:Key="Str_UpdErr_ExePath">Could not locate the running application binary.</sys:String>
+    <sys:String x:Key="Str_UpdErr_MissingAssetFmt">Release {0} does not contain {1}.</sys:String>
+    <sys:String x:Key="Str_UpdErr_MissingChecksums">Release is missing SHA256SUMS.txt; update cancelled for safety.</sys:String>
+    <sys:String x:Key="Str_UpdErr_MissingHash">SHA256SUMS.txt does not list a checksum for the matching binary.</sys:String>
+    <sys:String x:Key="Str_UpdErr_WriteDenied">Cannot write the update file into the app folder. Please download the new release manually.</sys:String>
+    <sys:String x:Key="Str_UpdErr_ChecksumsTimeout">Timed out downloading SHA256SUMS.txt. Check your network and try again.</sys:String>
+    <sys:String x:Key="Str_UpdErr_DownloadTimeout">Download stalled while fetching the update. Check your network and try again.</sys:String>
+    <sys:String x:Key="Str_UpdErr_HashMismatch">Downloaded file failed SHA-256 verification. Update cancelled.</sys:String>
+    <sys:String x:Key="Str_UpdErr_StartApply">Could not launch the update helper process.</sys:String>
+
+    <!-- Quick Lookup, Char Bar, Tray, TTS, Hook -->
+    <sys:String x:Key="Str_Lookup_Title">Quick noun gender lookup</sys:String>
+    <sys:String x:Key="Str_Lookup_DefaultHint">Type a German noun (or ae/oe/ue/ss), English, or Vietnamese</sys:String>
+    <sys:String x:Key="Str_Lookup_NoMatch">No matching nouns found</sys:String>
+    <sys:String x:Key="Str_Lookup_SpeakTooltip">Pronounce</sys:String>
+    <sys:String x:Key="Str_Lookup_SpeakingFmt">Speaking: {0}</sys:String>
+
+    <sys:String x:Key="Str_CharBar_HideTooltip">Hide (Ctrl+Alt+K)</sys:String>
+
+    <sys:String x:Key="Str_Tray_QuickLookup">Quick lookup der/die/das (Ctrl+Alt+D)</sys:String>
+    <sys:String x:Key="Str_Tray_CharBar">German character bar (Ctrl+Alt+K)</sys:String>
+    <sys:String x:Key="Str_Tray_OpenMain">Open GVAKey</sys:String>
+    <sys:String x:Key="Str_Tray_Exit">Exit</sys:String>
+    <sys:String x:Key="Str_Tray_TooltipDe">GVAKey · DE (Deutsch)</sys:String>
+    <sys:String x:Key="Str_Tray_TooltipVi">GVAKey · VI (Vietnamese)</sys:String>
+    <sys:String x:Key="Str_Tray_TooltipEn">GVAKey · EN (English)</sys:String>
+
+    <sys:String x:Key="Str_Tts_Unavailable">Windows Speech is unavailable on this PC</sys:String>
+    <sys:String x:Key="Str_Tts_NoGermanVoice">No German voice installed — Settings &gt; Time &amp; language &gt; Speech &gt; Add voices</sys:String>
+    <sys:String x:Key="Str_Tts_Failed">Unable to play speech — check Windows Speech settings</sys:String>
+
+    <sys:String x:Key="Str_Hook_ThreadTimeout">Keyboard hook thread did not start in time.</sys:String>
+    <sys:String x:Key="Str_Hook_InstallFailedFmt">SetWindowsHookEx(WH_KEYBOARD_LL) failed (Win32 error {0}).</sys:String>
+    <sys:String x:Key="Str_Hook_StartupDialogTitle">GVAKey — Keyboard Error</sys:String>
+    <sys:String x:Key="Str_Hook_StartupDialogBodyFmt">GVAKey could not install the global keyboard hook.&#x0a;&#x0a;{0}&#x0a;&#x0a;The app will stay open, but typing transforms and hotkeys will not work. Try relaunching or click "Restart as Admin".</sys:String>
+    <sys:String x:Key="Str_Hook_UnknownError">Unknown error.</sys:String>
+
+</ResourceDictionary>

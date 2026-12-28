@@ -89,6 +89,8 @@ public partial class MainWindow : Window
     private DispatcherTimer? _updateTimer;
     private CancellationTokenSource? _updateDownloadCts;
     private ReleaseInfo? _availableUpdate;
+    private UpdateUi _updateUiState = UpdateUi.Idle;
+    private string? _updateUiDetail;
     private bool _updateBusy;
 
     private bool _imeBannerDismissedForSession;
@@ -163,7 +165,7 @@ public partial class MainWindow : Window
         if (StartupAndElevationService.IsRunningAsAdministrator())
             ElevateBtn.IsEnabled = false;
 
-        DictSubtitle.Text = $"{_dictionary.Count} danh từ Goethe A1–B2 offline · tra theo số ít/số nhiều, ae/oe/ue/ss, tiếng Việt hoặc Anh";
+        DictSubtitle.Text = LocalizationService.Format("Str_Dict_SubtitleFmt", _dictionary.Count);
 
         LoadSettingsIntoUi();
         BuildKeycapLegend();
@@ -176,6 +178,7 @@ public partial class MainWindow : Window
 
         VersionText.Text = $"v{_updateService.CurrentVersionText}";
         SetUpdateUi(UpdateUi.Idle);
+        LocalizationService.LanguageChanged += RefreshLocalizedCodeBehind;
         if (!MotionHelper.DisableForScreenshotQa)
         {
             Activated += (_, _) => _ = RefreshImeConflictBannerAsync(force: false);
@@ -205,6 +208,7 @@ public partial class MainWindow : Window
     public void ForceClose()
     {
         _allowClose = true;
+        LocalizationService.LanguageChanged -= RefreshLocalizedCodeBehind;
         _updateTimer?.Stop();
         var downloadCts = _updateDownloadCts;
         _updateDownloadCts = null;
@@ -255,15 +259,7 @@ public partial class MainWindow : Window
         NavAppearance.IsChecked = section == "appearance";
         NavSettings.IsChecked = section == "settings";
 
-        PageSubtitle.Text = section switch
-        {
-            "typing" => "Bộ gõ 3-trong-1 trên bàn phím US QWERTY",
-            "dictionary" => "Kho danh từ der / die / das offline kèm phát âm",
-            "macros" => "Bảng gõ tắt cụm từ tiếng Đức & email",
-            "appearance" => "Tùy biến hình nền, độ tối lớp phủ và độ mờ",
-            "settings" => "Phím tắt chuyển đổi, loại trừ IDE và khởi động",
-            _ => "GVAKey"
-        };
+        PageSubtitle.Text = GetSectionSubtitle(section);
 
         (StackPanel targetPanel, TranslateTransform targetTranslate) = section switch
         {
@@ -287,6 +283,37 @@ public partial class MainWindow : Window
         }
     }
 
+    private static string GetSectionSubtitle(string section) => section switch
+    {
+        "typing" => LocalizationService.Get("Str_Sub_Typing"),
+        "dictionary" => LocalizationService.Get("Str_Sub_Dictionary"),
+        "macros" => LocalizationService.Get("Str_Sub_Macros"),
+        "appearance" => LocalizationService.Get("Str_Sub_Appearance"),
+        "settings" => LocalizationService.Get("Str_Sub_Settings"),
+        _ => "GVAKey"
+    };
+
+    private void RefreshLocalizedCodeBehind()
+    {
+        if (_allowClose)
+            return;
+
+        PageSubtitle.Text = GetSectionSubtitle(_activeSection);
+        DictSubtitle.Text = LocalizationService.Format("Str_Dict_SubtitleFmt", _dictionary.Count);
+        SyncModeUi(_settings.ActiveMode);
+        RenderDictionary();
+        RenderMacros();
+        CustomWallpaperPathText.Text = IsSafeLocalWallpaperPath(_settings.CustomWallpaperPath)
+            ? Path.GetFileName(_settings.CustomWallpaperPath)
+            : LocalizationService.Get("Str_Appear_NoCustom");
+        CopyDiagnosticsBtn.Content = LocalizationService.Get("Str_Diag_CopyBtn");
+        DiagnosticsHintText.Text = LocalizationService.Get("Str_Diag_Desc");
+        SetUpdateUi(_updateUiState, _updateUiDetail);
+
+        if (ImeConflictBanner.Visibility == Visibility.Visible)
+            _ = RefreshImeConflictBannerAsync(force: true);
+    }
+
     public void SetDictionaryQuery(string query) => DictSearchBox.Text = query;
 
     public void SelectWallpaper(string id, bool save = true)
@@ -308,9 +335,9 @@ public partial class MainWindow : Window
 
         (string label, MediaColor color) = mode switch
         {
-            InputMode.German => ("DE · Deutsch", MediaColor.FromRgb(0xD8, 0x92, 0x32)),
-            InputMode.Vietnamese => ("VI · Tiếng Việt", MediaColor.FromRgb(0xC8, 0x5A, 0x4B)),
-            _ => ("EN · English", MediaColor.FromRgb(0x85, 0x85, 0x8B))
+            InputMode.German => (LocalizationService.Get("Str_Mode_De"), MediaColor.FromRgb(0xD8, 0x92, 0x32)),
+            InputMode.Vietnamese => (LocalizationService.Get("Str_Mode_Vi"), MediaColor.FromRgb(0xC8, 0x5A, 0x4B)),
+            _ => (LocalizationService.Get("Str_Mode_En"), MediaColor.FromRgb(0x85, 0x85, 0x8B))
         };
 
         RailModeText.Text = label;
@@ -368,6 +395,10 @@ public partial class MainWindow : Window
         OptMacrosEnabled.IsChecked = _settings.MacrosEnabled;
         OptMacrosInVi.IsChecked = _settings.MacrosInVietnamese;
 
+        UiLangAuto.IsChecked = _settings.UiLanguage == UiLanguageMode.Auto;
+        UiLangEn.IsChecked = _settings.UiLanguage == UiLanguageMode.English;
+        UiLangVi.IsChecked = _settings.UiLanguage == UiLanguageMode.Vietnamese;
+
         HotkeyCtrlShift.IsChecked = _settings.SwitchHotkey == SwitchHotkeyMode.CtrlShift;
         HotkeyAltZ.IsChecked = _settings.SwitchHotkey == SwitchHotkeyMode.AltZ;
         HotkeyCtrlAltG.IsChecked = _settings.SwitchHotkey == SwitchHotkeyMode.CtrlAltG;
@@ -387,7 +418,7 @@ public partial class MainWindow : Window
 
         CustomWallpaperPathText.Text = IsSafeLocalWallpaperPath(_settings.CustomWallpaperPath)
             ? Path.GetFileName(_settings.CustomWallpaperPath)
-            : "Chưa chọn ảnh riêng";
+            : LocalizationService.Get("Str_Appear_NoCustom");
     }
 
     private void BuildKeycapLegend()
@@ -751,8 +782,8 @@ public partial class MainWindow : Window
 
         var shown = hits.Take(36).ToList();
         DictStatusText.Text = string.IsNullOrWhiteSpace(query)
-            ? $"Hiển thị {shown.Count} / {_dictionary.Count} danh từ"
-            : $"Tìm thấy {hits.Count} kết quả (hiển thị {shown.Count})";
+            ? LocalizationService.Format("Str_Dict_StatusDefaultFmt", shown.Count, _dictionary.Count)
+            : LocalizationService.Format("Str_Dict_StatusSearchFmt", hits.Count, shown.Count);
 
         foreach (var entry in shown)
             DictResultsPanel.Children.Add(BuildDictRow(entry));
@@ -840,7 +871,9 @@ public partial class MainWindow : Window
 
         info.Children.Add(new TextBlock
         {
-            Text = $"{entry.MeaningVi}  —  {entry.MeaningEn}",
+            Text = LocalizationService.IsEnglish
+                ? $"{entry.MeaningEn}  —  {entry.MeaningVi}"
+                : $"{entry.MeaningVi}  —  {entry.MeaningEn}",
             FontSize = 12.5,
             Foreground = (SolidColorBrush)FindResource("BrushTextSecondary"),
             Margin = new Thickness(0, 3, 0, 0)
@@ -868,7 +901,7 @@ public partial class MainWindow : Window
             Height = 32,
             Padding = new Thickness(0),
             VerticalAlignment = VerticalAlignment.Center,
-            ToolTip = $"Nghe: {entry.Article} {entry.Word}",
+            ToolTip = LocalizationService.Format("Str_Dict_SpeakTooltipFmt", $"{entry.Article} {entry.Word}"),
             Content = new WpfPath
             {
                 Data = Geometry.Parse("M 3,6 L 6,6 L 10,3 L 10,13 L 6,10 L 3,10 Z M 12.5,5.5 C 13.5,6.8 13.5,9.2 12.5,10.5"),
@@ -963,7 +996,7 @@ public partial class MainWindow : Window
             var delBtn = new Button
             {
                 Style = (Style)FindResource("SecondaryButtonStyle"),
-                Content = "Xóa",
+                Content = LocalizationService.Get("Str_Btn_Delete"),
                 Height = 28,
                 Padding = new Thickness(10, 0, 10, 0)
             };
@@ -1084,6 +1117,19 @@ public partial class MainWindow : Window
         SettingsStore.Save(_settings);
     }
 
+    private void UiLanguage_Click(object sender, RoutedEventArgs e)
+    {
+        if (_initializing || sender is not RadioButton rb || rb.Tag is not string tag)
+            return;
+
+        if (Enum.TryParse<UiLanguageMode>(tag, out var langMode))
+        {
+            _settings.UiLanguage = langMode;
+            LocalizationService.Apply(langMode);
+            SettingsStore.Save(_settings);
+        }
+    }
+
     private void Hotkey_Click(object sender, RoutedEventArgs e)
     {
         if (_initializing || sender is not RadioButton rb || rb.Tag is not string tag)
@@ -1162,14 +1208,14 @@ public partial class MainWindow : Window
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Chọn hình nền cho GVAKey",
-            Filter = "Hình ảnh (*.png;*.jpg;*.jpeg;*.bmp)|*.png;*.jpg;*.jpeg;*.bmp"
+            Title = LocalizationService.Get("Str_Appear_DialogTitle"),
+            Filter = LocalizationService.Get("Str_Appear_DialogFilter")
         };
         if (dialog.ShowDialog() == true)
         {
             if (TryLoadCustomWallpaper(dialog.FileName) is null)
             {
-                CustomWallpaperPathText.Text = "Ảnh không hợp lệ hoặc vượt quá 25 MB";
+                CustomWallpaperPathText.Text = LocalizationService.Get("Str_Appear_InvalidCustom");
                 return;
             }
 
@@ -1220,17 +1266,19 @@ public partial class MainWindow : Window
         _lastImeCheckUtc = DateTime.UtcNow;
         try
         {
+            bool useEnglish = LocalizationService.IsEnglish;
             var (detected, layoutName) = await Task.Run(() =>
             {
                 var imes = ConflictingImeDetector.DetectRunning();
                 string? layout = ConflictingImeDetector.GetConflictingLayoutName(
-                    ConflictingImeDetector.GetActiveWindowsLangId());
+                    ConflictingImeDetector.GetActiveWindowsLangId(),
+                    english: useEnglish);
                 return (imes, layout);
             });
             if (_allowClose || _imeBannerDismissedForSession || _settings.DismissedImeConflictWarning)
                 return;
 
-            string msg = ConflictingImeDetector.FormatBannerMessage(detected, layoutName);
+            string msg = ConflictingImeDetector.FormatBannerMessage(detected, layoutName, english: useEnglish);
             if (msg.Length > 0)
             {
                 ImeConflictText.Text = msg;
@@ -1354,8 +1402,8 @@ public partial class MainWindow : Window
             if (result.Status == UpdateCheckStatus.UpToDate)
             {
                 MessageBox.Show(this,
-                    $"Bạn đang dùng phiên bản mới nhất (v{_updateService.CurrentVersionText}).",
-                    "GVAKey — Cập nhật", MessageBoxButton.OK, MessageBoxImage.Information);
+                    LocalizationService.Format("Str_Update_UpToDateMsgFmt", _updateService.CurrentVersionText),
+                    LocalizationService.Get("Str_Update_DialogTitle"), MessageBoxButton.OK, MessageBoxImage.Information);
             }
             else if (result.Status == UpdateCheckStatus.Available && result.Release is not null)
             {
@@ -1364,8 +1412,8 @@ public partial class MainWindow : Window
             else
             {
                 MessageBox.Show(this,
-                    $"Không kiểm tra được cập nhật.\n\n{result.Error}\n\nHãy kiểm tra kết nối mạng rồi thử lại.",
-                    "GVAKey — Cập nhật", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    LocalizationService.Format("Str_Update_CheckFailedMsgFmt", result.Error ?? LocalizationService.Get("Str_Update_ErrorDefault")),
+                    LocalizationService.Get("Str_Update_DialogTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
         finally
@@ -1381,8 +1429,8 @@ public partial class MainWindow : Window
         try
         {
             MessageBoxResult answer = MessageBox.Show(this,
-                $"Có phiên bản mới v{release.VersionText} cần cập nhật ngay.\n\nBấm Có để tải và cập nhật. Ứng dụng sẽ tự khởi động lại sau khi cập nhật xong.",
-                "GVAKey — Cập nhật", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                LocalizationService.Format("Str_Update_ConfirmMsgFmt", release.VersionText),
+                LocalizationService.Get("Str_Update_DialogTitle"), MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (_allowClose || answer != MessageBoxResult.Yes)
                 return;
 
@@ -1422,8 +1470,8 @@ public partial class MainWindow : Window
                 return;
             SetUpdateUi(UpdateUi.Error, ex.Message);
             MessageBoxResult openPage = MessageBox.Show(this,
-                $"Không thể tự cập nhật: {ex.Message}\n\nBạn có muốn mở trang phát hành để tải bản mới thủ công không?",
-                "GVAKey — Cập nhật", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                LocalizationService.Format("Str_Update_ApplyFailedMsgFmt", ex.Message),
+                LocalizationService.Get("Str_Update_DialogTitle"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (openPage == MessageBoxResult.Yes)
                 OpenReleasePage(release.ReleaseUrl);
         }
@@ -1435,6 +1483,9 @@ public partial class MainWindow : Window
 
     private void SetUpdateUi(UpdateUi state, string? detail = null)
     {
+        _updateUiState = state;
+        _updateUiDetail = detail;
+
         string styleKey = state is UpdateUi.Available or UpdateUi.Downloading or UpdateUi.Applying
             ? "PrimaryButtonStyle"
             : "SecondaryButtonStyle";
@@ -1444,39 +1495,43 @@ public partial class MainWindow : Window
         switch (state)
         {
             case UpdateUi.Idle:
-                UpdateButton.Content = "Kiểm tra cập nhật";
+                UpdateButton.Content = LocalizationService.Get("Str_Update_Idle");
                 UpdateButton.IsEnabled = true;
-                UpdateButton.ToolTip = "Kiểm tra phiên bản mới trên GitHub";
+                UpdateButton.ToolTip = LocalizationService.Get("Str_Update_IdleTooltip");
                 break;
             case UpdateUi.Checking:
-                UpdateButton.Content = "Đang kiểm tra…";
+                UpdateButton.Content = LocalizationService.Get("Str_Update_Checking");
                 UpdateButton.IsEnabled = false;
-                UpdateButton.ToolTip = "Đang kiểm tra phiên bản mới trên GitHub";
+                UpdateButton.ToolTip = LocalizationService.Get("Str_Update_IdleTooltip");
                 break;
             case UpdateUi.UpToDate:
-                UpdateButton.Content = $"Bản mới nhất · v{_updateService.CurrentVersionText}";
+                UpdateButton.Content = LocalizationService.Format("Str_Update_UpToDateFmt", _updateService.CurrentVersionText);
                 UpdateButton.IsEnabled = true;
-                UpdateButton.ToolTip = "Bạn đang dùng phiên bản mới nhất. Bấm để kiểm tra lại.";
+                UpdateButton.ToolTip = LocalizationService.Get("Str_Update_UpToDateTooltip");
                 break;
             case UpdateUi.Available:
-                UpdateButton.Content = $"Cập nhật v{_availableUpdate?.VersionText} ngay";
+                UpdateButton.Content = LocalizationService.Format("Str_Update_AvailableFmt", _availableUpdate?.VersionText ?? string.Empty);
                 UpdateButton.IsEnabled = true;
-                UpdateButton.ToolTip = $"Có phiên bản mới v{_availableUpdate?.VersionText} cần cập nhật ngay. Bấm để cập nhật.";
+                UpdateButton.ToolTip = LocalizationService.Format("Str_Update_AvailableTooltipFmt", _availableUpdate?.VersionText ?? string.Empty);
                 break;
             case UpdateUi.Downloading:
-                UpdateButton.Content = detail is null ? "Đang tải bản mới…" : $"Đang tải… {detail}%";
+                UpdateButton.Content = detail is null
+                    ? LocalizationService.Get("Str_Update_Downloading")
+                    : LocalizationService.Format("Str_Update_DownloadingFmt", detail);
                 UpdateButton.IsEnabled = false;
-                UpdateButton.ToolTip = "Đang tải bản cập nhật từ GitHub";
+                UpdateButton.ToolTip = LocalizationService.Get("Str_Update_DownloadingTooltip");
                 break;
             case UpdateUi.Applying:
-                UpdateButton.Content = "Đang khởi động lại…";
+                UpdateButton.Content = LocalizationService.Get("Str_Update_Applying");
                 UpdateButton.IsEnabled = false;
-                UpdateButton.ToolTip = "Đang thay file và khởi động lại ứng dụng";
+                UpdateButton.ToolTip = LocalizationService.Get("Str_Update_ApplyingTooltip");
                 break;
             case UpdateUi.Error:
-                UpdateButton.Content = "Lỗi kiểm tra — thử lại";
+                UpdateButton.Content = LocalizationService.Get("Str_Update_Error");
                 UpdateButton.IsEnabled = true;
-                UpdateButton.ToolTip = string.IsNullOrWhiteSpace(detail) ? "Không kiểm tra được cập nhật." : detail;
+                UpdateButton.ToolTip = string.IsNullOrWhiteSpace(detail)
+                    ? LocalizationService.Get("Str_Update_ErrorDefault")
+                    : detail;
                 break;
         }
     }
@@ -1533,13 +1588,13 @@ public partial class MainWindow : Window
                 }
             }
 
-            CopyDiagnosticsBtn.Content = "Đã copy!";
-            DiagnosticsHintText.Text = "Đã sao chép thông tin chẩn đoán (không chứa phím gõ) vào clipboard.";
+            CopyDiagnosticsBtn.Content = LocalizationService.Get("Str_Diag_CopiedBtn");
+            DiagnosticsHintText.Text = LocalizationService.Get("Str_Diag_CopiedHint");
         }
         catch
         {
             if (!_allowClose)
-                CopyDiagnosticsBtn.Content = "Lỗi copy";
+                CopyDiagnosticsBtn.Content = LocalizationService.Get("Str_Diag_CopyFailedBtn");
         }
     }
 

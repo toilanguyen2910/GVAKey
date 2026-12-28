@@ -34,7 +34,7 @@
             <Grid Grid.Row="0" Margin="0,0,0,12" MouseLeftButtonDown="Header_MouseDown">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Ellipse Width="7" Height="7" Fill="#D89232" Margin="0,0,8,0"/>
-                    <TextBlock Text="Tra nhanh giống danh từ" FontFamily="{StaticResource FontUi}" FontSize="13.5" FontWeight="Medium" Foreground="{StaticResource BrushTextPrimary}"/>
+                    <TextBlock Text="{DynamicResource Str_Lookup_Title}" FontFamily="{StaticResource FontUi}" FontSize="13.5" FontWeight="Medium" Foreground="{StaticResource BrushTextPrimary}"/>
                     <TextBlock Text="der · die · das" FontFamily="{StaticResource FontMono}" FontSize="11.5" Foreground="{StaticResource BrushTextMuted}" Margin="10,1,0,0"/>
                 </StackPanel>
                 <Button Style="{StaticResource ChromeIconButton}" Width="26" Height="26" HorizontalAlignment="Right" Click="Close_Click">
@@ -58,7 +58,7 @@
             <!-- Footer note / TTS hint -->
             <Grid Grid.Row="3" Margin="0,10,0,0">
                 <TextBlock x:Name="StatusText"
-                           Text="Gõ từ Đức (hoặc ae/oe/ue/ss), tiếng Việt, hoặc tiếng Anh"
+                           Text="{DynamicResource Str_Lookup_DefaultHint}"
                            FontFamily="{StaticResource FontUi}"
                            FontSize="11.5"
                            Foreground="{StaticResource BrushTextMuted}"

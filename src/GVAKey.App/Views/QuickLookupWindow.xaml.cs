@@ -41,7 +41,16 @@ public partial class QuickLookupWindow : Window
                 DismissAnimated();
         };
 
+        LocalizationService.LanguageChanged += OnLanguageChanged;
+        Closed += (_, _) => LocalizationService.LanguageChanged -= OnLanguageChanged;
+
         RenderResults(string.Empty);
+    }
+
+    private void OnLanguageChanged()
+    {
+        StatusText.Text = LocalizationService.Get("Str_Lookup_DefaultHint");
+        RenderResults(SearchBox.Text);
     }
 
     public void OpenWithQuery(string? query, bool qaMode = false)
@@ -49,6 +58,7 @@ public partial class QuickLookupWindow : Window
         _animGen++;
         _isClosing = false;
         _qaMode = qaMode;
+        StatusText.Text = LocalizationService.Get("Str_Lookup_DefaultHint");
         SearchBox.Text = query?.Trim() ?? string.Empty;
         RenderResults(SearchBox.Text);
 
@@ -126,7 +136,7 @@ public partial class QuickLookupWindow : Window
         {
             ResultsPanel.Children.Add(new TextBlock
             {
-                Text = "Không tìm thấy danh từ phù hợp",
+                Text = LocalizationService.Get("Str_Lookup_NoMatch"),
                 FontSize = 13,
                 Foreground = (SolidColorBrush)FindResource("BrushTextMuted"),
                 Margin = new Thickness(4, 16, 4, 4),
@@ -209,7 +219,9 @@ public partial class QuickLookupWindow : Window
 
         stack.Children.Add(new TextBlock
         {
-            Text = $"{entry.MeaningVi}  —  {entry.MeaningEn}",
+            Text = LocalizationService.IsEnglish
+                ? $"{entry.MeaningEn}  —  {entry.MeaningVi}"
+                : $"{entry.MeaningVi}  —  {entry.MeaningEn}",
             FontSize = 12.5,
             Foreground = (SolidColorBrush)FindResource("BrushTextSecondary"),
             Margin = new Thickness(0, 4, 0, 0),
@@ -240,7 +252,7 @@ public partial class QuickLookupWindow : Window
             Style = (Style)FindResource("SecondaryButtonStyle"),
             Padding = new Thickness(0),
             Cursor = Cursors.Hand,
-            ToolTip = "Nghe phát âm",
+            ToolTip = LocalizationService.Get("Str_Lookup_SpeakTooltip"),
             Content = new WpfPath
             {
                 Data = Geometry.Parse("M 3,6 L 6,6 L 10,3 L 10,13 L 6,10 L 3,10 Z M 12.5,5.5 C 13.5,6.8 13.5,9.2 12.5,10.5"),
@@ -256,7 +268,9 @@ public partial class QuickLookupWindow : Window
         {
             string spoken = $"{entry.Article} {entry.Word}";
             _tts.SpeakGerman(spoken, out string? note);
-            StatusText.Text = string.IsNullOrEmpty(note) ? $"Đang đọc: {spoken}" : note;
+            StatusText.Text = string.IsNullOrEmpty(note)
+                ? LocalizationService.Format("Str_Lookup_SpeakingFmt", spoken)
+                : note;
         };
         Grid.SetColumn(speakBtn, 1);
         grid.Children.Add(speakBtn);

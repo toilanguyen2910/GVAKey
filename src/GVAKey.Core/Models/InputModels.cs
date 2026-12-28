@@ -1,3 +1,6 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
 namespace GVAKey.Core.Models;
 
 public enum InputMode
@@ -25,6 +28,51 @@ public enum SwitchHotkeyMode
     CtrlShift = 0,
     AltZ = 1,
     CtrlAltG = 2
+}
+
+[JsonConverter(typeof(UiLanguageModeJsonConverter))]
+public enum UiLanguageMode
+{
+    Auto = 0,
+    English = 1,
+    Vietnamese = 2
+}
+
+public sealed class UiLanguageModeJsonConverter : JsonConverter<UiLanguageMode>
+{
+    public override UiLanguageMode Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        switch (reader.TokenType)
+        {
+            case JsonTokenType.Null:
+                return UiLanguageMode.Auto;
+            case JsonTokenType.Number:
+                if (reader.TryGetInt32(out int num) && Enum.IsDefined((UiLanguageMode)num))
+                    return (UiLanguageMode)num;
+                return UiLanguageMode.Auto;
+            case JsonTokenType.String:
+                string raw = (reader.GetString() ?? string.Empty).Trim().ToLowerInvariant();
+                if (raw is "en" or "english" || raw.StartsWith("en-", StringComparison.Ordinal))
+                    return UiLanguageMode.English;
+                if (raw is "vi" or "vietnamese" || raw.StartsWith("vi-", StringComparison.Ordinal))
+                    return UiLanguageMode.Vietnamese;
+                return UiLanguageMode.Auto;
+            default:
+                reader.Skip();
+                return UiLanguageMode.Auto;
+        }
+    }
+
+    public override void Write(Utf8JsonWriter writer, UiLanguageMode value, JsonSerializerOptions options)
+    {
+        string text = value switch
+        {
+            UiLanguageMode.English => "en",
+            UiLanguageMode.Vietnamese => "vi",
+            _ => "auto"
+        };
+        writer.WriteStringValue(text);
+    }
 }
 
 public readonly record struct KeyStrokeResult(
@@ -75,6 +123,7 @@ public sealed class GvaSettings
     public bool MacrosInVietnamese { get; set; } = true;
 
     public SwitchHotkeyMode SwitchHotkey { get; set; } = SwitchHotkeyMode.CtrlShift;
+    public UiLanguageMode UiLanguage { get; set; } = UiLanguageMode.Auto;
     public bool ShowOsdOnSwitch { get; set; } = true;
     public bool PerAppExclusionEnabled { get; set; } = true;
     public bool RunAtStartup { get; set; }

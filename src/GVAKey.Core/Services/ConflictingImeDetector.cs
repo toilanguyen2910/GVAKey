@@ -92,9 +92,20 @@ public static class ConflictingImeDetector
     /// Returns a readable warning label for German QWERTZ locales (0x0407, 0x0807, 0x0C07, 0x1007, 0x1407)
     /// or Vietnamese (0x042A), or null otherwise.
     /// </summary>
-    public static string? GetConflictingLayoutName(int langId)
+    public static string? GetConflictingLayoutName(int langId, bool english = false)
     {
         int low = langId & 0xFFFF;
+        if (english)
+        {
+            return low switch
+            {
+                GermanGermanyLangId or 0x0807 or 0x0C07 or 0x1007 or 0x1407
+                    => $"Windows German keyboard (QWERTZ, 0x{low:X4})",
+                VietnameseLangId => "Windows Vietnamese keyboard (0x042A)",
+                _ => null
+            };
+        }
+
         return low switch
         {
             GermanGermanyLangId or 0x0807 or 0x0C07 or 0x1007 or 0x1407
@@ -132,7 +143,8 @@ public static class ConflictingImeDetector
 
     public static string FormatBannerMessage(
         IReadOnlyList<string> detectedImes,
-        string? conflictingLayoutName = null)
+        string? conflictingLayoutName = null,
+        bool english = false)
     {
         bool hasImes = detectedImes is { Count: > 0 };
         bool hasLayout = !string.IsNullOrWhiteSpace(conflictingLayoutName);
@@ -144,12 +156,16 @@ public static class ConflictingImeDetector
         if (hasImes)
         {
             string list = string.Join(", ", detectedImes);
-            parts.Add($"Đang phát hiện {list} chạy song song cùng GVAKey — có thể gây xung đột gõ tiếng Việt ở chế độ DE hoặc nhảy chữ (hãy thoát {list} ở khay hệ thống)");
+            parts.Add(english
+                ? $"{list} is running alongside GVAKey — this may cause conflicting diacritics or dropped letters (exit {list} from the system tray)"
+                : $"Đang phát hiện {list} chạy song song cùng GVAKey — có thể gây xung đột gõ tiếng Việt ở chế độ DE hoặc nhảy chữ (hãy thoát {list} ở khay hệ thống)");
         }
 
         if (hasLayout)
         {
-            parts.Add($"Windows đang bật {conflictingLayoutName} — nên chuyển về English (US) bằng Win + Space để tránh gõ lặp dấu hoặc đảo phím Y/Z");
+            parts.Add(english
+                ? $"Windows is using {conflictingLayoutName} — switch to English (US) with Win + Space to avoid duplicate accents or swapped Y/Z keys"
+                : $"Windows đang bật {conflictingLayoutName} — nên chuyển về English (US) bằng Win + Space để tránh gõ lặp dấu hoặc đảo phím Y/Z");
         }
 
         return string.Join(". ", parts) + ".";

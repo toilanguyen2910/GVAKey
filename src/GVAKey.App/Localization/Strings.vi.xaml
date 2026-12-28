@@ -1,0 +1,183 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Navigation & Shell -->
+    <sys:String x:Key="Str_Nav_Workspace">Không gian làm việc</sys:String>
+    <sys:String x:Key="Str_Nav_Typing">Bộ gõ</sys:String>
+    <sys:String x:Key="Str_Nav_Dictionary">Từ điển Đức</sys:String>
+    <sys:String x:Key="Str_Nav_Macros">Gõ tắt</sys:String>
+    <sys:String x:Key="Str_Nav_Appearance">Hình nền</sys:String>
+    <sys:String x:Key="Str_Nav_Settings">Hệ thống</sys:String>
+
+    <sys:String x:Key="Str_Sub_Typing">Bộ gõ 3-trong-1 trên bàn phím US QWERTY</sys:String>
+    <sys:String x:Key="Str_Sub_Dictionary">Kho danh từ der / die / das offline kèm phát âm</sys:String>
+    <sys:String x:Key="Str_Sub_Macros">Bảng gõ tắt cụm từ tiếng Đức &amp; email</sys:String>
+    <sys:String x:Key="Str_Sub_Appearance">Tùy biến hình nền, độ tối lớp phủ và độ mờ</sys:String>
+    <sys:String x:Key="Str_Sub_Settings">Ngôn ngữ, phím tắt chuyển đổi, loại trừ IDE và khởi động</sys:String>
+
+    <sys:String x:Key="Str_Mode_De">DE · Deutsch</sys:String>
+    <sys:String x:Key="Str_Mode_Vi">VI · Tiếng Việt</sys:String>
+    <sys:String x:Key="Str_Mode_En">EN · English</sys:String>
+
+    <sys:String x:Key="Str_Chrome_Minimize">Thu nhỏ</sys:String>
+    <sys:String x:Key="Str_Chrome_HideToTray">Ẩn xuống khay hệ thống</sys:String>
+
+    <!-- IME Conflict Banner -->
+    <sys:String x:Key="Str_Banner_Hide">Ẩn</sys:String>
+    <sys:String x:Key="Str_Banner_HideTooltip">Ẩn cảnh báo trong phiên làm việc này</sys:String>
+    <sys:String x:Key="Str_Banner_DismissForever">Không nhắc lại</sys:String>
+    <sys:String x:Key="Str_Banner_DismissForeverTooltip">Ẩn cảnh báo xung đột bộ gõ này vĩnh viễn</sys:String>
+
+    <!-- Typing Section -->
+    <sys:String x:Key="Str_Typing_Title">Bộ gõ</sys:String>
+    <sys:String x:Key="Str_Typing_Desc">Chuyển đổi Đức, Việt, Anh trong cùng một tiến trình nhẹ</sys:String>
+    <sys:String x:Key="Str_Typing_DeHeader">Kiểu gõ tiếng Đức</sys:String>
+    <sys:String x:Key="Str_Typing_DeHint">Tự bảo vệ cụm aue, eue, que và giữ nguyên Y/Z</sys:String>
+    <sys:String x:Key="Str_Preset_SmartTelex">Smart Telex-DE</sys:String>
+    <sys:String x:Key="Str_Preset_GermanKeymap">Phím Đức US-Safe</sys:String>
+    <sys:String x:Key="Str_Preset_VietTelex">Telex kiểu Việt</sys:String>
+
+    <sys:String x:Key="Str_Opt_RightAltGlobal">Right Alt nhanh ở mọi chế độ</sys:String>
+    <sys:String x:Key="Str_Opt_SsToEszett">Cho phép ss → ß (khuyên tắt)</sys:String>
+    <sys:String x:Key="Str_Opt_SsToEszettTooltip">Khi bật, mọi cặp ss sau nguyên âm đều thành ß — kể cả Wasser → Waßer, müssen → müßen, dass → daß. Chỉ bật khi bạn chủ ý gõ ss thay cho ß.</sys:String>
+    <sys:String x:Key="Str_Opt_SwapYZ">Đảo Y / Z trong phím Đức</sys:String>
+    <sys:String x:Key="Str_Opt_ModernTone">Đặt dấu Việt kiểu mới (hoà, thuý)</sys:String>
+    <sys:String x:Key="Str_Typing_ViMethod">Kiểu gõ Việt</sys:String>
+    <sys:String x:Key="Str_Opt_EnglishRestore">Tự khôi phục từ tiếng Anh</sys:String>
+    <sys:String x:Key="Str_Opt_EnglishRestoreTooltip">Tự khôi phục từ tiếng Anh khi gõ dấu cách. Âm tiết Việt hợp lệ luôn được ưu tiên (ví dụ test → tét, six → sĩ, there → thể).</sys:String>
+
+    <sys:String x:Key="Str_Keymap_Header">Bản đồ phím tắt tiếng Đức</sys:String>
+    <sys:String x:Key="Str_Keymap_Hint">Bấm lặp phím để hoàn tác · RAlt + phím để gõ nhanh</sys:String>
+    <sys:String x:Key="Str_TryTyping_Label">Thử gõ</sys:String>
+    <sys:String x:Key="Str_Btn_Clear">Xóa</sys:String>
+
+    <!-- Dictionary Section -->
+    <sys:String x:Key="Str_Dict_Title">Từ điển Đức</sys:String>
+    <sys:String x:Key="Str_Dict_SubtitleFmt">{0} danh từ Goethe A1–B2 offline · tra số ít/số nhiều, ae/oe/ue/ss, Việt hoặc Anh</sys:String>
+    <sys:String x:Key="Str_Dict_OpenPopup">Mở popup (Ctrl+Alt+D)</sys:String>
+    <sys:String x:Key="Str_Dict_FilterAll">Tất cả</sys:String>
+    <sys:String x:Key="Str_Dict_StatusDefaultFmt">Hiển thị {0} / {1} danh từ</sys:String>
+    <sys:String x:Key="Str_Dict_StatusSearchFmt">Tìm thấy {0} kết quả (hiển thị {1})</sys:String>
+    <sys:String x:Key="Str_Dict_SpeakTooltipFmt">Nghe: {0}</sys:String>
+
+    <!-- Macros Section -->
+    <sys:String x:Key="Str_Macros_Title">Gõ tắt</sys:String>
+    <sys:String x:Key="Str_Macros_Desc">Bung cụm từ tiếng Đức khi nhấn Space, Enter hoặc dấu câu (ưu tiên trước khôi phục tiếng Anh)</sys:String>
+    <sys:String x:Key="Str_Macros_Reset">Đặt lại mặc định</sys:String>
+    <sys:String x:Key="Str_Opt_MacrosEnabled">Bật gõ tắt</sys:String>
+    <sys:String x:Key="Str_Opt_MacrosInVi">Áp dụng cả trong chế độ VI</sys:String>
+    <sys:String x:Key="Str_Macros_TriggerTooltip">Từ tắt</sys:String>
+    <sys:String x:Key="Str_Macros_ReplaceTooltip">Nội dung thay thế</sys:String>
+    <sys:String x:Key="Str_Macros_CaseSensitive">Phân biệt hoa</sys:String>
+    <sys:String x:Key="Str_Btn_Add">Thêm</sys:String>
+    <sys:String x:Key="Str_Btn_Delete">Xóa</sys:String>
+
+    <!-- Appearance Section -->
+    <sys:String x:Key="Str_Appear_Title">Hình nền</sys:String>
+    <sys:String x:Key="Str_Appear_Desc">Chọn ảnh nền tích hợp hoặc ảnh riêng từ máy, cân chỉnh lớp phủ để chữ luôn sắc nét</sys:String>
+    <sys:String x:Key="Str_Appear_CharBar">Thanh ký tự (Ctrl+Alt+K)</sys:String>
+    <sys:String x:Key="Str_Appear_Browse">Chọn ảnh từ máy</sys:String>
+    <sys:String x:Key="Str_Appear_NoCustom">Chưa chọn ảnh riêng</sys:String>
+    <sys:String x:Key="Str_Appear_InvalidCustom">Ảnh không hợp lệ hoặc vượt quá 25 MB</sys:String>
+    <sys:String x:Key="Str_Appear_DialogTitle">Chọn hình nền cho GVAKey</sys:String>
+    <sys:String x:Key="Str_Appear_DialogFilter">Hình ảnh (*.png;*.jpg;*.jpeg;*.bmp)|*.png;*.jpg;*.jpeg;*.bmp</sys:String>
+    <sys:String x:Key="Str_Appear_Scrim">Độ tối lớp phủ</sys:String>
+    <sys:String x:Key="Str_Appear_Blur">Độ mờ hình nền</sys:String>
+
+    <!-- Settings Section -->
+    <sys:String x:Key="Str_Settings_Title">Hệ thống</sys:String>
+    <sys:String x:Key="Str_Settings_Desc">Ngôn ngữ giao diện, phím tắt chuyển chế độ, loại trừ IDE và quyền chạy Windows</sys:String>
+    <sys:String x:Key="Str_Settings_UiLanguage">Ngôn ngữ giao diện</sys:String>
+    <sys:String x:Key="Str_Settings_UiLangAuto">Tự động</sys:String>
+    <sys:String x:Key="Str_Settings_SwitchHotkey">Phím tắt chuyển DE / VI / EN</sys:String>
+
+    <sys:String x:Key="Str_Opt_ShowOsd">Hiện nhãn nhỏ (OSD) ở góc màn hình khi chuyển chế độ</sys:String>
+    <sys:String x:Key="Str_Opt_PerAppExclusion">Tự chuyển EN trong IDE và terminal (khôi phục khi rời)</sys:String>
+    <sys:String x:Key="Str_Opt_RunAtStartup">Khởi động cùng Windows (HKCU Run)</sys:String>
+    <sys:String x:Key="Str_Opt_StartMinimized">Ẩn sẵn xuống khay hệ thống khi mở máy</sys:String>
+    <sys:String x:Key="Str_Opt_AutoCheckUpdates">Tự kiểm tra cập nhật nền qua GitHub Releases</sys:String>
+    <sys:String x:Key="Str_Opt_AutoCheckUpdatesTooltip">Tự kiểm tra phiên bản mới khi mở ứng dụng và mỗi 30 phút. Tắt nếu bạn chỉ muốn kiểm tra khi bấm nút thủ công.</sys:String>
+
+    <sys:String x:Key="Str_Excluded_Title">Ứng dụng tự động chuyển sang EN</sys:String>
+    <sys:String x:Key="Str_Excluded_Save">Lưu danh sách</sys:String>
+    <sys:String x:Key="Str_Excluded_Hint">Phân cách bằng dấu phẩy, ví dụ: Code.exe, WindowsTerminal.exe, cmd.exe</sys:String>
+
+    <sys:String x:Key="Str_Admin_Title">Quyền Administrator (Windows UIPI)</sys:String>
+    <sys:String x:Key="Str_Admin_Desc">Mặc định chạy quyền chuẩn để không hiện hộp thoại UAC. Chỉ bật khi cần gõ trong cửa sổ Admin.</sys:String>
+    <sys:String x:Key="Str_Admin_RestartBtn">Chạy lại với quyền Admin</sys:String>
+
+    <sys:String x:Key="Str_Diag_Title">Chẩn đoán &amp; báo lỗi</sys:String>
+    <sys:String x:Key="Str_Diag_Desc">Chép phiên bản, Windows, layout bàn phím và crash.log gần nhất (không bao giờ ghi phím gõ).</sys:String>
+    <sys:String x:Key="Str_Diag_CopyBtn">Copy chẩn đoán</sys:String>
+    <sys:String x:Key="Str_Diag_CopiedBtn">Đã copy</sys:String>
+    <sys:String x:Key="Str_Diag_CopyFailedBtn">Lỗi copy</sys:String>
+    <sys:String x:Key="Str_Diag_CopiedHint">Đã sao chép thông tin chẩn đoán (không chứa phím gõ) vào clipboard.</sys:String>
+
+    <!-- Update UI & Dialogs -->
+    <sys:String x:Key="Str_Update_Idle">Kiểm tra cập nhật</sys:String>
+    <sys:String x:Key="Str_Update_IdleTooltip">Kiểm tra phiên bản mới trên GitHub</sys:String>
+    <sys:String x:Key="Str_Update_Checking">Đang kiểm tra…</sys:String>
+    <sys:String x:Key="Str_Update_UpToDateFmt">Bản mới nhất · v{0}</sys:String>
+    <sys:String x:Key="Str_Update_UpToDateTooltip">Bạn đang dùng phiên bản mới nhất. Bấm để kiểm tra lại.</sys:String>
+    <sys:String x:Key="Str_Update_AvailableFmt">Cập nhật v{0} ngay</sys:String>
+    <sys:String x:Key="Str_Update_AvailableTooltipFmt">Có phiên bản mới v{0} cần cập nhật ngay. Bấm để cập nhật.</sys:String>
+    <sys:String x:Key="Str_Update_Downloading">Đang tải bản mới…</sys:String>
+    <sys:String x:Key="Str_Update_DownloadingFmt">Đang tải… {0}%</sys:String>
+    <sys:String x:Key="Str_Update_DownloadingTooltip">Đang tải bản cập nhật từ GitHub</sys:String>
+    <sys:String x:Key="Str_Update_Applying">Đang khởi động lại…</sys:String>
+    <sys:String x:Key="Str_Update_ApplyingTooltip">Đang thay file và khởi động lại ứng dụng</sys:String>
+    <sys:String x:Key="Str_Update_Error">Lỗi kiểm tra — thử lại</sys:String>
+    <sys:String x:Key="Str_Update_ErrorDefault">Không kiểm tra được cập nhật.</sys:String>
+
+    <sys:String x:Key="Str_Update_DialogTitle">GVAKey — Cập nhật</sys:String>
+    <sys:String x:Key="Str_Update_UpToDateMsgFmt">Bạn đang dùng phiên bản mới nhất (v{0}).</sys:String>
+    <sys:String x:Key="Str_Update_CheckFailedMsgFmt">Không kiểm tra được cập nhật.&#x0a;&#x0a;{0}&#x0a;&#x0a;Hãy kiểm tra kết nối mạng rồi thử lại.</sys:String>
+    <sys:String x:Key="Str_Update_ConfirmMsgFmt">Có phiên bản mới v{0} cần cập nhật ngay.&#x0a;&#x0a;Bấm Có để tải và cập nhật. Ứng dụng sẽ tự khởi động lại sau khi cập nhật xong.</sys:String>
+    <sys:String x:Key="Str_Update_ApplyFailedMsgFmt">Không thể tự cập nhật: {0}&#x0a;&#x0a;Bạn có muốn mở trang phát hành để tải bản mới thủ công không?</sys:String>
+
+    <!-- UpdateService Errors -->
+    <sys:String x:Key="Str_UpdErr_RateLimit">GitHub đang giới hạn tần suất kiểm tra. Hãy thử lại sau ít phút.</sys:String>
+    <sys:String x:Key="Str_UpdErr_HttpFmt">Máy chủ GitHub trả về lỗi HTTP {0}.</sys:String>
+    <sys:String x:Key="Str_UpdErr_InvalidData">Dữ liệu bản phát hành không hợp lệ.</sys:String>
+    <sys:String x:Key="Str_UpdErr_Timeout">Hết thời gian chờ kết nối GitHub.</sys:String>
+    <sys:String x:Key="Str_UpdErr_Network">Không kết nối được GitHub. Kiểm tra mạng rồi thử lại.</sys:String>
+    <sys:String x:Key="Str_UpdErr_Generic">Không kiểm tra được cập nhật.</sys:String>
+    <sys:String x:Key="Str_UpdErr_ExePath">Không xác định được file ứng dụng đang chạy.</sys:String>
+    <sys:String x:Key="Str_UpdErr_MissingAssetFmt">Bản phát hành {0} không có file {1}.</sys:String>
+    <sys:String x:Key="Str_UpdErr_MissingChecksums">Bản phát hành thiếu SHA256SUMS.txt nên đã hủy cập nhật để an toàn.</sys:String>
+    <sys:String x:Key="Str_UpdErr_MissingHash">SHA256SUMS.txt không có mã băm cho file cần tải.</sys:String>
+    <sys:String x:Key="Str_UpdErr_WriteDenied">Không ghi được file cập nhật vào thư mục ứng dụng. Hãy tải bản mới thủ công từ trang phát hành.</sys:String>
+    <sys:String x:Key="Str_UpdErr_ChecksumsTimeout">Hết thời gian chờ khi tải danh sách kiểm tra SHA-256. Hãy kiểm tra mạng rồi thử lại.</sys:String>
+    <sys:String x:Key="Str_UpdErr_DownloadTimeout">Hết thời gian chờ dữ liệu khi tải bản cập nhật. Hãy kiểm tra mạng rồi thử lại.</sys:String>
+    <sys:String x:Key="Str_UpdErr_HashMismatch">File tải về không khớp mã SHA-256. Đã hủy cập nhật.</sys:String>
+    <sys:String x:Key="Str_UpdErr_StartApply">Không khởi chạy được trình áp dụng cập nhật.</sys:String>
+
+    <!-- Quick Lookup, Char Bar, Tray, TTS, Hook -->
+    <sys:String x:Key="Str_Lookup_Title">Tra nhanh giống danh từ</sys:String>
+    <sys:String x:Key="Str_Lookup_DefaultHint">Gõ từ Đức (hoặc ae/oe/ue/ss), tiếng Việt, hoặc tiếng Anh</sys:String>
+    <sys:String x:Key="Str_Lookup_NoMatch">Không tìm thấy danh từ phù hợp</sys:String>
+    <sys:String x:Key="Str_Lookup_SpeakTooltip">Nghe phát âm</sys:String>
+    <sys:String x:Key="Str_Lookup_SpeakingFmt">Đang đọc: {0}</sys:String>
+
+    <sys:String x:Key="Str_CharBar_HideTooltip">Ẩn (Ctrl+Alt+K)</sys:String>
+
+    <sys:String x:Key="Str_Tray_QuickLookup">Tra nhanh der/die/das (Ctrl+Alt+D)</sys:String>
+    <sys:String x:Key="Str_Tray_CharBar">Thanh ký tự Đức (Ctrl+Alt+K)</sys:String>
+    <sys:String x:Key="Str_Tray_OpenMain">Mở GVAKey</sys:String>
+    <sys:String x:Key="Str_Tray_Exit">Thoát</sys:String>
+    <sys:String x:Key="Str_Tray_TooltipDe">GVAKey · DE (Deutsch)</sys:String>
+    <sys:String x:Key="Str_Tray_TooltipVi">GVAKey · VI (Tiếng Việt)</sys:String>
+    <sys:String x:Key="Str_Tray_TooltipEn">GVAKey · EN (English)</sys:String>
+
+    <sys:String x:Key="Str_Tts_Unavailable">Windows Speech không khả dụng trên máy này</sys:String>
+    <sys:String x:Key="Str_Tts_NoGermanVoice">Chưa cài giọng Deutsch — Settings &gt; Time &amp; language &gt; Speech &gt; Add voices</sys:String>
+    <sys:String x:Key="Str_Tts_Failed">Không thể phát âm — hãy kiểm tra Windows Speech</sys:String>
+
+    <sys:String x:Key="Str_Hook_ThreadTimeout">Luồng hook bàn phím không khởi động kịp.</sys:String>
+    <sys:String x:Key="Str_Hook_InstallFailedFmt">SetWindowsHookEx(WH_KEYBOARD_LL) thất bại (Win32 error {0}).</sys:String>
+    <sys:String x:Key="Str_Hook_StartupDialogTitle">GVAKey — Lỗi bàn phím</sys:String>
+    <sys:String x:Key="Str_Hook_StartupDialogBodyFmt">GVAKey không cài được bộ gõ bàn phím toàn cục.&#x0a;&#x0a;{0}&#x0a;&#x0a;Ứng dụng vẫn chạy, nhưng bộ gõ và phím tắt sẽ không hoạt động. Hãy thử mở lại ứng dụng hoặc bấm "Chạy lại với quyền Admin".</sys:String>
+    <sys:String x:Key="Str_Hook_UnknownError">Lỗi không xác định.</sys:String>
+
+</ResourceDictionary>

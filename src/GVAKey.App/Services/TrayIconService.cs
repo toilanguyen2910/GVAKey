@@ -16,8 +16,13 @@ public sealed class TrayIconService : IDisposable
     private readonly Forms.ToolStripMenuItem _itemDe;
     private readonly Forms.ToolStripMenuItem _itemVi;
     private readonly Forms.ToolStripMenuItem _itemEn;
+    private readonly Forms.ToolStripMenuItem _itemQuickLookup;
+    private readonly Forms.ToolStripMenuItem _itemCharBar;
+    private readonly Forms.ToolStripMenuItem _itemOpenMain;
+    private readonly Forms.ToolStripMenuItem _itemExit;
     private readonly Forms.Timer _clickTimer;
     private Drawing.Icon? _currentIcon;
+    private InputMode _currentMode = InputMode.German;
     private long _lastDoubleClickTick;
     private bool _disposed;
 
@@ -31,19 +36,23 @@ public sealed class TrayIconService : IDisposable
     public TrayIconService()
     {
         _contextMenu = new Forms.ContextMenuStrip();
-        _itemDe = new Forms.ToolStripMenuItem("DE · Deutsch", null, (_, _) => ModeSelected?.Invoke(InputMode.German));
-        _itemVi = new Forms.ToolStripMenuItem("VI · Tiếng Việt", null, (_, _) => ModeSelected?.Invoke(InputMode.Vietnamese));
-        _itemEn = new Forms.ToolStripMenuItem("EN · English", null, (_, _) => ModeSelected?.Invoke(InputMode.English));
+        _itemDe = new Forms.ToolStripMenuItem(LocalizationService.Get("Str_Mode_De"), null, (_, _) => ModeSelected?.Invoke(InputMode.German));
+        _itemVi = new Forms.ToolStripMenuItem(LocalizationService.Get("Str_Mode_Vi"), null, (_, _) => ModeSelected?.Invoke(InputMode.Vietnamese));
+        _itemEn = new Forms.ToolStripMenuItem(LocalizationService.Get("Str_Mode_En"), null, (_, _) => ModeSelected?.Invoke(InputMode.English));
+        _itemQuickLookup = new Forms.ToolStripMenuItem(LocalizationService.Get("Str_Tray_QuickLookup"), null, (_, _) => QuickLookupRequested?.Invoke());
+        _itemCharBar = new Forms.ToolStripMenuItem(LocalizationService.Get("Str_Tray_CharBar"), null, (_, _) => CharBarRequested?.Invoke());
+        _itemOpenMain = new Forms.ToolStripMenuItem(LocalizationService.Get("Str_Tray_OpenMain"), null, (_, _) => OpenMainRequested?.Invoke());
+        _itemExit = new Forms.ToolStripMenuItem(LocalizationService.Get("Str_Tray_Exit"), null, (_, _) => ExitRequested?.Invoke());
 
         _contextMenu.Items.Add(_itemDe);
         _contextMenu.Items.Add(_itemVi);
         _contextMenu.Items.Add(_itemEn);
         _contextMenu.Items.Add(new Forms.ToolStripSeparator());
-        _contextMenu.Items.Add("Tra nhanh der/die/das (Ctrl+Alt+D)", null, (_, _) => QuickLookupRequested?.Invoke());
-        _contextMenu.Items.Add("Thanh ký tự Đức (Ctrl+Alt+K)", null, (_, _) => CharBarRequested?.Invoke());
-        _contextMenu.Items.Add("Mở GVAKey", null, (_, _) => OpenMainRequested?.Invoke());
+        _contextMenu.Items.Add(_itemQuickLookup);
+        _contextMenu.Items.Add(_itemCharBar);
+        _contextMenu.Items.Add(_itemOpenMain);
         _contextMenu.Items.Add(new Forms.ToolStripSeparator());
-        _contextMenu.Items.Add("Thoát", null, (_, _) => ExitRequested?.Invoke());
+        _contextMenu.Items.Add(_itemExit);
 
         _clickTimer = new Forms.Timer
         {
@@ -86,7 +95,23 @@ public sealed class TrayIconService : IDisposable
             OpenMainRequested?.Invoke();
         };
 
+        LocalizationService.LanguageChanged += RefreshLocalization;
         UpdateMode(InputMode.German);
+    }
+
+    public void RefreshLocalization()
+    {
+        if (_disposed)
+            return;
+
+        _itemDe.Text = LocalizationService.Get("Str_Mode_De");
+        _itemVi.Text = LocalizationService.Get("Str_Mode_Vi");
+        _itemEn.Text = LocalizationService.Get("Str_Mode_En");
+        _itemQuickLookup.Text = LocalizationService.Get("Str_Tray_QuickLookup");
+        _itemCharBar.Text = LocalizationService.Get("Str_Tray_CharBar");
+        _itemOpenMain.Text = LocalizationService.Get("Str_Tray_OpenMain");
+        _itemExit.Text = LocalizationService.Get("Str_Tray_Exit");
+        UpdateTooltipText(_currentMode);
     }
 
     public void UpdateMode(InputMode mode)
@@ -94,6 +119,7 @@ public sealed class TrayIconService : IDisposable
         if (_disposed)
             return;
 
+        _currentMode = mode;
         _itemDe.Checked = mode == InputMode.German;
         _itemVi.Checked = mode == InputMode.Vietnamese;
         _itemEn.Checked = mode == InputMode.English;
@@ -103,11 +129,16 @@ public sealed class TrayIconService : IDisposable
         _notifyIcon.Icon = _currentIcon;
         oldIcon?.Dispose();
 
+        UpdateTooltipText(mode);
+    }
+
+    private void UpdateTooltipText(InputMode mode)
+    {
         _notifyIcon.Text = mode switch
         {
-            InputMode.German => "GVAKey · DE (Deutsch)",
-            InputMode.Vietnamese => "GVAKey · VI (Tiếng Việt)",
-            _ => "GVAKey · EN (English)"
+            InputMode.German => LocalizationService.Get("Str_Tray_TooltipDe"),
+            InputMode.Vietnamese => LocalizationService.Get("Str_Tray_TooltipVi"),
+            _ => LocalizationService.Get("Str_Tray_TooltipEn")
         };
     }
 
@@ -176,6 +207,7 @@ public sealed class TrayIconService : IDisposable
         if (_disposed)
             return;
         _disposed = true;
+        LocalizationService.LanguageChanged -= RefreshLocalization;
 
         _clickTimer.Stop();
         _clickTimer.Dispose();

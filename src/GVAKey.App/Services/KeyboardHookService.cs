@@ -96,7 +96,7 @@ public sealed class KeyboardHookService : IDisposable
 
         if (!_started.Wait(TimeSpan.FromSeconds(3)))
         {
-            _startError = "Luồng hook bàn phím không khởi động kịp.";
+            _startError = LocalizationService.Get("Str_Hook_ThreadTimeout");
             Trace.TraceError("GVAKey: " + _startError);
             return false;
         }
@@ -133,7 +133,7 @@ public sealed class KeyboardHookService : IDisposable
             if (_kbHook == nint.Zero)
             {
                 int error = Marshal.GetLastWin32Error();
-                _startError = $"SetWindowsHookEx(WH_KEYBOARD_LL) thất bại (Win32 error {error}).";
+                _startError = LocalizationService.Format("Str_Hook_InstallFailedFmt", error);
                 Trace.TraceError("GVAKey: " + _startError);
                 return;
             }
