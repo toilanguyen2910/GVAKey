@@ -320,7 +320,7 @@ public partial class App : Application
             return;
 
         _quickLookupCapturing = true;
-        string captured = string.Empty;
+        string? captured = null;
         DataObject? clipboardBackup = null;
         string sentinel = string.Empty;
         bool sentinelWritten = false;
@@ -349,7 +349,7 @@ public partial class App : Application
             catch (Exception ex) when (ex is ExternalException or COMException or InvalidOperationException)
             {
                 // Clipboard temporarily locked by another process — open empty popup safely.
-                captured = string.Empty;
+                captured = null;
             }
             finally
             {
@@ -358,7 +358,7 @@ public partial class App : Application
             }
 
             if (!_isShuttingDown)
-                _quickLookup.OpenWithQuery(captured);
+                _quickLookup.OpenWithQuery(captured ?? string.Empty);
         }
         finally
         {
@@ -366,14 +366,16 @@ public partial class App : Application
         }
     }
 
-    /// <summary>Reads clipboard text without throwing when another process holds the clipboard.</summary>
+    /// <summary>Reads clipboard text, returning false when text is unavailable or the clipboard is locked.</summary>
     private static bool TryReadClipboardText(out string text)
     {
         text = string.Empty;
         try
         {
-            if (Clipboard.ContainsText())
-                text = Clipboard.GetText() ?? string.Empty;
+            if (!Clipboard.ContainsText())
+                return false;
+
+            text = Clipboard.GetText() ?? string.Empty;
             return true;
         }
         catch (Exception ex) when (ex is ExternalException or COMException or InvalidOperationException)
@@ -384,9 +386,9 @@ public partial class App : Application
 
     /// <summary>
     /// Polls the clipboard until its text differs from <paramref name="sentinel"/> or the timeout
-    /// expires. Returns the new text, or an empty string on timeout, shutdown, or a locked clipboard.
+    /// expires. Returns null on timeout, shutdown, or when no text was copied.
     /// </summary>
-    private async Task<string> WaitForClipboardTextChangeAsync(string sentinel)
+    private async Task<string?> WaitForClipboardTextChangeAsync(string sentinel)
     {
         long deadline = Environment.TickCount64 + QuickLookupClipboardTimeoutMs;
         while (!_isShuttingDown)
@@ -403,7 +405,7 @@ public partial class App : Application
             await Task.Delay(QuickLookupClipboardPollMs);
         }
 
-        return string.Empty;
+        return null;
     }
 
     /// <summary>
@@ -411,7 +413,7 @@ public partial class App : Application
     /// text. If another app put different content on the clipboard, or it stays locked, it is left
     /// untouched.
     /// </summary>
-    private static void RestoreClipboardIfUnchanged(DataObject? backup, string sentinel, string captured)
+    private static void RestoreClipboardIfUnchanged(DataObject? backup, string sentinel, string? captured)
     {
         for (int attempt = 0; attempt < 4; attempt++)
         {
@@ -419,7 +421,7 @@ public partial class App : Application
             {
                 bool unchanged =
                     string.Equals(current, sentinel, StringComparison.Ordinal) ||
-                    (captured.Length > 0 && string.Equals(current, captured, StringComparison.Ordinal));
+                    (captured is not null && string.Equals(current, captured, StringComparison.Ordinal));
                 if (unchanged)
                     RestoreClipboard(backup);
                 return;

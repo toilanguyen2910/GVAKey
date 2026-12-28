@@ -627,7 +627,7 @@ public sealed class KeyboardHookService : IDisposable
 
         _lastForegroundHwnd = hwnd;
         _lastKeystrokeHwnd = hwnd;
-        _hotkeyKeysDown.Clear();
+        _hotkeyKeysDown.RemoveWhere(k => !IsKeyAsyncDown((int)k));
         _coordinator.ResetWord();
         SyncModifiersFromOs();
 
