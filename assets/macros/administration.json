@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "name": "Administration",
+  "description": "Common phrases for appointments and public-office correspondence.",
+  "macros": [
+    { "trigger": "gvtermine", "replacement": "Ich möchte gern einen Termin vereinbaren.", "caseSensitive": false, "enabled": true },
+    { "trigger": "gvunterlagen", "replacement": "Welche Unterlagen muss ich dafür mitbringen?", "caseSensitive": false, "enabled": true },
+    { "trigger": "gvstatus", "replacement": "Könnten Sie mir bitte den aktuellen Bearbeitungsstand mitteilen?", "caseSensitive": false, "enabled": true },
+    { "trigger": "gvbescheid", "replacement": "Könnten Sie mir den Bescheid bitte noch einmal zusenden?", "caseSensitive": false, "enabled": true },
+    { "trigger": "gvformular", "replacement": "Könnten Sie mir bitte beim Ausfüllen des Formulars helfen?", "caseSensitive": false, "enabled": true },
+    { "trigger": "gvfrist", "replacement": "Könnten Sie mir bitte mitteilen, bis wann die Unterlagen eingereicht werden müssen?", "caseSensitive": false, "enabled": true }
+  ]
+}

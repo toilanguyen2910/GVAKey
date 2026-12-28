@@ -4,7 +4,7 @@
 **Target Platform:** Windows 10 / 11 (x64)  
 **Workspace Path:** `d:\THU LAT VAT VOI KN\GVAKey\`  
 **GitHub Target (after local verification & confirmation):** `toilanguyen2910/GVAKey` (MIT License)  
-**Status:** Updated to match the as-built v1.3.0 code (live Auto/EN/VI bilingual WPF interface, EVKey/UniKey & Windows German/Vietnamese layout conflict banner, local keystroke-free crash diagnostics, HTTPS-only & stall-timeout SHA-256 self-updater, timed hook-thread invoke, plural & dative-plural German dictionary lookup, clipboard backup, curated English restore list, CI/Release workflows).
+**Status:** Updated to match the as-built v1.3.1 code (live Auto/EN/VI bilingual WPF interface, EVKey/UniKey & Windows German/Vietnamese layout conflict banner, local keystroke-free crash diagnostics, HTTPS-only & stall-timeout SHA-256 self-updater, timed hook-thread invoke, plural & dative-plural German dictionary lookup, clipboard backup, curated English restore list, macro-pack import, CI/Release workflows).
 
 ---
 
@@ -84,12 +84,12 @@ Supports 3 selectable presets (1-click switch + live keycap diagram):
   - Proper modern Vietnamese tone placement (`hòa/hoà` toggleable, default modern `hòa`, `thúy`, `tiếng`, `trường`, `người`, `quả`, `giá`).
   - Free-position tone marking (typing tone at the end of a word places it on the proper main vowel and re-places it if the vowel cluster grows).
   - Repeat-key undo (`aa -> â`, `aaa -> aa`; `dd -> đ`, `ddd -> dd`; `as -> á`, `ass -> as`; `ww -> w`).
-  - Smart English-word restoration: non-Vietnamese onset/coda clusters restore raw ASCII on Space, plus a curated 566-word English list (`english_common_words.txt`) that also fixes words where repeat-key undo consumed a letter (`password`, `different`, `error`, …) or that would become diacritics (`as`, `was`, …). Vietnamese-first: common standalone Vietnamese Telex syllables (`test`, `six`, `this`, `there`, `these`, `too`, `rest`, …) stay Vietnamese. Toggleable.
+  - Smart English-word restoration: non-Vietnamese onset/coda clusters restore raw ASCII on Space, plus a curated 568-word English list (`english_common_words.txt`) that also fixes words where repeat-key undo consumed a letter (`password`, `different`, `error`, `mississippi`, `possess`, …) or that would become diacritics (`as`, `was`, …). Vietnamese-first: common standalone Vietnamese Telex syllables (`test`, `six`, `this`, `there`, `these`, `too`, `rest`, …) stay Vietnamese. Toggleable.
 
 ### 3.4 Offline German Learning Utilities
 1. **Quick `der / die / das` Lookup Popup (`Ctrl + Alt + D`):**
    - If the user has text highlighted in any app, copies selection briefly via `Ctrl+C` (backing up and restoring all common clipboard formats: text, rich text, HTML, images and copied files), trims punctuation, and looks it up immediately; if nothing is selected, opens with focused search bar for instant typing.
-   - **Embedded Offline Dictionary**: curated JSON resource (918 high-frequency German nouns, Goethe A1–B2, with plural forms, Vietnamese/English meanings and example sentences):
+   - **Embedded Offline Dictionary**: curated JSON resources (968 German nouns with plural forms, Vietnamese/English meanings and example sentences; supplemental noun morphology is attributed separately under CC BY-SA 4.0):
      - Exact article (`der` / `die` / `das`) with muted color-coded pill (`der` `#5B9BD5`, `die` `#D96B6B`, `das` `#63B383`).
      - Singular + Plural form (e.g., `das Fenster · Pl. die Fenster`).
      - Vietnamese meaning + concise English meaning + short natural German example sentence.
@@ -179,5 +179,5 @@ Supports 3 selectable presets (1-click switch + live keycap diagram):
 ## 6. Left to the Builder (Implementation Discretion)
 - Exact P/Invoke struct marshaling and `SendInput` timing tuning for Chromium address bars vs Notepad/Word.
 - Exact WPF custom control templates (keycap bevel, recessed LED indicator, slider styling) as long as they adhere strictly to the Section 4 tokens and `/unslop` checklist.
-- Curation and JSON schema details of the offline 918-noun German dictionary (`der/die/das`, plural, VI/EN meanings, examples) and the 566-word English restore list.
+- Curation and JSON schema details of the offline 968-noun German dictionary (`der/die/das`, plural, VI/EN meanings, examples) and the 568-word English restore list.
 - Exact `xUnit` test case matrix covering German diphthongs, undo sequences, capitalization, and Vietnamese tone placement.

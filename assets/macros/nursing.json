@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "name": "Nursing",
+  "description": "Short, general German phrases for nursing notes and handovers.",
+  "macros": [
+    { "trigger": "gvpflegewohl", "replacement": "Die Patientin / der Patient befindet sich in stabilem Allgemeinzustand.", "caseSensitive": false, "enabled": true },
+    { "trigger": "gvpflegeschmerz", "replacement": "Die Patientin / der Patient berichtet über Schmerzen.", "caseSensitive": false, "enabled": true },
+    { "trigger": "gvpflegeinfo", "replacement": "Die zuständige Pflegefachkraft wurde informiert.", "caseSensitive": false, "enabled": true },
+    { "trigger": "gvpflegehilfe", "replacement": "Die Patientin / der Patient wurde bei der Mobilisation unterstützt.", "caseSensitive": false, "enabled": true },
+    { "trigger": "gvpflegeessen", "replacement": "Die Nahrungs- und Flüssigkeitsaufnahme wurde dokumentiert.", "caseSensitive": false, "enabled": true },
+    { "trigger": "gvpflegeuebergabe", "replacement": "Bitte beachten Sie die dokumentierten Maßnahmen bei der Übergabe.", "caseSensitive": false, "enabled": true }
+  ]
+}

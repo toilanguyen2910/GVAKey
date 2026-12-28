@@ -1196,6 +1196,62 @@ public partial class MainWindow : Window
         RenderMacros();
     }
 
+    private void ImportMacros_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = LocalizationService.Get("Str_Macros_Import"),
+            Filter = "GVAKey macro packs (*.json)|*.json|JSON files (*.json)|*.json",
+            CheckFileExists = true,
+            Multiselect = false
+        };
+        if (dialog.ShowDialog(this) != true)
+            return;
+
+        try
+        {
+            if (new FileInfo(dialog.FileName).Length > MacroPackService.MaxJsonCharacters * 4L)
+                throw new InvalidDataException("Macro pack file is too large.");
+
+            string json = File.ReadAllText(dialog.FileName);
+            var result = MacroPackService.Import(json, _settings.Macros);
+            var previousMacros = _settings.Macros;
+            _settings.Macros = result.Macros.ToList();
+            if (!SettingsStore.TrySave(_settings))
+            {
+                _settings.Macros = previousMacros;
+                MessageBox.Show(
+                    this,
+                    LocalizationService.Get("Str_Macros_SaveFailed"),
+                    LocalizationService.Get("Str_Macros_Title"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+            RenderMacros();
+
+            MessageBox.Show(
+                this,
+                LocalizationService.Format(
+                    "Str_Macros_ImportResultFmt",
+                    result.PackName,
+                    result.AddedCount,
+                    result.DuplicateCount),
+                LocalizationService.Get("Str_Macros_Title"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            MessageBox.Show(
+                this,
+                LocalizationService.Format("Str_Macros_ImportErrorFmt", ex.Message),
+                LocalizationService.Get("Str_Macros_Title"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
+    }
+
     private void ResetMacros_Click(object sender, RoutedEventArgs e)
     {
         _settings.Macros = GvaSettings.CreateDefaultMacros();

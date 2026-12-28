@@ -16,3 +16,18 @@ belong to the original author (toilanguyen2910).
 If you fork, modify, or redistribute a derivative build, please use a distinct
 application name and icon so users are not misled into treating unofficial builds
 as official GVAKey releases.
+
+3. Supplemental German Dictionary Data
+The supplemental resource at src/GVAKey.Core/Data/german_nouns_wiktionary.json
+adapts selected German lemma, gender, and plural records from:
+  https://github.com/natema/wordhoard/blob/main/samples/de.csv
+Source blob SHA: 3a7d9867158c1f009985aef28587d4930346986d
+The wordhoard dataset is licensed under Creative Commons Attribution-ShareAlike
+4.0 International (CC BY-SA 4.0):
+  https://creativecommons.org/licenses/by-sa/4.0/
+Wordhoard attributes German noun gender and inflection to German Wiktionary via:
+  https://github.com/gambolputty/german-nouns
+GVAKey selected and adapted 50 records; Vietnamese/English glosses and example
+sentences were newly authored, and CEFR levels are rough estimates. This
+supplemental data resource is distributed under CC BY-SA 4.0. The main
+german_nouns.json resource is a separate dataset.

@@ -384,8 +384,14 @@ public sealed class GermanDictionaryService
     private static List<GermanDictEntry> LoadEmbeddedEntries()
     {
         var asm = Assembly.GetExecutingAssembly();
-        const string resourceName = "GVAKey.Core.Data.german_nouns.json";
-        using var stream = asm.GetManifestResourceStream(resourceName);
+        var entries = LoadEmbeddedResource(asm, "GVAKey.Core.Data.german_nouns.json");
+        entries.AddRange(LoadEmbeddedResource(asm, "GVAKey.Core.Data.german_nouns_wiktionary.json"));
+        return entries;
+    }
+
+    private static List<GermanDictEntry> LoadEmbeddedResource(Assembly assembly, string resourceName)
+    {
+        using var stream = assembly.GetManifestResourceStream(resourceName);
         if (stream is null)
             return [];
 

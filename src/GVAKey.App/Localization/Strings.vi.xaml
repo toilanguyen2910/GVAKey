@@ -54,7 +54,7 @@
 
     <!-- Dictionary Section -->
     <sys:String x:Key="Str_Dict_Title">Từ điển Đức</sys:String>
-    <sys:String x:Key="Str_Dict_SubtitleFmt">{0} danh từ Goethe A1–B2 offline · tra số ít/số nhiều, ae/oe/ue/ss, Việt hoặc Anh</sys:String>
+    <sys:String x:Key="Str_Dict_SubtitleFmt">{0} danh từ tiếng Đức offline · tra số ít/số nhiều, ae/oe/ue/ss, Việt hoặc Anh</sys:String>
     <sys:String x:Key="Str_Dict_OpenPopup">Mở popup (Ctrl+Alt+D)</sys:String>
     <sys:String x:Key="Str_Dict_FilterAll">Tất cả</sys:String>
     <sys:String x:Key="Str_Dict_StatusDefaultFmt">Hiển thị {0} / {1} danh từ</sys:String>
@@ -65,6 +65,10 @@
     <sys:String x:Key="Str_Macros_Title">Gõ tắt</sys:String>
     <sys:String x:Key="Str_Macros_Desc">Bung cụm từ tiếng Đức khi nhấn Space, Enter hoặc dấu câu (ưu tiên trước khôi phục tiếng Anh)</sys:String>
     <sys:String x:Key="Str_Macros_Reset">Đặt lại mặc định</sys:String>
+    <sys:String x:Key="Str_Macros_Import">Nhập bộ gõ tắt</sys:String>
+    <sys:String x:Key="Str_Macros_ImportResultFmt">Đã nhập “{0}”: thêm {1} mục, bỏ qua {2} trigger trùng.</sys:String>
+    <sys:String x:Key="Str_Macros_ImportErrorFmt">Không thể nhập bộ gõ tắt: {0}</sys:String>
+    <sys:String x:Key="Str_Macros_SaveFailed">Không nhập bộ gõ tắt vì không lưu được cài đặt.</sys:String>
     <sys:String x:Key="Str_Opt_MacrosEnabled">Bật gõ tắt</sys:String>
     <sys:String x:Key="Str_Opt_MacrosInVi">Áp dụng cả trong chế độ VI</sys:String>
     <sys:String x:Key="Str_Macros_TriggerTooltip">Từ tắt</sys:String>

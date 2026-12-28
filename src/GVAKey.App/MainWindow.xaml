@@ -415,7 +415,10 @@
                                     <TextBlock Text="{DynamicResource Str_Macros_Title}" FontSize="26" FontWeight="Medium" Foreground="#EDEDED"/>
                                     <TextBlock Text="{DynamicResource Str_Macros_Desc}" FontSize="13" Foreground="#A1A1A6" Margin="0,4,0,0"/>
                                 </StackPanel>
-                                <Button Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Str_Macros_Reset}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Click="ResetMacros_Click"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Str_Macros_Import}" Margin="0,0,8,0" Click="ImportMacros_Click"/>
+                                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Str_Macros_Reset}" Click="ResetMacros_Click"/>
+                                </StackPanel>
                             </Grid>
 
                             <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">

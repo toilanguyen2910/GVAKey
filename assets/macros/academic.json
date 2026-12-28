@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "name": "Academic",
+  "description": "General German phrases for seminars, coursework, and academic email.",
+  "macros": [
+    { "trigger": "gvakadfrage", "replacement": "Könnten Sie bitte erläutern, wie diese Aussage zu verstehen ist?", "caseSensitive": false, "enabled": true },
+    { "trigger": "gvakadquelle", "replacement": "Könnten Sie mir bitte die Quelle zu dieser Aussage nennen?", "caseSensitive": false, "enabled": true },
+    { "trigger": "gvakadabgabe", "replacement": "Könnten Sie bitte bestätigen, ob die Abgabefrist unverändert bleibt?", "caseSensitive": false, "enabled": true },
+    { "trigger": "gvakadtermin", "replacement": "Wäre ein Gesprächstermin in Ihrer Sprechstunde möglich?", "caseSensitive": false, "enabled": true },
+    { "trigger": "gvakadfeedback", "replacement": "Über eine kurze Rückmeldung zu meinem Entwurf würde ich mich freuen.", "caseSensitive": false, "enabled": true },
+    { "trigger": "gvakadvielen", "replacement": "Vielen Dank für Ihre Zeit und Unterstützung.", "caseSensitive": false, "enabled": true }
+  ]
+}

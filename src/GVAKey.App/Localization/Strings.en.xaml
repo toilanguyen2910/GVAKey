@@ -54,7 +54,7 @@
 
     <!-- Dictionary Section -->
     <sys:String x:Key="Str_Dict_Title">German Dictionary</sys:String>
-    <sys:String x:Key="Str_Dict_SubtitleFmt">{0} Goethe A1–B2 nouns offline · search singular/plural, ae/oe/ue/ss, EN or VI</sys:String>
+    <sys:String x:Key="Str_Dict_SubtitleFmt">{0} German nouns offline · search singular/plural, ae/oe/ue/ss, EN or VI</sys:String>
     <sys:String x:Key="Str_Dict_OpenPopup">Open popup (Ctrl+Alt+D)</sys:String>
     <sys:String x:Key="Str_Dict_FilterAll">All</sys:String>
     <sys:String x:Key="Str_Dict_StatusDefaultFmt">Showing {0} / {1} nouns</sys:String>
@@ -65,6 +65,10 @@
     <sys:String x:Key="Str_Macros_Title">Macros</sys:String>
     <sys:String x:Key="Str_Macros_Desc">Expand German phrases on Space, Enter, or punctuation (runs before English restore)</sys:String>
     <sys:String x:Key="Str_Macros_Reset">Reset defaults</sys:String>
+    <sys:String x:Key="Str_Macros_Import">Import pack</sys:String>
+    <sys:String x:Key="Str_Macros_ImportResultFmt">Imported “{0}”: added {1}; skipped {2} duplicate triggers.</sys:String>
+    <sys:String x:Key="Str_Macros_ImportErrorFmt">Could not import macro pack: {0}</sys:String>
+    <sys:String x:Key="Str_Macros_SaveFailed">The macro pack was not imported because settings could not be saved.</sys:String>
     <sys:String x:Key="Str_Opt_MacrosEnabled">Enable macros</sys:String>
     <sys:String x:Key="Str_Opt_MacrosInVi">Also expand in VI mode</sys:String>
     <sys:String x:Key="Str_Macros_TriggerTooltip">Trigger</sys:String>

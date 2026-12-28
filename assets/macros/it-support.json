@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "name": "IT support",
+  "description": "Reusable German phrases for reporting and troubleshooting technical issues.",
+  "macros": [
+    { "trigger": "gvitfehler", "replacement": "Die Fehlermeldung tritt weiterhin auf.", "caseSensitive": false, "enabled": true },
+    { "trigger": "gvitscreenshot", "replacement": "Einen Screenshot der Fehlermeldung habe ich beigefügt.", "caseSensitive": false, "enabled": true },
+    { "trigger": "gvitneustart", "replacement": "Nach einem Neustart besteht das Problem weiterhin.", "caseSensitive": false, "enabled": true },
+    { "trigger": "gvitnachvoll", "replacement": "Das Problem lässt sich mit den folgenden Schritten nachvollziehen:", "caseSensitive": false, "enabled": true },
+    { "trigger": "gvitversion", "replacement": "Bitte teilen Sie mir die verwendete Softwareversion und das Betriebssystem mit.", "caseSensitive": false, "enabled": true },
+    { "trigger": "gvitgeloest", "replacement": "Das Problem ist behoben. Vielen Dank für Ihre Unterstützung.", "caseSensitive": false, "enabled": true }
+  ]
+}

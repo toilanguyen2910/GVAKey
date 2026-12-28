@@ -1,0 +1,452 @@
+[
+  {
+    "word": "Sache",
+    "article": "die",
+    "plural": "die Sachen",
+    "meaningVi": "sự việc; đồ vật",
+    "meaningEn": "matter; thing",
+    "example": "Das ist eine wichtige Sache.",
+    "level": "A2"
+  },
+  {
+    "word": "Welt",
+    "article": "die",
+    "plural": "die Welten",
+    "meaningVi": "thế giới",
+    "meaningEn": "world",
+    "example": "Die Welt verändert sich schnell.",
+    "level": "A1"
+  },
+  {
+    "word": "Sohn",
+    "article": "der",
+    "plural": "die Söhne",
+    "meaningVi": "con trai",
+    "meaningEn": "son",
+    "example": "Ihr Sohn geht schon zur Schule.",
+    "level": "A1"
+  },
+  {
+    "word": "Tochter",
+    "article": "die",
+    "plural": "die Töchter",
+    "meaningVi": "con gái",
+    "meaningEn": "daughter",
+    "example": "Die Tochter besucht ihre Mutter.",
+    "level": "A1"
+  },
+  {
+    "word": "Art",
+    "article": "die",
+    "plural": "die Arten",
+    "meaningVi": "loại; cách",
+    "meaningEn": "kind; type",
+    "example": "Diese Art von Lösung ist einfach.",
+    "level": "A1"
+  },
+  {
+    "word": "Krieg",
+    "article": "der",
+    "plural": "die Kriege",
+    "meaningVi": "chiến tranh",
+    "meaningEn": "war",
+    "example": "Der Krieg veränderte das Land.",
+    "level": "B1"
+  },
+  {
+    "word": "Stück",
+    "article": "das",
+    "plural": "die Stücke",
+    "meaningVi": "miếng; mảnh; phần",
+    "meaningEn": "piece",
+    "example": "Ein Stück Kuchen, bitte.",
+    "level": "A2"
+  },
+  {
+    "word": "Million",
+    "article": "die",
+    "plural": "die Millionen",
+    "meaningVi": "một triệu",
+    "meaningEn": "million",
+    "example": "Die Stadt hat über eine Million Einwohner.",
+    "level": "A1"
+  },
+  {
+    "word": "Stelle",
+    "article": "die",
+    "plural": "die Stellen",
+    "meaningVi": "vị trí; chỗ làm",
+    "meaningEn": "position; job",
+    "example": "Sie hat eine neue Stelle gefunden.",
+    "level": "A1"
+  },
+  {
+    "word": "Witz",
+    "article": "der",
+    "plural": "die Witze",
+    "meaningVi": "chuyện cười",
+    "meaningEn": "joke",
+    "example": "Er erzählt einen lustigen Witz.",
+    "level": "A2"
+  },
+  {
+    "word": "Sinn",
+    "article": "der",
+    "plural": "die Sinne",
+    "meaningVi": "ý nghĩa; giác quan",
+    "meaningEn": "meaning; sense",
+    "example": "Das ergibt für mich keinen Sinn.",
+    "level": "B1"
+  },
+  {
+    "word": "Wahl",
+    "article": "die",
+    "plural": "die Wahlen",
+    "meaningVi": "sự lựa chọn; cuộc bầu cử",
+    "meaningEn": "choice; election",
+    "example": "Die Wahl findet im Herbst statt.",
+    "level": "B1"
+  },
+  {
+    "word": "Anwalt",
+    "article": "der",
+    "plural": "die Anwälte",
+    "meaningVi": "luật sư",
+    "meaningEn": "lawyer",
+    "example": "Der Anwalt prüft den Vertrag.",
+    "level": "A1"
+  },
+  {
+    "word": "Agent",
+    "article": "der",
+    "plural": "die Agenten",
+    "meaningVi": "đặc vụ; người đại diện",
+    "meaningEn": "agent",
+    "example": "Der Agent vertritt die Schauspielerin.",
+    "level": "A1"
+  },
+  {
+    "word": "Gefängnis",
+    "article": "das",
+    "plural": "die Gefängnisse",
+    "meaningVi": "nhà tù",
+    "meaningEn": "prison",
+    "example": "Das Gefängnis liegt außerhalb der Stadt.",
+    "level": "B1"
+  },
+  {
+    "word": "Information",
+    "article": "die",
+    "plural": "die Informationen",
+    "meaningVi": "thông tin",
+    "meaningEn": "piece of information",
+    "example": "Ich brauche noch eine Information.",
+    "level": "A1"
+  },
+  {
+    "word": "Soldat",
+    "article": "der",
+    "plural": "die Soldaten",
+    "meaningVi": "người lính",
+    "meaningEn": "soldier",
+    "example": "Der Soldat kehrt nach Hause zurück.",
+    "level": "A1"
+  },
+  {
+    "word": "Kampf",
+    "article": "der",
+    "plural": "die Kämpfe",
+    "meaningVi": "cuộc chiến; trận đấu",
+    "meaningEn": "fight; battle",
+    "example": "Der Kampf dauerte mehrere Stunden.",
+    "level": "B1"
+  },
+  {
+    "word": "Seele",
+    "article": "die",
+    "plural": "die Seelen",
+    "meaningVi": "tâm hồn; linh hồn",
+    "meaningEn": "soul",
+    "example": "Musik kann die Seele berühren.",
+    "level": "A1"
+  },
+  {
+    "word": "Gefahr",
+    "article": "die",
+    "plural": "die Gefahren",
+    "meaningVi": "mối nguy hiểm",
+    "meaningEn": "danger",
+    "example": "Bei Glatteis besteht große Gefahr.",
+    "level": "B1"
+  },
+  {
+    "word": "Bescheid",
+    "article": "der",
+    "plural": "die Bescheide",
+    "meaningVi": "thông báo; quyết định",
+    "meaningEn": "notice; decision",
+    "example": "Sie erhalten nächste Woche Bescheid.",
+    "level": "A2"
+  },
+  {
+    "word": "Rolle",
+    "article": "die",
+    "plural": "die Rollen",
+    "meaningVi": "vai trò; vai diễn",
+    "meaningEn": "role",
+    "example": "Sie spielt eine wichtige Rolle im Team.",
+    "level": "B1"
+  },
+  {
+    "word": "Kontrolle",
+    "article": "die",
+    "plural": "die Kontrollen",
+    "meaningVi": "sự kiểm tra; sự kiểm soát",
+    "meaningEn": "check; control",
+    "example": "Am Eingang findet eine Kontrolle statt.",
+    "level": "B1"
+  },
+  {
+    "word": "Kontakt",
+    "article": "der",
+    "plural": "die Kontakte",
+    "meaningVi": "sự liên hệ; mối quan hệ",
+    "meaningEn": "contact",
+    "example": "Bei Fragen nehmen Sie bitte Kontakt mit uns auf.",
+    "level": "A2"
+  },
+  {
+    "word": "Regierung",
+    "article": "die",
+    "plural": "die Regierungen",
+    "meaningVi": "chính phủ",
+    "meaningEn": "government",
+    "example": "Die Regierung stellte den neuen Plan vor.",
+    "level": "A1"
+  },
+  {
+    "word": "Situation",
+    "article": "die",
+    "plural": "die Situationen",
+    "meaningVi": "tình huống",
+    "meaningEn": "situation",
+    "example": "In dieser Situation ist Ruhe wichtig.",
+    "level": "A2"
+  },
+  {
+    "word": "Armee",
+    "article": "die",
+    "plural": "die Armeen",
+    "meaningVi": "quân đội",
+    "meaningEn": "army",
+    "example": "Die Armee schützt die Grenze.",
+    "level": "A1"
+  },
+  {
+    "word": "Geheimnis",
+    "article": "das",
+    "plural": "die Geheimnisse",
+    "meaningVi": "bí mật",
+    "meaningEn": "secret",
+    "example": "Das bleibt vorerst unser Geheimnis.",
+    "level": "B1"
+  },
+  {
+    "word": "Schicksal",
+    "article": "das",
+    "plural": "die Schicksale",
+    "meaningVi": "số phận",
+    "meaningEn": "fate",
+    "example": "Sie akzeptierte ihr Schicksal.",
+    "level": "A1"
+  },
+  {
+    "word": "Blick",
+    "article": "der",
+    "plural": "die Blicke",
+    "meaningVi": "cái nhìn; ánh mắt",
+    "meaningEn": "look; glance",
+    "example": "Ein Blick auf die Karte genügt.",
+    "level": "A1"
+  },
+  {
+    "word": "Präsident",
+    "article": "der",
+    "plural": "die Präsidenten",
+    "meaningVi": "tổng thống; chủ tịch",
+    "meaningEn": "president",
+    "example": "Der Präsident hielt eine Rede.",
+    "level": "A2"
+  },
+  {
+    "word": "Gruppe",
+    "article": "die",
+    "plural": "die Gruppen",
+    "meaningVi": "nhóm",
+    "meaningEn": "group",
+    "example": "Die Gruppe arbeitet an einem Projekt.",
+    "level": "A1"
+  },
+  {
+    "word": "Gegend",
+    "article": "die",
+    "plural": "die Gegenden",
+    "meaningVi": "khu vực; vùng",
+    "meaningEn": "area; region",
+    "example": "In dieser Gegend gibt es viele Seen.",
+    "level": "B1"
+  },
+  {
+    "word": "Position",
+    "article": "die",
+    "plural": "die Positionen",
+    "meaningVi": "vị trí; quan điểm",
+    "meaningEn": "position",
+    "example": "Bitte ändern Sie Ihre Position nicht.",
+    "level": "A1"
+  },
+  {
+    "word": "System",
+    "article": "das",
+    "plural": "die Systeme",
+    "meaningVi": "hệ thống",
+    "meaningEn": "system",
+    "example": "Das System wird heute aktualisiert.",
+    "level": "B1"
+  },
+  {
+    "word": "Hälfte",
+    "article": "die",
+    "plural": "die Hälften",
+    "meaningVi": "một nửa",
+    "meaningEn": "half",
+    "example": "Die Hälfte der Gäste ist schon da.",
+    "level": "A1"
+  },
+  {
+    "word": "Schwierigkeit",
+    "article": "die",
+    "plural": "die Schwierigkeiten",
+    "meaningVi": "khó khăn",
+    "meaningEn": "difficulty",
+    "example": "Wir haben die Schwierigkeit gemeinsam gelöst.",
+    "level": "B1"
+  },
+  {
+    "word": "Gehirn",
+    "article": "das",
+    "plural": "die Gehirne",
+    "meaningVi": "não bộ",
+    "meaningEn": "brain",
+    "example": "Das Gehirn verarbeitet viele Informationen.",
+    "level": "A1"
+  },
+  {
+    "word": "Auftrag",
+    "article": "der",
+    "plural": "die Aufträge",
+    "meaningVi": "nhiệm vụ; đơn đặt hàng",
+    "meaningEn": "assignment; order",
+    "example": "Der Auftrag muss bis Freitag fertig sein.",
+    "level": "B1"
+  },
+  {
+    "word": "Operation",
+    "article": "die",
+    "plural": "die Operationen",
+    "meaningVi": "ca phẫu thuật; hoạt động",
+    "meaningEn": "operation",
+    "example": "Die Operation verlief ohne Komplikationen.",
+    "level": "B1"
+  },
+  {
+    "word": "Gelegenheit",
+    "article": "die",
+    "plural": "die Gelegenheiten",
+    "meaningVi": "dịp; cơ hội",
+    "meaningEn": "opportunity",
+    "example": "Das ist eine gute Gelegenheit zum Üben.",
+    "level": "B1"
+  },
+  {
+    "word": "Patient",
+    "article": "der",
+    "plural": "die Patienten",
+    "meaningVi": "bệnh nhân",
+    "meaningEn": "patient",
+    "example": "Der Patient wartet im Wartezimmer.",
+    "level": "B1"
+  },
+  {
+    "word": "Angriff",
+    "article": "der",
+    "plural": "die Angriffe",
+    "meaningVi": "cuộc tấn công",
+    "meaningEn": "attack",
+    "example": "Der Angriff wurde rechtzeitig gestoppt.",
+    "level": "A2"
+  },
+  {
+    "word": "Bombe",
+    "article": "die",
+    "plural": "die Bomben",
+    "meaningVi": "quả bom",
+    "meaningEn": "bomb",
+    "example": "Die Bombe wurde rechtzeitig entschärft.",
+    "level": "A2"
+  },
+  {
+    "word": "Folge",
+    "article": "die",
+    "plural": "die Folgen",
+    "meaningVi": "hậu quả; tập phim",
+    "meaningEn": "consequence; episode",
+    "example": "Die Folge hatte ein überraschendes Ende.",
+    "level": "B1"
+  },
+  {
+    "word": "Video",
+    "article": "das",
+    "plural": "die Videos",
+    "meaningVi": "video",
+    "meaningEn": "video",
+    "example": "Das Video dauert nur fünf Minuten.",
+    "level": "B1"
+  },
+  {
+    "word": "Szene",
+    "article": "die",
+    "plural": "die Szenen",
+    "meaningVi": "cảnh; phân cảnh",
+    "meaningEn": "scene",
+    "example": "Die letzte Szene spielt in Berlin.",
+    "level": "B1"
+  },
+  {
+    "word": "Einheit",
+    "article": "die",
+    "plural": "die Einheiten",
+    "meaningVi": "đơn vị; sự thống nhất",
+    "meaningEn": "unit; unity",
+    "example": "Eine Einheit besteht aus mehreren Teilen.",
+    "level": "A2"
+  },
+  {
+    "word": "Kraft",
+    "article": "die",
+    "plural": "die Kräfte",
+    "meaningVi": "sức mạnh; lực",
+    "meaningEn": "strength; force",
+    "example": "Mit großer Kraft öffnete sie die Tür.",
+    "level": "B1"
+  },
+  {
+    "word": "Umstand",
+    "article": "der",
+    "plural": "die Umstände",
+    "meaningVi": "hoàn cảnh; tình huống",
+    "meaningEn": "circumstance",
+    "example": "Unter diesen Umständen ist eine Pause sinnvoll.",
+    "level": "A2"
+  }
+]

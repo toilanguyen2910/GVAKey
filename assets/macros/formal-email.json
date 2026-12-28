@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "name": "Formal email",
+  "description": "Reusable German phrases for polite email correspondence.",
+  "macros": [
+    { "trigger": "gvemailgruss", "replacement": "Sehr geehrte Damen und Herren,", "caseSensitive": false, "enabled": true },
+    { "trigger": "gvemailbitte", "replacement": "Könnten Sie mir bitte weitere Informationen dazu mitteilen?", "caseSensitive": false, "enabled": true },
+    { "trigger": "gvemaildanke", "replacement": "Vielen Dank im Voraus für Ihre Rückmeldung.", "caseSensitive": false, "enabled": true },
+    { "trigger": "gvemailanlage", "replacement": "Die angeforderten Unterlagen finden Sie im Anhang.", "caseSensitive": false, "enabled": true },
+    { "trigger": "gvemailrueck", "replacement": "Ich freue mich auf Ihre Rückmeldung.", "caseSensitive": false, "enabled": true },
+    { "trigger": "gvemailende", "replacement": "Mit freundlichen Grüßen", "caseSensitive": false, "enabled": true }
+  ]
+}

@@ -444,11 +444,11 @@ public sealed class CoordinatorDictionaryAndSettingsTortureTests
     }
 
     [Fact]
-    public void Dictionary_Embedded918NounsIntegrity()
+    public void Dictionary_EmbeddedNounsIntegrity()
     {
-        Assert.Equal(918, SharedDict.Count);
+        Assert.Equal(968, SharedDict.Count);
         var all = SharedDict.Search(string.Empty, maxResults: 2000);
-        Assert.Equal(918, all.Count);
+        Assert.Equal(968, all.Count);
         foreach (var entry in all)
         {
             Assert.False(string.IsNullOrWhiteSpace(entry.Word));
@@ -466,7 +466,7 @@ public sealed class CoordinatorDictionaryAndSettingsTortureTests
 
         Assert.Equal(36, page.Entries.Count);
         Assert.All(page.Entries, e => Assert.Equal("das", e.Article));
-        Assert.Equal(192, page.TotalMatches);
+        Assert.Equal(199, page.TotalMatches);
         Assert.True(page.TotalMatches > page.Entries.Count);
     }
 
@@ -676,8 +676,8 @@ public sealed class CoordinatorDictionaryAndSettingsTortureTests
             Directory.CreateDirectory(blockedDirAsFile);
             Assert.False(SettingsStore.TrySave(new GvaSettings(), blockedDirAsFile));
 
-            // Invalid path with illegal characters must return false without throwing
-            Assert.False(SettingsStore.TrySave(new GvaSettings(), Path.Combine(dir, "bad<>|?.json")));
+            // A null character makes the path invalid on every supported OS.
+            Assert.False(SettingsStore.TrySave(new GvaSettings(), Path.Combine(dir, "bad\0.json")));
         }
         finally
         {

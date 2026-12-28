@@ -462,6 +462,11 @@ public sealed class VietnameseEngineTortureTests
         string[] words =
         [
             "new", "news", "view", "views", "raw", "saw", "law", "two", "twin", "win",
+            "business", "businesses", "because", "people", "beautiful", "letter", "coffee",
+            "address", "success", "happiness", "processes", "mississippi", "school", "music",
+            "office", "international", "question", "between", "meeting", "company",
+            "application", "account", "access", "assessment", "necessary", "occasion", "possess",
+            "committee", "beginning", "tomorrow", "recommend", "occurred", "preferred",
             "won", "warn", "wire", "way", "wear", "user", "users", "use", "case", "base",
             "care", "mouse", "house", "hour", "our", "your", "near", "year", "dear", "hear",
             "sure", "more", "core", "window", "windows", "server", "github", "focus", "delete", "with",

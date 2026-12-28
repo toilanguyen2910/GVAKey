@@ -22,4 +22,8 @@
     <ProjectReference Include="..\..\src\GVAKey.Core\GVAKey.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\..\assets\macros\*.json" Link="MacroPacks\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
