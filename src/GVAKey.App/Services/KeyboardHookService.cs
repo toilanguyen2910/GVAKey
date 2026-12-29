@@ -502,7 +502,15 @@ public sealed class KeyboardHookService : IDisposable
             if (!result.Handled)
                 return NativeMethods.CallNextHookEx(_kbHook, nCode, wParam, lParam);
 
-            if (!NativeMethods.SendBackspacesAndUnicode(result.Backspaces, result.OutputText))
+            bool releaseRightAlt = _rightAltDown && result.Backspaces > 0;
+            if (releaseRightAlt)
+                _rightAltChordConsumed = true;
+
+            if (!NativeMethods.SendBackspacesAndUnicode(
+                    result.Backspaces,
+                    result.OutputText,
+                    releaseRightAlt: releaseRightAlt,
+                    releaseAltGrFakeCtrl: releaseRightAlt && _altGrFakeCtrlDown))
             {
                 _coordinator.ResetWord();
                 return NativeMethods.CallNextHookEx(_kbHook, nCode, wParam, lParam);

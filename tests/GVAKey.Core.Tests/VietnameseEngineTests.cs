@@ -245,4 +245,23 @@ public sealed class VietnameseEngineTests
         Assert.Equal("as=tét ", TypePhrase("as=test ", settings));
         Assert.Equal("password=1 ", TypePhrase("password=1 ", settings));
     }
+
+    [Theory]
+    [InlineData("seeps\b ", "sế ")]
+    [InlineData("seens\b ", "sế ")]
+    [InlineData("wens\b ", "wes ")]
+    [InlineData("caps\bl", "casl")]
+    [InlineData("seepsz\b ", "sê ")]
+    public void Telex_BackspaceAfterToneKeepsToneOwnerInRawLog(string typed, string expected)
+    {
+        var settings = new GvaSettings
+        {
+            ActiveMode = InputMode.Vietnamese,
+            VietnameseMethod = VietnameseInputMethod.Telex,
+            EnableStandaloneW = true,
+            EnableEnglishRestore = true,
+            MacrosEnabled = false
+        };
+        Assert.Equal(expected, TypePhrase(typed, settings));
+    }
 }

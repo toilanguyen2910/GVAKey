@@ -1,3 +1,4 @@
+using GVAKey.Core.Engines;
 using GVAKey.Core.Models;
 using GVAKey.Core.Services;
 
@@ -60,6 +61,8 @@ public sealed class MacroPackServiceTests
     [InlineData("""{"schemaVersion":2,"name":"Bad","macros":[{"trigger":"abc","replacement":"x"}]}""")]
     [InlineData("""{"schemaVersion":1,"name":"","macros":[{"trigger":"abc","replacement":"x"}]}""")]
     [InlineData("""{"schemaVersion":1,"name":"Bad","macros":[{"trigger":"has space","replacement":"x"}]}""")]
+    [InlineData("""{"schemaVersion":1,"name":"Bad","macros":[{"trigger":"gv1","replacement":"x"}]}""")]
+    [InlineData("""{"schemaVersion":1,"name":"Bad","macros":[{"trigger":"grüß","replacement":"x"}]}""")]
     [InlineData("""{"schemaVersion":1,"name":"Bad","macros":[{"trigger":"abc","replacement":"  "}]}""")]
     public void Import_RejectsUnsupportedOrMalformedPacks(string json)
     {
@@ -94,6 +97,32 @@ public sealed class MacroPackServiceTests
 
             Assert.Equal(6, result.AddedCount);
             Assert.Equal(0, result.DuplicateCount);
+
+            var settings = new GvaSettings
+            {
+                ActiveMode = InputMode.German,
+                MacrosEnabled = true,
+                Macros = result.Macros.ToList()
+            };
+            var coord = new InputSessionCoordinator(settings);
+            foreach (var macro in result.Macros)
+            {
+                Assert.Equal(
+                    macro.Replacement + " ",
+                    TestTypingHarness.TypePhrase(coord, macro.Trigger + " "));
+            }
         }
+    }
+
+    [Theory]
+    [InlineData("mfg", true)]
+    [InlineData("GvTest", true)]
+    [InlineData("gv1", false)]
+    [InlineData("grüß", false)]
+    [InlineData("has space", false)]
+    [InlineData("", false)]
+    public void IsValidTrigger_AllowsOnlyAsciiLetters(string trigger, bool expected)
+    {
+        Assert.Equal(expected, MacroPackService.IsValidTrigger(trigger));
     }
 }

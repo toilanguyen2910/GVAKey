@@ -157,6 +157,7 @@ public sealed class GermanEngine
             return KeyStrokeResult.Replace(0, altOut);
         }
 
+        bool swappedYz = settings.SwapYZInGermanKeymap && ch is 'y' or 'Y' or 'z' or 'Z';
         char? mapped = ch switch
         {
             '[' => 'ü',
@@ -179,7 +180,7 @@ public sealed class GermanEngine
 
         if (mapped.HasValue)
         {
-            AppendUnit(mapped.Value, ch.ToString());
+            AppendUnit(mapped.Value, (swappedYz ? mapped.Value : ch).ToString());
             return KeyStrokeResult.Replace(0, mapped.Value.ToString());
         }
 
@@ -301,10 +302,12 @@ public sealed class GermanEngine
 
         string candidateLower = (_rawWord + ch).ToLowerInvariant();
         TransformKind? kindToRestore = null;
+        int matchStart = 0;
+        int matchEnd = 0;
 
-        if (checkSz && IsSzException(candidateLower))
+        if (checkSz && TryMatchSzException(candidateLower, out matchStart, out matchEnd))
             kindToRestore = TransformKind.Eszett;
-        else if (checkUmlaut && MatchesAnyStem(candidateLower, UmlautExceptionStems))
+        else if (checkUmlaut && TryMatchStem(candidateLower, UmlautExceptionStems, out matchStart, out matchEnd))
             kindToRestore = TransformKind.Umlaut;
 
         if (kindToRestore is null)
@@ -318,8 +321,12 @@ public sealed class GermanEngine
                 candidate.DisplayIndex < _units.Count &&
                 _units[candidate.DisplayIndex].DisplayChar == candidate.OutputChar)
             {
-                matchIndex = i;
-                break;
+                int rawOffset = GetRawOffset(candidate.DisplayIndex);
+                if (rawOffset >= matchStart && rawOffset < matchEnd)
+                {
+                    matchIndex = i;
+                    break;
+                }
             }
         }
 
@@ -458,23 +465,58 @@ public sealed class GermanEngine
     private static bool IsGermanVowel(char ch) =>
         char.ToLowerInvariant(ch) is 'a' or 'e' or 'i' or 'o' or 'u' or 'ä' or 'ö' or 'ü';
 
-    private static bool IsSzException(string lowerRawCandidate)
+    private int GetRawOffset(int displayIndex)
     {
+        int offset = 0;
+        for (int i = 0; i < displayIndex; i++)
+            offset += _units[i].RawText.Length;
+        return offset;
+    }
+
+    private static bool IsSzException(string lowerRawCandidate) =>
+        TryMatchSzException(lowerRawCandidate, out _, out _);
+
+    private static bool TryMatchSzException(string lowerRawCandidate, out int start, out int end)
+    {
+        if (TryMatchStem(lowerRawCandidate, SzExceptionStems, out start, out end))
+            return true;
+
         foreach (string prefix in SzExceptionPrefixes)
         {
             if (lowerRawCandidate.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                start = 0;
+                end = prefix.Length;
                 return true;
+            }
         }
-        return MatchesAnyStem(lowerRawCandidate, SzExceptionStems);
+
+        start = 0;
+        end = 0;
+        return false;
     }
 
-    private static bool MatchesAnyStem(string lowerRawCandidate, string[] stems)
+    private static bool MatchesAnyStem(string lowerRawCandidate, string[] stems) =>
+        TryMatchStem(lowerRawCandidate, stems, out _, out _);
+
+    private static bool TryMatchStem(string lowerRawCandidate, string[] stems, out int start, out int end)
     {
+        int bestLength = 0;
         foreach (string stem in stems)
         {
-            if (lowerRawCandidate.EndsWith(stem, StringComparison.Ordinal))
-                return true;
+            if (stem.Length > bestLength && lowerRawCandidate.EndsWith(stem, StringComparison.Ordinal))
+                bestLength = stem.Length;
         }
+
+        if (bestLength > 0)
+        {
+            end = lowerRawCandidate.Length;
+            start = end - bestLength;
+            return true;
+        }
+
+        start = 0;
+        end = 0;
         return false;
     }
 }

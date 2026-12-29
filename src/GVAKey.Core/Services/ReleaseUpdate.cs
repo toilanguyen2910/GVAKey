@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 
 namespace GVAKey.Core.Services;
@@ -150,4 +151,59 @@ public static class GitHubReleaseParser
         obj.TryGetProperty(property, out JsonElement value) && value.ValueKind == JsonValueKind.String
             ? value.GetString() ?? string.Empty
             : string.Empty;
+}
+
+public static class UpdateApplyScript
+{
+    public const string ScriptBody = """
+        param(
+            [int]$pidToWait,
+            [string]$source,
+            [string]$target
+        )
+        $ErrorActionPreference = 'SilentlyContinue'
+        for ($i = 0; $i -lt 80; $i++) {
+            if (-not (Get-Process -Id $pidToWait -ErrorAction SilentlyContinue)) { break }
+            Start-Sleep -Milliseconds 250
+        }
+        Start-Sleep -Milliseconds 300
+        $moved = $false
+        for ($i = 0; $i -lt 40; $i++) {
+            try {
+                Move-Item -LiteralPath $source -Destination $target -Force -ErrorAction Stop
+                $moved = $true
+                break
+            } catch {
+                Start-Sleep -Milliseconds 250
+            }
+        }
+        if (-not $moved) {
+            # Swap failed: drop the stale .new file and start the old binary.
+            Remove-Item -LiteralPath $source -Force -ErrorAction SilentlyContinue
+        }
+        Start-Process -FilePath $target
+        for ($i = 0; $i -lt 20; $i++) {
+            try {
+                Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction Stop
+                break
+            } catch {
+                Start-Sleep -Milliseconds 100
+            }
+        }
+        """;
+
+    public static IReadOnlyList<string> BuildArguments(
+        string scriptPath,
+        int pidToWait,
+        string sourcePath,
+        string targetPath) =>
+    [
+        "-NoProfile",
+        "-ExecutionPolicy", "Bypass",
+        "-WindowStyle", "Hidden",
+        "-File", scriptPath,
+        "-pidToWait", pidToWait.ToString(CultureInfo.InvariantCulture),
+        "-source", sourcePath,
+        "-target", targetPath
+    ];
 }

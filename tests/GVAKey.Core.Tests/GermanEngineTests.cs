@@ -152,4 +152,36 @@ public sealed class GermanEngineTests
         coord.SetMode(InputMode.Vietnamese);
         Assert.Equal("ü", coord.ProcessChar('u', rightAltHeld: true).OutputText);
     }
+
+    [Theory]
+    [InlineData("Maerchenabenteuer", "Märchenabenteuer")]
+    [InlineData("Goetterstatue", "Götterstatue")]
+    [InlineData("Bueroaktuell", "Büroaktuell")]
+    [InlineData("Hoerabenteuer", "Hörabenteuer")]
+    [InlineData("Groszhauszimmer", "Großhauszimmer")]
+    [InlineData("Oelpoet", "Ölpoet")]
+    [InlineData("Groszdisziplin", "Großdisziplin")]
+    public void SmartTelex_ExceptionStemRestoreDoesNotUndoEarlierCompoundTransforms(string typed, string expected)
+    {
+        var settings = new GvaSettings { GermanLayout = GermanLayoutMode.SmartTelex };
+        Assert.Equal(expected, TypeSequence(new GermanEngine(), typed, settings));
+    }
+
+    [Fact]
+    public void GermanKeymapUsSafe_SwapYZ_MacrosMatchOutputLetters()
+    {
+        var settings = new GvaSettings
+        {
+            ActiveMode = InputMode.German,
+            GermanLayout = GermanLayoutMode.GermanKeymapUsSafe,
+            SwapYZInGermanKeymap = true,
+            MacrosEnabled = true
+        };
+        var coord = new InputSessionCoordinator(settings);
+
+        // Physical 'y' outputs 'z' -> "zB " expands to "zum Beispiel "; physical 'z' outputs 'y' -> "yB " stays literal.
+        Assert.Equal("zum Beispiel ", TestTypingHarness.TypePhrase(coord, "yB "));
+        Assert.Equal("yB ", TestTypingHarness.TypePhrase(coord, "zB "));
+        Assert.Equal("beziehungsweise ", TestTypingHarness.TypePhrase(coord, "byw "));
+    }
 }

@@ -69,6 +69,7 @@
     <sys:String x:Key="Str_Macros_ImportResultFmt">Imported “{0}”: added {1}; skipped {2} duplicate triggers.</sys:String>
     <sys:String x:Key="Str_Macros_ImportErrorFmt">Could not import macro pack: {0}</sys:String>
     <sys:String x:Key="Str_Macros_SaveFailed">The macro pack was not imported because settings could not be saved.</sys:String>
+    <sys:String x:Key="Str_Macros_InvalidTrigger">Macro triggers must contain 1–64 ASCII letters (A–Z, a–z) with no digits or spaces.</sys:String>
     <sys:String x:Key="Str_Opt_MacrosEnabled">Enable macros</sys:String>
     <sys:String x:Key="Str_Opt_MacrosInVi">Also expand in VI mode</sys:String>
     <sys:String x:Key="Str_Macros_TriggerTooltip">Trigger</sys:String>

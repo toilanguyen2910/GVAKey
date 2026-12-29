@@ -146,4 +146,30 @@ public sealed class ReleaseUpdateTests
     {
         Assert.Equal(expected, GitHubReleaseParser.IsSafeHttpsUrl(url));
     }
+
+    [Fact]
+    public void UpdateApplyScript_UsesParameterizedScriptAndPreservesTrickyPathsAsArguments()
+    {
+        const string scriptPath = @"C:\Temp\gvakey-update.ps1";
+        const string sourcePath = @"C:\Users\Jack’s; $(calc) #\GVAKey.exe.new";
+        const string targetPath = @"C:\Users\Jack’s; $(calc) #\GVAKey.exe";
+
+        Assert.StartsWith("param(", UpdateApplyScript.ScriptBody.TrimStart());
+        Assert.Contains("[int]$pidToWait", UpdateApplyScript.ScriptBody);
+        Assert.Contains("[string]$source", UpdateApplyScript.ScriptBody);
+        Assert.Contains("[string]$target", UpdateApplyScript.ScriptBody);
+
+        var args = UpdateApplyScript.BuildArguments(scriptPath, 4242, sourcePath, targetPath);
+        Assert.Equal(
+            [
+                "-NoProfile",
+                "-ExecutionPolicy", "Bypass",
+                "-WindowStyle", "Hidden",
+                "-File", scriptPath,
+                "-pidToWait", "4242",
+                "-source", sourcePath,
+                "-target", targetPath
+            ],
+            args);
+    }
 }

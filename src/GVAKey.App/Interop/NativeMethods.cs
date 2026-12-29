@@ -81,27 +81,10 @@ internal static class NativeMethods
         uint dwmsEventTime);
 
     [StructLayout(LayoutKind.Sequential)]
-    internal struct POINT
-    {
-        public int X;
-        public int Y;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
     internal struct KBDLLHOOKSTRUCT
     {
         public uint vkCode;
         public uint scanCode;
-        public uint flags;
-        public uint time;
-        public nuint dwExtraInfo;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    internal struct MSLLHOOKSTRUCT
-    {
-        public POINT pt;
-        public uint mouseData;
         public uint flags;
         public uint time;
         public nuint dwExtraInfo;
@@ -209,8 +192,7 @@ internal static class NativeMethods
     internal static extern nint GetForegroundWindow();
 
     [DllImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    internal static extern bool SetForegroundWindow(nint hWnd);
+    internal static extern uint GetClipboardSequenceNumber();
 
     [DllImport("user32.dll")]
     internal static extern uint GetWindowThreadProcessId(nint hWnd, out uint lpdwProcessId);
@@ -311,15 +293,31 @@ internal static class NativeMethods
         };
     }
 
-    internal static bool SendBackspacesAndUnicode(int backspaces, string text, ushort trailingVk = 0)
+    internal static bool SendBackspacesAndUnicode(
+        int backspaces,
+        string text,
+        ushort trailingVk = 0,
+        bool releaseRightAlt = false,
+        bool releaseAltGrFakeCtrl = false)
     {
         int bsCount = Math.Max(0, backspaces);
         if (bsCount == 0 && string.IsNullOrEmpty(text) && trailingVk == 0)
             return true;
 
-        int capacity = bsCount * 2 + text.Length * 2 + (trailingVk != 0 ? 2 : 0);
+        int altReleaseCount = releaseRightAlt ? (releaseAltGrFakeCtrl ? 4 : 3) : 0;
+        int capacity = altReleaseCount + bsCount * 2 + text.Length * 2 + (trailingVk != 0 ? 2 : 0);
         var inputs = new INPUT[capacity];
         int idx = 0;
+
+        if (releaseRightAlt)
+        {
+            // Mask menu-bar activation and release Right Alt before VK_BACK so target apps do not run Alt+Backspace (Undo).
+            inputs[idx++] = new INPUT { type = INPUT_KEYBOARD, U = new InputUnion { ki = new KEYBDINPUT { wVk = VK_MENU_MASK } } };
+            inputs[idx++] = new INPUT { type = INPUT_KEYBOARD, U = new InputUnion { ki = new KEYBDINPUT { wVk = VK_MENU_MASK, dwFlags = KEYEVENTF_KEYUP } } };
+            inputs[idx++] = new INPUT { type = INPUT_KEYBOARD, U = new InputUnion { ki = new KEYBDINPUT { wVk = VK_RMENU, dwFlags = KEYEVENTF_KEYUP | KEYEVENTF_EXTENDEDKEY } } };
+            if (releaseAltGrFakeCtrl)
+                inputs[idx++] = new INPUT { type = INPUT_KEYBOARD, U = new InputUnion { ki = new KEYBDINPUT { wVk = VK_LCONTROL, dwFlags = KEYEVENTF_KEYUP } } };
+        }
 
         for (int i = 0; i < bsCount; i++)
         {

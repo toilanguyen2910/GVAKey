@@ -788,142 +788,13 @@ public partial class MainWindow : Window
             DictResultsPanel.Children.Add(BuildDictRow(entry));
     }
 
-    private UIElement BuildDictRow(GermanDictEntry entry)
-    {
-        MediaColor artColor = entry.Article switch
+    private UIElement BuildDictRow(GermanDictEntry entry) =>
+        DictionaryEntryCardFactory.Create(this, entry, compact: false, e =>
         {
-            "der" => MediaColor.FromRgb(0x5B, 0x9B, 0xD5),
-            "die" => MediaColor.FromRgb(0xD9, 0x6B, 0x6B),
-            _ => MediaColor.FromRgb(0x63, 0xB3, 0x83)
-        };
-
-        var rowCard = new Border
-        {
-            Background = new SolidColorBrush(MediaColor.FromArgb(0xDC, 0x19, 0x19, 0x1B)),
-            BorderBrush = new SolidColorBrush(MediaColor.FromArgb(0x16, 0xED, 0xED, 0xED)),
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(10),
-            Padding = new Thickness(14, 10, 14, 10),
-            Margin = new Thickness(0, 0, 0, 8)
-        };
-
-        var grid = new Grid();
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(50) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-
-        // Article pill
-        var pill = new Border
-        {
-            Background = new SolidColorBrush(MediaColor.FromArgb(0x28, artColor.R, artColor.G, artColor.B)),
-            BorderBrush = new SolidColorBrush(MediaColor.FromArgb(0x64, artColor.R, artColor.G, artColor.B)),
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(5),
-            Height = 24,
-            Width = 40,
-            HorizontalAlignment = System.Windows.HorizontalAlignment.Left,
-            VerticalAlignment = VerticalAlignment.Top,
-            Margin = new Thickness(0, 2, 0, 0),
-            Child = new TextBlock
-            {
-                Text = entry.Article,
-                FontFamily = (System.Windows.Media.FontFamily)FindResource("FontMono"),
-                FontSize = 11.5,
-                FontWeight = FontWeights.Medium,
-                Foreground = new SolidColorBrush(artColor),
-                HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center
-            }
-        };
-        Grid.SetColumn(pill, 0);
-        grid.Children.Add(pill);
-
-        // Info column
-        var info = new StackPanel();
-        var topLine = new StackPanel { Orientation = Orientation.Horizontal };
-        topLine.Children.Add(new TextBlock
-        {
-            Text = entry.Word,
-            FontSize = 14.5,
-            FontWeight = FontWeights.Medium,
-            Foreground = (SolidColorBrush)FindResource("BrushTextPrimary")
-        });
-        if (!string.IsNullOrWhiteSpace(entry.Plural) && entry.Plural != "-")
-        {
-            topLine.Children.Add(new TextBlock
-            {
-                Text = $"· {entry.Plural}",
-                FontSize = 12,
-                Foreground = (SolidColorBrush)FindResource("BrushTextMuted"),
-                Margin = new Thickness(8, 2, 0, 0)
-            });
-        }
-        topLine.Children.Add(new TextBlock
-        {
-            Text = entry.Level,
-            FontFamily = (System.Windows.Media.FontFamily)FindResource("FontMono"),
-            FontSize = 10.5,
-            Foreground = (SolidColorBrush)FindResource("BrushTextMuted"),
-            Margin = new Thickness(10, 3, 0, 0)
-        });
-        info.Children.Add(topLine);
-
-        info.Children.Add(new TextBlock
-        {
-            Text = LocalizationService.IsEnglish
-                ? $"{entry.MeaningEn}  —  {entry.MeaningVi}"
-                : $"{entry.MeaningVi}  —  {entry.MeaningEn}",
-            FontSize = 12.5,
-            Foreground = (SolidColorBrush)FindResource("BrushTextSecondary"),
-            Margin = new Thickness(0, 3, 0, 0)
-        });
-
-        if (!string.IsNullOrWhiteSpace(entry.Example))
-        {
-            info.Children.Add(new TextBlock
-            {
-                Text = entry.Example,
-                FontSize = 11.5,
-                Foreground = (SolidColorBrush)FindResource("BrushTextMuted"),
-                Margin = new Thickness(0, 2, 0, 0)
-            });
-        }
-
-        Grid.SetColumn(info, 1);
-        grid.Children.Add(info);
-
-        // TTS button
-        var speakBtn = new Button
-        {
-            Style = (Style)FindResource("SecondaryButtonStyle"),
-            Width = 32,
-            Height = 32,
-            Padding = new Thickness(0),
-            VerticalAlignment = VerticalAlignment.Center,
-            ToolTip = LocalizationService.Format("Str_Dict_SpeakTooltipFmt", $"{entry.Article} {entry.Word}"),
-            Content = new WpfPath
-            {
-                Data = Geometry.Parse("M 3,6 L 6,6 L 10,3 L 10,13 L 6,10 L 3,10 Z M 12.5,5.5 C 13.5,6.8 13.5,9.2 12.5,10.5"),
-                Stroke = new SolidColorBrush(MediaColor.FromRgb(0xA1, 0xA1, 0xA6)),
-                StrokeThickness = 1.4,
-                Fill = MediaBrushes.Transparent,
-                Width = 15,
-                Height = 15,
-                Stretch = Stretch.Uniform
-            }
-        };
-        speakBtn.Click += (_, _) =>
-        {
-            _tts.SpeakGerman($"{entry.Article} {entry.Word}", out string? note);
+            _tts.SpeakGerman($"{e.Article} {e.Word}", out string? note);
             if (!string.IsNullOrEmpty(note))
                 DictStatusText.Text = note;
-        };
-        Grid.SetColumn(speakBtn, 2);
-        grid.Children.Add(speakBtn);
-
-        rowCard.Child = grid;
-        return rowCard;
-    }
+        });
 
     private void RenderMacros()
     {
@@ -1177,6 +1048,19 @@ public partial class MainWindow : Window
         string replacement = MacroReplaceBox.Text.Trim();
         if (string.IsNullOrEmpty(trigger) || string.IsNullOrEmpty(replacement))
             return;
+
+        if (!MacroPackService.IsValidTrigger(trigger))
+        {
+            MessageBox.Show(
+                this,
+                LocalizationService.Get("Str_Macros_InvalidTrigger"),
+                LocalizationService.Get("Str_Macros_Title"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            MacroTriggerBox.Focus();
+            MacroTriggerBox.SelectAll();
+            return;
+        }
 
         // Copy-on-write so the hook thread never enumerates a list being mutated on the UI thread.
         var nextMacros = _settings.Macros

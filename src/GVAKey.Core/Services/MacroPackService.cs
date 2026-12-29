@@ -29,6 +29,11 @@ public static class MacroPackService
         PropertyNameCaseInsensitive = true
     };
 
+    public static bool IsValidTrigger(string? trigger) =>
+        !string.IsNullOrEmpty(trigger) &&
+        trigger.Length <= MaxTriggerLength &&
+        trigger.All(char.IsAsciiLetter);
+
     public static MacroPackImportResult Import(string json, IEnumerable<MacroEntry>? existingMacros)
     {
         ArgumentNullException.ThrowIfNull(json);
@@ -62,12 +67,9 @@ public static class MacroPackService
 
         foreach (var macro in pack.Macros)
         {
-            if (macro is null ||
-                string.IsNullOrWhiteSpace(macro.Trigger) ||
-                macro.Trigger.Length > MaxTriggerLength ||
-                !macro.Trigger.All(char.IsLetterOrDigit))
+            if (macro is null || !IsValidTrigger(macro.Trigger))
             {
-                throw new InvalidDataException("Each macro must have a 1-64 character alphanumeric trigger.");
+                throw new InvalidDataException("Each macro must have a 1-64 character ASCII letter trigger (A-Z, a-z).");
             }
 
             if (string.IsNullOrWhiteSpace(macro.Replacement) ||

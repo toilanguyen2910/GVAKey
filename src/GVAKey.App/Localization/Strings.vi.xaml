@@ -69,6 +69,7 @@
     <sys:String x:Key="Str_Macros_ImportResultFmt">Đã nhập “{0}”: thêm {1} mục, bỏ qua {2} trigger trùng.</sys:String>
     <sys:String x:Key="Str_Macros_ImportErrorFmt">Không thể nhập bộ gõ tắt: {0}</sys:String>
     <sys:String x:Key="Str_Macros_SaveFailed">Không nhập bộ gõ tắt vì không lưu được cài đặt.</sys:String>
+    <sys:String x:Key="Str_Macros_InvalidTrigger">Từ tắt chỉ được chứa 1–64 chữ cái ASCII (A–Z, a–z), không chứa số hay khoảng trắng.</sys:String>
     <sys:String x:Key="Str_Opt_MacrosEnabled">Bật gõ tắt</sys:String>
     <sys:String x:Key="Str_Opt_MacrosInVi">Áp dụng cả trong chế độ VI</sys:String>
     <sys:String x:Key="Str_Macros_TriggerTooltip">Từ tắt</sys:String>

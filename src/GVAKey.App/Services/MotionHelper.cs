@@ -12,8 +12,6 @@ public static class MotionHelper
 
     public static KeySpline CreateEaseOutSpline() => new(0.23, 1.0, 0.32, 1.0);
 
-    public static KeySpline CreateEaseInOutSpline() => new(0.77, 0.0, 0.175, 1.0);
-
     public static void AnimateOpacity(UIElement target, double to, int durationMs, double? from = null, Action? onCompleted = null)
     {
         if (DisableForScreenshotQa || durationMs <= 0)

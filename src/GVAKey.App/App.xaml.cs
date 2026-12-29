@@ -302,8 +302,17 @@ public partial class App : Application
             _charBar.ShowAnimated();
     }
 
+    private const int QuickLookupClipboardNoChangeTimeoutMs = 220;
     private const int QuickLookupClipboardTimeoutMs = 700;
+    private const int QuickLookupClipboardEmptyGraceMs = 60;
     private const int QuickLookupClipboardPollMs = 15;
+
+    private enum ClipboardReadStatus
+    {
+        Locked,
+        HasText,
+        NoText
+    }
 
     private async Task OpenQuickLookupAsync(bool captureSelection)
     {
@@ -322,7 +331,8 @@ public partial class App : Application
         _quickLookupCapturing = true;
         string? captured = null;
         DataObject? clipboardBackup = null;
-        string sentinel = string.Empty;
+        uint sentinelSeq = 0;
+        uint? capturedSeq = null;
         bool sentinelWritten = false;
 
         try
@@ -339,12 +349,13 @@ public partial class App : Application
                     return;
                 }
 
-                sentinel = $"__GVAKEY_SENTINEL_{Guid.NewGuid():N}__";
+                string sentinel = $"__GVAKEY_SENTINEL_{Guid.NewGuid():N}__";
                 SetClipboardTextNoHistory(sentinel);
+                sentinelSeq = NativeMethods.GetClipboardSequenceNumber();
                 sentinelWritten = true;
 
                 NativeMethods.SendCtrlC();
-                captured = await WaitForClipboardTextChangeAsync(sentinel);
+                (captured, capturedSeq) = await WaitForClipboardChangeAsync(sentinel, sentinelSeq);
             }
             catch (Exception ex) when (ex is ExternalException or COMException or InvalidOperationException)
             {
@@ -354,7 +365,7 @@ public partial class App : Application
             finally
             {
                 if (sentinelWritten)
-                    RestoreClipboardIfUnchanged(clipboardBackup, sentinel, captured);
+                    await RestoreClipboardIfUnchangedAsync(clipboardBackup, sentinelSeq, capturedSeq);
             }
 
             if (!_isShuttingDown)
@@ -366,70 +377,98 @@ public partial class App : Application
         }
     }
 
-    /// <summary>Reads clipboard text, returning false when text is unavailable or the clipboard is locked.</summary>
-    private static bool TryReadClipboardText(out string text)
+    private static ClipboardReadStatus TryReadClipboardState(out string text, out bool hasAnyFormat)
     {
         text = string.Empty;
+        hasAnyFormat = false;
         try
         {
-            if (!Clipboard.ContainsText())
-                return false;
+            if (Clipboard.ContainsText())
+            {
+                text = Clipboard.GetText() ?? string.Empty;
+                hasAnyFormat = true;
+                return ClipboardReadStatus.HasText;
+            }
 
-            text = Clipboard.GetText() ?? string.Empty;
-            return true;
+            var data = Clipboard.GetDataObject();
+            hasAnyFormat = data is not null && data.GetFormats(autoConvert: false).Length > 0;
+            return ClipboardReadStatus.NoText;
         }
         catch (Exception ex) when (ex is ExternalException or COMException or InvalidOperationException)
         {
-            return false;
+            return ClipboardReadStatus.Locked;
         }
     }
 
     /// <summary>
-    /// Polls the clipboard until its text differs from <paramref name="sentinel"/> or the timeout
-    /// expires. Returns null on timeout, shutdown, or when no text was copied.
+    /// Polls Win32 clipboard sequence number after SendCtrlC. Exits early when non-text data
+    /// (e.g. Explorer files or images) is copied, or once the no-change window expires.
     /// </summary>
-    private async Task<string?> WaitForClipboardTextChangeAsync(string sentinel)
+    private async Task<(string? Text, uint? ObservedSeq)> WaitForClipboardChangeAsync(string sentinel, uint sentinelSeq)
     {
-        long deadline = Environment.TickCount64 + QuickLookupClipboardTimeoutMs;
+        long now = Environment.TickCount64;
+        long noChangeDeadline = now + QuickLookupClipboardNoChangeTimeoutMs;
+        long lockedDeadline = now + QuickLookupClipboardTimeoutMs;
+        long emptySeenAt = 0;
+
         while (!_isShuttingDown)
         {
-            if (TryReadClipboardText(out string text) &&
-                !string.Equals(text, sentinel, StringComparison.Ordinal))
-            {
-                return text;
-            }
+            uint currentSeq = NativeMethods.GetClipboardSequenceNumber();
+            now = Environment.TickCount64;
 
-            if (Environment.TickCount64 >= deadline)
-                break;
+            if (currentSeq != sentinelSeq)
+            {
+                var status = TryReadClipboardState(out string text, out bool hasAnyFormat);
+                if (status == ClipboardReadStatus.HasText)
+                {
+                    if (!string.Equals(text, sentinel, StringComparison.Ordinal))
+                        return (text, currentSeq);
+                    if (now >= noChangeDeadline)
+                        return (null, currentSeq);
+                }
+                else if (status == ClipboardReadStatus.NoText)
+                {
+                    if (hasAnyFormat)
+                        return (null, currentSeq);
+
+                    if (emptySeenAt == 0)
+                        emptySeenAt = now;
+                    else if (now - emptySeenAt >= QuickLookupClipboardEmptyGraceMs)
+                        return (null, currentSeq);
+                }
+                else if (now >= lockedDeadline)
+                {
+                    return (null, currentSeq);
+                }
+            }
+            else if (now >= noChangeDeadline)
+            {
+                return (null, sentinelSeq);
+            }
 
             await Task.Delay(QuickLookupClipboardPollMs);
         }
 
-        return null;
+        uint finalSeq = NativeMethods.GetClipboardSequenceNumber();
+        return (null, finalSeq == sentinelSeq ? sentinelSeq : null);
     }
 
     /// <summary>
-    /// Restores the backup while the clipboard still holds our sentinel or the captured selection
-    /// text. If another app put different content on the clipboard, or it stays locked, it is left
-    /// untouched.
+    /// Restores the backup while the clipboard sequence still matches our sentinel or the
+    /// SendCtrlC copy (including non-text copies). Leaves newer third-party copies untouched.
     /// </summary>
-    private static void RestoreClipboardIfUnchanged(DataObject? backup, string sentinel, string? captured)
+    private static async Task RestoreClipboardIfUnchangedAsync(DataObject? backup, uint sentinelSeq, uint? capturedSeq)
     {
-        for (int attempt = 0; attempt < 4; attempt++)
+        bool IsUnchanged()
         {
-            if (TryReadClipboardText(out string current))
-            {
-                bool unchanged =
-                    string.Equals(current, sentinel, StringComparison.Ordinal) ||
-                    (captured is not null && string.Equals(current, captured, StringComparison.Ordinal));
-                if (unchanged)
-                    RestoreClipboard(backup);
-                return;
-            }
-
-            if (attempt < 3)
-                Thread.Sleep(25);
+            uint seq = NativeMethods.GetClipboardSequenceNumber();
+            return seq == sentinelSeq || (capturedSeq.HasValue && seq == capturedSeq.Value);
         }
+
+        if (!IsUnchanged())
+            return;
+
+        await RestoreClipboardAsync(backup, IsUnchanged);
     }
 
     private static readonly string[] ClipboardBackupFormats =
@@ -492,12 +531,14 @@ public partial class App : Application
         }
     }
 
-    private static void RestoreClipboard(DataObject? backup)
+    private static async Task RestoreClipboardAsync(DataObject? backup, Func<bool> canStillRestore)
     {
         if (backup is null)
         {
             for (int attempt = 0; attempt < 4; attempt++)
             {
+                if (!canStillRestore())
+                    return;
                 try
                 {
                     Clipboard.Clear();
@@ -507,7 +548,7 @@ public partial class App : Application
                 {
                     if (attempt == 3)
                         return;
-                    Thread.Sleep(25);
+                    await Task.Delay(25);
                 }
             }
             return;
@@ -515,6 +556,8 @@ public partial class App : Application
 
         for (int attempt = 0; attempt < 4; attempt++)
         {
+            if (!canStillRestore())
+                return;
             try
             {
                 Clipboard.SetDataObject(backup, copy: true);
@@ -524,7 +567,7 @@ public partial class App : Application
             {
                 if (attempt == 3)
                     break;
-                Thread.Sleep(25);
+                await Task.Delay(25);
             }
             catch (Exception ex) when (ex is ArgumentException or NotSupportedException or InvalidOperationException)
             {
@@ -532,7 +575,9 @@ public partial class App : Application
             }
         }
 
-        // Full restore failed — at least put the plain text back.
+        // Full restore failed — at least put the plain text back if clipboard is still ours.
+        if (!canStillRestore())
+            return;
         try
         {
             if (backup.GetDataPresent(DataFormats.UnicodeText, autoConvert: false) &&

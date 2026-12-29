@@ -2,7 +2,7 @@
 
 Macro packs are JSON files in `assets/macros/`. To import one, open **Typing → Macros → Import pack**, choose the JSON file, and review the added/duplicate counts.
 
-Import adds only triggers that are not already present (case-insensitive); it does not replace or disable existing macros. Imported triggers must contain only letters or digits. Replacements are static text and are expanded when the trigger is followed by Space, Enter, or punctuation.
+Import adds only triggers that are not already present (case-insensitive); it does not replace or disable existing macros. Imported triggers must contain only ASCII letters (A-Z, a-z). Replacements are static text and are expanded when the trigger is followed by Space, Enter, or punctuation.
 
 Included packs:
 

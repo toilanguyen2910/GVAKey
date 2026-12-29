@@ -202,56 +202,21 @@ public sealed class UpdateService
 
     private static void StartApplyScript(string exePath, string newExePath)
     {
-        int pid = Environment.ProcessId;
         string scriptPath = Path.Combine(Path.GetTempPath(), $"gvakey-update-{Guid.NewGuid():N}.ps1");
-        string script = $$"""
-            $ErrorActionPreference = 'SilentlyContinue'
-            $pidToWait = {{pid}}
-            $source = '{{EscapeSingleQuotes(newExePath)}}'
-            $target = '{{EscapeSingleQuotes(exePath)}}'
-            for ($i = 0; $i -lt 80; $i++) {
-                if (-not (Get-Process -Id $pidToWait -ErrorAction SilentlyContinue)) { break }
-                Start-Sleep -Milliseconds 250
-            }
-            Start-Sleep -Milliseconds 300
-            $moved = $false
-            for ($i = 0; $i -lt 40; $i++) {
-                try {
-                    Move-Item -LiteralPath $source -Destination $target -Force -ErrorAction Stop
-                    $moved = $true
-                    break
-                } catch {
-                    Start-Sleep -Milliseconds 250
-                }
-            }
-            if (-not $moved) {
-                # Swap failed: drop the stale .new file and start the old binary.
-                Remove-Item -LiteralPath $source -Force -ErrorAction SilentlyContinue
-            }
-            Start-Process -FilePath $target
-            for ($i = 0; $i -lt 20; $i++) {
-                try {
-                    Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction Stop
-                    break
-                } catch {
-                    Start-Sleep -Milliseconds 100
-                }
-            }
-            """;
-        File.WriteAllText(scriptPath, script, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        File.WriteAllText(scriptPath, UpdateApplyScript.ScriptBody, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
 
         string systemPs = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.System),
             @"WindowsPowerShell\v1.0\powershell.exe");
         string powershellExe = File.Exists(systemPs) ? systemPs : "powershell.exe";
 
-        var startInfo = new ProcessStartInfo(
-            powershellExe,
-            $"-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"{scriptPath}\"")
+        var startInfo = new ProcessStartInfo(powershellExe)
         {
             UseShellExecute = false,
             CreateNoWindow = true
         };
+        foreach (string arg in UpdateApplyScript.BuildArguments(scriptPath, Environment.ProcessId, newExePath, exePath))
+            startInfo.ArgumentList.Add(arg);
 
         try
         {
@@ -265,8 +230,6 @@ public sealed class UpdateService
             throw;
         }
     }
-
-    private static string EscapeSingleQuotes(string path) => path.Replace("'", "''");
 
     private static void TryDelete(string path)
     {

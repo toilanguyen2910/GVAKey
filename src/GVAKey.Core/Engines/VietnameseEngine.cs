@@ -712,8 +712,9 @@ public sealed class VietnameseEngine
         {
             if (existingTone == ToneMark.None)
                 return false;
+            int toneIndex = FindCurrentToneIndex();
             ClearAllTones();
-            _rawLog.Add(new RawKeystroke(_chars.Count - 1, literalKey));
+            _rawLog.Add(new RawKeystroke(toneIndex >= 0 ? toneIndex : _chars.Count - 1, literalKey));
             return true;
         }
 
@@ -733,7 +734,7 @@ public sealed class VietnameseEngine
             return false;
 
         _chars[targetIndex].Tone = newTone;
-        _rawLog.Add(new RawKeystroke(_chars.Count - 1, literalKey));
+        _rawLog.Add(new RawKeystroke(targetIndex, literalKey));
         return true;
     }
 
@@ -1184,6 +1185,16 @@ public sealed class VietnameseEngine
     private bool HasAnyVowel() => _chars.Any(c => c.IsVowel);
     private bool HasAnyTone() => _chars.Any(c => c.Tone != ToneMark.None);
     private ToneMark GetCurrentTone() => _chars.FirstOrDefault(c => c.Tone != ToneMark.None)?.Tone ?? ToneMark.None;
+
+    private int FindCurrentToneIndex()
+    {
+        for (int i = 0; i < _chars.Count; i++)
+        {
+            if (_chars[i].Tone != ToneMark.None)
+                return i;
+        }
+        return -1;
+    }
 
     private void ClearAllTones()
     {
