@@ -113,25 +113,25 @@ Typing German (`ä, ö, ü, ß`) on Windows with a US keyboard usually forces un
 
 ## Download · Tải về
 
-Get the latest Windows x64 binaries from [GitHub Releases (v1.3.1)](https://github.com/toilanguyen2910/GVAKey/releases/tag/v1.3.1) — or [try Smart Telex-DE in your browser first](https://toilanguyen2910.github.io/GVAKey/):
+Get the latest Windows x64 binaries from [GitHub Releases (v1.3.2)](https://github.com/toilanguyen2910/GVAKey/releases/tag/v1.3.2) — or [try Smart Telex-DE in your browser first](https://toilanguyen2910.github.io/GVAKey/):
 
 | Edition | Size | Best for / Phù hợp cho |
 | :--- | :---: | :--- |
 | **`GVAKey-win-x64-portable.exe`** | ~1.96 MB | Lightweight single file if [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) is already installed |
 | **`GVAKey-win-x64-standalone.exe`** | ~167 MB | Self-contained single file — runs on any Windows 10/11 PC with zero extra installs *(khuyên dùng nếu máy chưa có .NET 10)* |
 
-> **WinGet packaging:** Validated Windows Package Manager (`winget` 1.6.0) manifests for `1.3.0` are maintained in [`packaging/winget/`](packaging/winget/SUBMIT_WINGET.md) for submission to `microsoft/winget-pkgs`.
+> **WinGet packaging:** Validated Windows Package Manager (`winget` 1.6.0) manifests for `1.3.2` are maintained in [`packaging/winget/`](packaging/winget/SUBMIT_WINGET.md) for submission to `microsoft/winget-pkgs`.
 
 ### Windows SmartScreen Notice · Lưu ý cảnh báo SmartScreen
 
 Because GVAKey is a free, open-source indie `.exe` distributed without a paid commercial Authenticode code-signing certificate, **Windows Defender SmartScreen** may show *"Windows protected your PC"* on first launch.
 
 - Click **More info → Run anyway** *(Tiếng Việt: **Thông tin thêm → Vẫn chạy**)*.
-- Prefer to verify before running? Check the release's [`SHA256SUMS.txt`](https://github.com/toilanguyen2910/GVAKey/releases/download/v1.3.1/SHA256SUMS.txt), review [`SECURITY.md`](SECURITY.md), [`PRIVACY.md`](PRIVACY.md), and [`CODE_SIGNING_POLICY.md`](CODE_SIGNING_POLICY.md), or compile straight from source using `dotnet publish`.
+- Prefer to verify before running? Check the release's [`SHA256SUMS.txt`](https://github.com/toilanguyen2910/GVAKey/releases/download/v1.3.2/SHA256SUMS.txt), review [`SECURITY.md`](SECURITY.md), [`PRIVACY.md`](PRIVACY.md), and [`CODE_SIGNING_POLICY.md`](CODE_SIGNING_POLICY.md), or compile straight from source using `dotnet publish`.
 
 ### Verify SHA-256 · Kiểm tra mã băm SHA-256
 
-Official `v1.3.1` checksums are published in [`SHA256SUMS.txt`](https://github.com/toilanguyen2910/GVAKey/releases/download/v1.3.1/SHA256SUMS.txt). Use the file attached to the release to verify either executable:
+Official `v1.3.2` checksums are published in [`SHA256SUMS.txt`](https://github.com/toilanguyen2910/GVAKey/releases/download/v1.3.2/SHA256SUMS.txt). Use the file attached to the release to verify either executable:
 
 After downloading an executable and `SHA256SUMS.txt`, verify the file locally in PowerShell before launching:
 
@@ -186,7 +186,7 @@ GVAKey/
 ├── tests/
 │   └── GVAKey.Core.Tests/  # xUnit suite: DE/VI parity, Duden §25 sz guards, EN auto-restore, plural/dative dictionary, IME conflict detector, macros, atomic settings, UI language
 ├── packaging/
-│   └── winget/             # Validated winget 1.6.0 manifests (1.0.0–1.3.0) & submission guide
+│   └── winget/             # Validated winget 1.6.0 manifests (1.0.0–1.3.2) & submission guide
 ├── docs/
 │   ├── index.html          # GitHub Pages landing page & live browser Smart Telex-DE demo
 │   ├── robots.txt          # Search engine crawl rules for GitHub Pages

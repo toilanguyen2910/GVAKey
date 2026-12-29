@@ -1,0 +1,30 @@
+# Created with GVAKey release packaging
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.6.0.schema.json
+
+PackageIdentifier: toilanguyen2910.GVAKey
+PackageVersion: 1.3.2
+PackageLocale: vi-VN
+Publisher: toilanguyen2910
+PublisherUrl: https://github.com/toilanguyen2910
+PublisherSupportUrl: https://github.com/toilanguyen2910/GVAKey/issues
+Author: toilanguyen2910
+PackageName: GVAKey
+PackageUrl: https://github.com/toilanguyen2910/GVAKey
+License: MIT
+LicenseUrl: https://github.com/toilanguyen2910/GVAKey/blob/main/LICENSE
+Copyright: Copyright (c) 2026 toilanguyen2910
+ShortDescription: Bộ gõ 3-trong-1 nhẹ cho Windows (Đức, Việt, Anh) trên bàn phím US QWERTY kèm từ điển der/die/das offline.
+Description: |-
+  GVAKey tích hợp bộ gõ Tiếng Đức (Smart Telex-DE, Phím Đức US-Safe không đảo Y/Z, Telex kiểu Việt, phím tắt Right Alt ở mọi chế độ), Tiếng Việt (Telex/VNI kèm tự khôi phục từ tiếng Anh ngay giữa từ) và Tiếng Anh trong cùng một file .exe không xung đột hook. Đi kèm từ điển 968 danh từ Đức offline hỗ trợ tra số nhiều và số nhiều cách 3 có đọc phát âm, bảng gõ tắt hỗ trợ nhập gói JSON, thanh ký tự nổi (có §), giao diện song ngữ Anh/Việt tự nhận theo ngôn ngữ Windows và chuyển tức thì, hình nền tùy biến phong cách Braun, cảnh báo xung đột EVKey/UniKey và bàn phím Windows, chẩn đoán lỗi cục bộ không gửi dữ liệu và nút kiểm tra/tự cập nhật có xác thực SHA-256.
+Tags:
+- tieng-duc
+- tieng-viet
+- bo-go
+- ban-phim
+- unikey
+- windows
+ReleaseNotes: |-
+  Bản phát hành v1.3.2 (2.011 bài kiểm thử tự động): sửa lỗi Right Alt + dấu câu khi bung macro gây Alt+Backspace Undo, giữ nguyên umlaut/ß đứng trước trong từ ghép tiếng Đức khi khôi phục ngoại lệ, đồng bộ trigger macro khi đảo Y/Z, siết trigger macro chỉ nhận chữ cái ASCII, truyền tham số updater qua ArgumentList tránh lỗi dấu nháy Unicode, dùng GetClipboardSequenceNumber cho Quick Lookup để khôi phục clipboard non-text và giảm độ trễ, sửa Backspace sau đặt dấu ở tiếng Việt, và chỉnh bố cục tiêu đề tab Macros.
+ReleaseNotesUrl: https://github.com/toilanguyen2910/GVAKey/releases/tag/v1.3.2
+ManifestType: locale
+ManifestVersion: 1.6.0
