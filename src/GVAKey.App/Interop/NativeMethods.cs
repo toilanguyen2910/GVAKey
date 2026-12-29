@@ -22,6 +22,7 @@ internal static class NativeMethods
     internal const uint ALTGR_FAKE_CTRL_SCANCODE = 0x21D;
 
     internal const uint EVENT_SYSTEM_FOREGROUND = 0x0003;
+    internal const uint EVENT_SYSTEM_DESKTOPSWITCH = 0x0020;
     internal const uint WINEVENT_OUTOFCONTEXT = 0x0000;
     internal const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
 

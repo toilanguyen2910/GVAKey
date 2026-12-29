@@ -32,6 +32,7 @@ public sealed class KeyboardHookService : IDisposable
     private nint _kbHook;
     private nint _mouseHook;
     private nint _winEventHook;
+    private nint _desktopSwitchHook;
 
     private bool _leftCtrlDown;
     private bool _rightCtrlDown;
@@ -47,7 +48,8 @@ public sealed class KeyboardHookService : IDisposable
 
     // Trigger keys of the global hotkeys that are still held down. Touched only on the hook
     // thread. Used to swallow auto-repeat keydown events while the user keeps a hotkey pressed.
-    private readonly HashSet<uint> _hotkeyKeysDown = new();
+    private readonly HotkeyRepeatLatch _hotkeyLatch = new();
+    private static readonly Func<uint, bool> IsKeyAsyncDownDelegate = static vk => IsKeyAsyncDown((int)vk);
 
     private nint _lastForegroundHwnd;
     private nint _lastKeystrokeHwnd;
@@ -160,6 +162,20 @@ public sealed class KeyboardHookService : IDisposable
             if (_winEventHook == nint.Zero)
             {
                 Trace.TraceWarning($"GVAKey: SetWinEventHook(EVENT_SYSTEM_FOREGROUND) failed with Win32 error {Marshal.GetLastWin32Error()}.");
+            }
+
+            _desktopSwitchHook = NativeMethods.SetWinEventHook(
+                NativeMethods.EVENT_SYSTEM_DESKTOPSWITCH,
+                NativeMethods.EVENT_SYSTEM_DESKTOPSWITCH,
+                nint.Zero,
+                _winEventProc,
+                0,
+                0,
+                NativeMethods.WINEVENT_OUTOFCONTEXT);
+
+            if (_desktopSwitchHook == nint.Zero)
+            {
+                Trace.TraceWarning($"GVAKey: SetWinEventHook(EVENT_SYSTEM_DESKTOPSWITCH) failed with Win32 error {Marshal.GetLastWin32Error()}.");
             }
 
             SyncModifiersFromOs();
@@ -275,6 +291,8 @@ public sealed class KeyboardHookService : IDisposable
         {
             if (eventType == NativeMethods.EVENT_SYSTEM_FOREGROUND && hwnd != nint.Zero)
                 HandleForegroundChanged(hwnd);
+            else if (eventType == NativeMethods.EVENT_SYSTEM_DESKTOPSWITCH)
+                HandleDesktopSwitch();
         }
         catch
         {
@@ -291,6 +309,9 @@ public sealed class KeyboardHookService : IDisposable
                 int msg = (int)wParam;
                 if (msg is NativeMethods.WM_LBUTTONDOWN or NativeMethods.WM_RBUTTONDOWN or NativeMethods.WM_MBUTTONDOWN)
                 {
+                    _ctrlShiftArmed = false;
+                    if (_hotkeyLatch.Count > 0)
+                        _hotkeyLatch.PruneReleased(IsKeyAsyncDownDelegate);
                     _coordinator.ResetWord();
                 }
             }
@@ -331,7 +352,12 @@ public sealed class KeyboardHookService : IDisposable
                 _rightAltChordConsumed = false;
 
             if (isKeyUp)
-                _hotkeyKeysDown.Remove(vk);
+                _hotkeyLatch.OnKeyUp(vk);
+
+            // Opportunistically drop stale latches on any key transition (including modifier
+            // presses/releases that return early below) when OS async state shows the key is up.
+            if (_hotkeyLatch.Count > 0 && (isKeyDown || isKeyUp))
+                _hotkeyLatch.PruneReleased(IsKeyAsyncDownDelegate, excludeVk: isKeyDown ? vk : null);
 
             // 1. Release-triggered Ctrl + Shift mode switch (cancels if any other key was pressed).
             if (Settings.SwitchHotkey == SwitchHotkeyMode.CtrlShift)
@@ -365,17 +391,18 @@ public sealed class KeyboardHookService : IDisposable
             // missed key-ups across UAC, Win+L, elevated windows, or AltGr can never stick.
             SyncModifiersFromOs();
 
-            // Drop latches for keys whose key-up we missed, then swallow auto-repeat keydown
-            // events for a hotkey trigger key that is still held down.
-            _hotkeyKeysDown.RemoveWhere(k => k != vk && !IsKeyAsyncDown((int)k));
-            if (_hotkeyKeysDown.Contains(vk))
+            long nowTick = Environment.TickCount64;
+
+            // Drop latches for keys whose key-up we missed or whose repeat window expired, then
+            // swallow auto-repeat keydown events for a hotkey trigger key that is still held down.
+            if (_hotkeyLatch.ShouldSuppressKeyDown(vk, nowTick, IsKeyAsyncDownDelegate))
                 return 1;
 
             // 2. Alternative switch hotkeys (Alt+Z or Ctrl+Alt+G).
             if (Settings.SwitchHotkey == SwitchHotkeyMode.AltZ &&
                 AnyAltDown && !CtrlDown && !WinDown && vk == 'Z')
             {
-                _hotkeyKeysDown.Add(vk);
+                _hotkeyLatch.Latch(vk, nowTick);
                 NativeMethods.SendMenuMaskKey();
                 CycleMode();
                 return 1;
@@ -384,7 +411,7 @@ public sealed class KeyboardHookService : IDisposable
             if (Settings.SwitchHotkey == SwitchHotkeyMode.CtrlAltG &&
                 CtrlDown && AnyAltDown && !WinDown && vk == 'G')
             {
-                _hotkeyKeysDown.Add(vk);
+                _hotkeyLatch.Latch(vk, nowTick);
                 NativeMethods.SendMenuMaskKey();
                 CycleMode();
                 return 1;
@@ -395,14 +422,14 @@ public sealed class KeyboardHookService : IDisposable
             {
                 if (vk == 'D')
                 {
-                    _hotkeyKeysDown.Add(vk);
+                    _hotkeyLatch.Latch(vk, nowTick);
                     NativeMethods.SendMenuMaskKey();
                     QuickLookupRequested?.Invoke();
                     return 1;
                 }
                 if (vk == 'K')
                 {
-                    _hotkeyKeysDown.Add(vk);
+                    _hotkeyLatch.Latch(vk, nowTick);
                     NativeMethods.SendMenuMaskKey();
                     CharBarToggleRequested?.Invoke();
                     return 1;
@@ -628,6 +655,13 @@ public sealed class KeyboardHookService : IDisposable
             _ctrlShiftArmed = false;
     }
 
+    private void HandleDesktopSwitch()
+    {
+        _hotkeyLatch.PruneReleased(IsKeyAsyncDownDelegate);
+        _coordinator.ResetWord();
+        SyncModifiersFromOs();
+    }
+
     private void HandleForegroundChanged(nint hwnd)
     {
         if (hwnd == nint.Zero || hwnd == _lastForegroundHwnd)
@@ -635,7 +669,7 @@ public sealed class KeyboardHookService : IDisposable
 
         _lastForegroundHwnd = hwnd;
         _lastKeystrokeHwnd = hwnd;
-        _hotkeyKeysDown.RemoveWhere(k => !IsKeyAsyncDown((int)k));
+        _hotkeyLatch.PruneReleased(IsKeyAsyncDownDelegate);
         _coordinator.ResetWord();
         SyncModifiersFromOs();
 
@@ -666,6 +700,11 @@ public sealed class KeyboardHookService : IDisposable
 
     private void UninstallHooks()
     {
+        if (_desktopSwitchHook != nint.Zero)
+        {
+            NativeMethods.UnhookWinEvent(_desktopSwitchHook);
+            _desktopSwitchHook = nint.Zero;
+        }
         if (_winEventHook != nint.Zero)
         {
             NativeMethods.UnhookWinEvent(_winEventHook);
