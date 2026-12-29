@@ -1590,6 +1590,11 @@
           <article class="showcase-slide" data-slide="4">
             <img src="assets/appearance-wallpaper.png" width="960" height="640" loading="lazy" decoding="async" alt="GVAKey Appearance studio showing Braun Studio, Berlin Dusk, Typist Rain, Pure Graphite, and live scrim opacity and blur sliders">
           </article>
+          <article class="showcase-slide" data-slide="5">
+            <video controls muted loop playsinline preload="metadata" poster="assets/main-typing.png" width="1080" height="1920">
+              <source src="assets/gvakey-short-9x16.mp4" type="video/mp4">
+            </video>
+          </article>
         </div>
 
         <aside class="showcase-meta" data-reveal style="--d:2">
@@ -1603,6 +1608,7 @@
             <button type="button" class="showcase-tab" data-tab="2" aria-current="false" data-i18n="t2">Offline Goethe A1–B2 dictionary</button>
             <button type="button" class="showcase-tab" data-tab="3" aria-current="false" data-i18n="t3">Ctrl + Alt + D quick popup</button>
             <button type="button" class="showcase-tab" data-tab="4" aria-current="false" data-i18n="t4">Wallpaper scrim and blur</button>
+            <button type="button" class="showcase-tab" data-tab="5" aria-current="false" data-i18n="t5">26s vertical reel (9:16)</button>
           </div>
         </aside>
       </div>
@@ -1992,11 +1998,14 @@
           s3_desc: 'Highlight any German noun in Chrome or Word, press Ctrl + Alt + D to inspect gender and meaning, and keep your previous clipboard intact.',
           s4_title: 'Braun wallpaper studio',
           s4_desc: 'Three built-in 16:9 wallpapers, Pure Graphite, or your own PNG, JPG, or BMP image with live 30–95% scrim opacity and 0–24 px blur controls.',
+          s5_title: '26s vertical reel (v1.3.2)',
+          s5_desc: '9:16 short demo ready for Reels, TikTok, and Shorts: Smart Telex-DE typing, macro packs, Ctrl + Alt + D der/die/das lookup, and Ctrl + Shift switching with tactile key sounds.',
           t0: 'Live motion capture',
           t1: 'Typing and keycap map',
           t2: 'Offline Goethe A1–B2 dictionary',
           t3: 'Ctrl + Alt + D quick popup',
           t4: 'Wallpaper scrim and blur',
+          t5: '26s vertical reel (9:16)',
           sys_h2: 'One clean hook.',
           hud_1: 'LLKHF_INJECTED guard keeps batched SendInput keystrokes from ever looping back.',
           hud_2: 'Blocks false umlauts and Duden §25 sz splits in aue, eue, Koeffizient, Szene, and Auszug.',
@@ -2085,11 +2094,14 @@
           s3_desc: 'Bôi đen từ tiếng Đức trong Chrome hay Word, nhấn Ctrl + Alt + D để xem giống danh từ và nghĩa mà vẫn giữ nguyên clipboard.',
           s4_title: 'Tùy biến hình nền Braun',
           s4_desc: 'Ba hình nền 16:9 tích hợp, nền Pure Graphite hoặc ảnh PNG, JPG, BMP riêng với thanh chỉnh độ tối lớp phủ 30–95% và độ mờ 0–24 px.',
+          s5_title: 'Clip dọc 26 giây (v1.3.2)',
+          s5_desc: 'Video 9:16 sẵn sàng chia sẻ lên Reels, TikTok và Shorts: gõ Smart Telex-DE, bung gõ tắt, tra nhanh der/die/das bằng Ctrl + Alt + D và chuyển DE/VI/EN kèm âm thanh phím cơ.',
           t0: 'Ghi hình thao tác thực tế',
           t1: 'Bộ gõ và bản đồ phím',
           t2: 'Từ điển Goethe A1–B2 offline',
           t3: 'Popup tra nhanh Ctrl + Alt + D',
           t4: 'Chỉnh lớp phủ và độ mờ',
+          t5: 'Clip dọc 26 giây (9:16)',
           sys_h2: 'Một hook duy nhất.',
           hud_1: 'Cờ LLKHF_INJECTED ngăn phím bơm qua SendInput lặp ngược vào bộ máy xử lý.',
           hud_2: 'Chặn biến âm sai và tách sz chuẩn Duden §25 với aue, eue, Koeffizient, Szene và Auszug.',
@@ -2753,7 +2765,12 @@
 
       function updateSlideMeta(index) {
         currentSlide = Math.max(0, Math.min(slides.length - 1, index));
-        slides.forEach((s, i) => s.classList.toggle('is-active', i === currentSlide));
+        slides.forEach((s, i) => {
+          const active = i === currentSlide;
+          s.classList.toggle('is-active', active);
+          const v = s.querySelector('video');
+          if (v && !active) v.pause();
+        });
         tabs.forEach((tb, i) => tb.setAttribute('aria-current', i === currentSlide ? 'true' : 'false'));
         slideTitle.textContent = t('s' + currentSlide + '_title');
         slideDesc.textContent = t('s' + currentSlide + '_desc');
