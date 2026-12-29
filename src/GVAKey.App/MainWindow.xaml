@@ -153,7 +153,7 @@
                     <StackPanel Grid.Row="3" Margin="8,0,8,0">
                         <Border Height="1" Background="{StaticResource BrushHairline}" Margin="0,0,0,12"/>
                         <Grid>
-                            <TextBlock x:Name="VersionText" Text="v1.3.0" FontFamily="{StaticResource FontMono}" FontSize="11" Foreground="#85858B" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="VersionText" Text="v1.3.2" FontFamily="{StaticResource FontMono}" FontSize="11" Foreground="#85858B" VerticalAlignment="Center"/>
                             <TextBlock x:Name="PrivilegeBadge" Text="Standard" FontFamily="{StaticResource FontMono}" FontSize="11" Foreground="#A1A1A6" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
                         <Button x:Name="UpdateButton" Style="{StaticResource SecondaryButtonStyle}" Height="28" Padding="6,0" FontSize="11" Margin="0,8,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="UpdateButton_Click" ToolTip="{DynamicResource Str_Update_IdleTooltip}" Content="{DynamicResource Str_Update_Idle}"/>
