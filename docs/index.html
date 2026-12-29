@@ -10,14 +10,14 @@
   <meta name="google-site-verification" content="PCnEqPMiHryMmRoqtO_a6NWb4xg1WkN4l6TnMZP5Vss">
   <link rel="canonical" href="https://toilanguyen2910.github.io/GVAKey/">
   <meta property="og:title" content="GVAKey · German, Vietnamese, and English keyboard for Windows">
-  <meta property="og:description" content="Type German umlauts, Vietnamese Telex/VNI, and English in one native Windows hook with an offline 918-noun der/die/das dictionary.">
+  <meta property="og:description" content="Type German umlauts, Vietnamese Telex/VNI, and English in one native Windows hook with an offline 968-noun der/die/das dictionary and JSON macro packs.">
   <meta property="og:url" content="https://toilanguyen2910.github.io/GVAKey/">
   <meta property="og:site_name" content="GVAKey">
   <meta property="og:image" content="https://toilanguyen2910.github.io/GVAKey/assets/banner.png">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="GVAKey · German, Vietnamese, and English keyboard for Windows">
-  <meta name="twitter:description" content="Type German umlauts, Vietnamese Telex/VNI, and English in one native Windows hook with an offline 918-noun der/die/das dictionary.">
+  <meta name="twitter:description" content="Type German umlauts, Vietnamese Telex/VNI, and English in one native Windows hook with an offline 968-noun der/die/das dictionary and JSON macro packs.">
   <meta name="twitter:image" content="https://toilanguyen2910.github.io/GVAKey/assets/banner.png">
   <script type="application/ld+json">
     {
@@ -87,10 +87,46 @@
       --t-hover: 180ms;
       --t-ui: 240ms;
       --t-reveal: 820ms;
+
+      /* Lucian UX/UI Prompt theme tokens · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/
+         Mapped directly to GVAKey Braun dark tokens. */
+      --ux-page: var(--bg);
+      --ux-surface: #18191D;
+      --ux-surface-2: #22242A;
+      --ux-surface-3: #2C2F37;
+      --ux-ink: var(--ink);
+      --ux-ink-2: rgba(237, 237, 240, 0.74);
+      --ux-ink-3: var(--muted);
+      --ux-line: rgba(237, 237, 240, 0.09);
+      --ux-line-2: rgba(237, 237, 240, 0.17);
+      --ux-accent: var(--accent);
+      --ux-accent-2: var(--der-steel);
+      --ux-accent-soft: rgba(216, 146, 50, 0.16);
+      --ux-accent-ink: #141415;
+      --ux-mint: var(--das-sage);
+      --ux-warn: var(--accent);
+      --ux-danger: var(--vi-coral);
+      --ux-shadow: rgba(0, 0, 0, 0.45);
+      --ux-shadow-strong: rgba(0, 0, 0, 0.72);
+      --ux-ease: cubic-bezier(.2, .8, .2, 1);
+      --ux-spring: cubic-bezier(.34, 1.45, .64, 1);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 5rem; }
+
+    .ux, .ux *, .ux *::before, .ux *::after { box-sizing: border-box; }
+    .ux { font-family: inherit; color: var(--ux-ink); -webkit-tap-highlight-color: transparent; }
+    .ux :focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 3px; }
+    .ux [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      .ux, .ux *, .ux *::before, .ux *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
     body {
       margin: 0;
       background: var(--bg);
@@ -299,12 +335,15 @@
       justify-content: center;
       flex: 1;
       padding-block: 0.5rem;
+      min-width: 0;
+      max-width: 100%;
     }
 
     /* ---------- LIVE SANDBOX FRAGMENT ([data-ui]) ---------- */
     [data-ui].sandbox-deck {
       width: 100%;
       max-width: 34.5rem;
+      min-width: 0;
       background: #131417;
       border: 1px solid rgba(255, 255, 255, 0.11);
       border-radius: 10px;
@@ -325,7 +364,9 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
+    /* Lucian UX/UI Prompt #039 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#039 */
     [data-ui] .mode-group {
+      position: relative;
       display: inline-flex;
       background: #1B1D22;
       border: 1px solid rgba(255, 255, 255, 0.09);
@@ -333,8 +374,27 @@
       padding: 3px;
       gap: 3px;
     }
+    [data-ui] .u039-pill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: var(--w, 0px);
+      height: var(--h, 0px);
+      border-radius: 5px;
+      background: #2C303A;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 6px 14px -10px var(--ux-shadow-strong);
+      transform: translate(var(--x, 3px), var(--y, 3px));
+      transition: transform .5s var(--ux-spring), width .5s var(--ux-spring), height .5s var(--ux-spring);
+      pointer-events: none;
+    }
+    [data-ui] .u039-pill.is-light {
+      background: #2E323D;
+      box-shadow: inset 0 0 0 1px rgba(216, 146, 50, 0.72), 0 8px 16px -10px var(--ux-shadow-strong);
+    }
 
     [data-ui] .mode-btn {
+      position: relative;
+      z-index: 1;
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
@@ -344,11 +404,10 @@
       font-size: var(--step-small);
       font-weight: 500;
       color: var(--muted);
-      transition: background-color var(--t-hover) ease, color var(--t-hover) ease, transform var(--t-press) var(--ease-out);
+      transition: color .35s var(--ux-ease), transform var(--t-press) var(--ease-out);
     }
     [data-ui] .mode-btn:active { transform: scale(0.97); }
-    [data-ui] .mode-btn[aria-pressed="true"] {
-      background: #2A2D35;
+    [data-ui] .mode-btn[aria-selected="true"] {
       color: var(--ink);
     }
 
@@ -496,14 +555,171 @@
       display: flex;
       flex-direction: column;
       gap: 0.4rem;
+      min-width: 0;
+      max-width: 100%;
     }
 
     [data-ui] .dict-head {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       flex-wrap: wrap;
-      gap: 0.55rem;
+      gap: 0.5rem;
     }
+    [data-ui] .dict-speak-btn {
+      margin-left: auto;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 6px;
+      background: #23262E;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      flex: none;
+      transition: background-color var(--t-hover) ease, color var(--t-hover) ease, border-color var(--t-hover) ease, transform var(--t-press) var(--ease-out);
+    }
+    [data-ui] .dict-speak-btn svg {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    [data-ui] .dict-speak-btn:active { transform: scale(0.94); }
+    [data-ui] .dict-speak-btn.is-speaking {
+      background: var(--ux-accent-soft);
+      border-color: var(--ux-accent);
+      color: var(--ux-accent);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      [data-ui] .dict-speak-btn:hover { background: #2D313B; color: var(--ink); }
+    }
+
+    /* Lucian UX/UI Prompt #471 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#471 */
+    [data-ui] .u471-wrap {
+      padding-top: 0.35rem;
+      min-width: 0;
+      max-width: 100%;
+    }
+    [data-ui] .u471-b {
+      --u471-k: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      padding: 6px 8px 6px 12px;
+      border: 1px solid var(--ux-line-2);
+      border-radius: 9px;
+      overflow: hidden;
+      isolation: isolate;
+      background: var(--ux-surface-2);
+      color: var(--ux-ink-2);
+      text-align: left;
+      transform: scale(var(--u471-k));
+      transition: transform .5s cubic-bezier(.34, 1.7, .5, 1), border-color .3s var(--ux-ease), background-color .25s var(--ux-ease), color .2s;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      [data-ui] .u471-b:hover {
+        color: var(--ux-ink);
+        border-color: rgba(216, 146, 50, 0.55);
+      }
+    }
+    [data-ui] .u471-b.is-down {
+      --u471-k: .985;
+      transition: transform .14s var(--ux-ease), border-color .3s var(--ux-ease), color .2s;
+    }
+    [data-ui] .u471-b.is-hit {
+      border-color: var(--ux-accent);
+      background: #272A34;
+      color: var(--ux-ink);
+      transition: transform .5s cubic-bezier(.34, 1.7, .5, 1), border-color .12s var(--ux-ease), background-color .12s var(--ux-ease), color .2s;
+    }
+    [data-ui] .u471-b.is-pop { animation: u471-pop .55s cubic-bezier(.34, 1.6, .5, 1); }
+    @keyframes u471-pop { 0% { transform: scale(.985); } 45% { transform: scale(1.015); } 100% { transform: scale(1); } }
+    [data-ui] .u471-ic {
+      flex: none;
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      opacity: .8;
+      transition: transform .5s cubic-bezier(.34, 1.8, .5, 1);
+    }
+    [data-ui] .u471-b.is-hit .u471-ic { transform: rotate(-14deg) scale(1.12); }
+    [data-ui] .u471-l {
+      flex: 1;
+      min-width: 0;
+      font-size: var(--step-small);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    [data-ui] .u471-ks { position: relative; z-index: 1; flex: none; display: flex; gap: 4px; }
+    [data-ui] .u471-k { position: relative; display: block; min-width: 26px; height: 27px; }
+    [data-ui] .u471-k::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 3px;
+      bottom: 0;
+      border-radius: 6px;
+      background: #0B0C0F;
+      box-shadow: 0 2px 3px -1px var(--ux-shadow), 0 0 0 1px var(--ux-line);
+      transition: box-shadow .2s var(--ux-ease);
+    }
+    [data-ui] .u471-k.is-wide { min-width: 36px; }
+    [data-ui] .u471-t {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      padding: 0 6px;
+      border-radius: 6px;
+      background: #2C2F39;
+      box-shadow: inset 0 0 0 1px var(--ux-line-2), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      color: var(--ux-ink-2);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1;
+      transform: translateY(0);
+      transition: transform .42s cubic-bezier(.3, 1.9, .5, 1), color .25s, background-color .25s, box-shadow .25s;
+    }
+    [data-ui] .u471-k.is-wide .u471-t { font-size: 11px; }
+    [data-ui] .u471-k.is-down::before { box-shadow: 0 1px 1px -1px var(--ux-shadow), 0 0 0 1px var(--ux-line); transition: box-shadow .08s; }
+    [data-ui] .u471-k.is-down .u471-t {
+      transform: translateY(3px);
+      color: var(--ux-accent);
+      box-shadow: inset 0 0 0 1px rgba(216, 146, 50, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transition: transform .07s var(--ux-ease), color .1s, box-shadow .1s;
+    }
+    [data-ui] .u471-k.is-ask .u471-t { animation: u471-ask 1.1s ease-in-out infinite; }
+    @keyframes u471-ask { 50% { transform: translateY(1px); box-shadow: inset 0 0 0 1px var(--ux-accent), 0 0 0 3px var(--ux-accent-soft); } } /* taste-skill-ignore */
+    [data-ui] .u471-rp {
+      position: absolute;
+      z-index: 0;
+      width: 20px;
+      height: 20px;
+      margin: -10px 0 0 -10px;
+      border-radius: 50%;
+      background: var(--ux-accent);
+      opacity: 0;
+      pointer-events: none;
+      animation: u471-rp .75s cubic-bezier(.2, .7, .3, 1) forwards;
+    }
+    @keyframes u471-rp { 0% { opacity: .26; transform: scale(.4); } 100% { opacity: 0; transform: scale(26); } }
 
     [data-ui] .gender-pill {
       display: inline-flex;
@@ -684,6 +900,7 @@
       max-width: 34ch;
     }
 
+    /* Lucian UX/UI Prompt #213 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#213 */
     .showcase-tabs {
       display: flex;
       flex-direction: column;
@@ -692,20 +909,42 @@
     }
 
     .showcase-tab {
+      position: relative;
       text-align: left;
-      padding: 0.7rem 0.95rem;
+      padding: 0.72rem 0.95rem 0.9rem;
       background: var(--bg);
       color: var(--muted);
       font-size: var(--step-small);
       font-weight: 500;
+      overflow: hidden;
       transition: background-color var(--t-hover) ease, color var(--t-hover) ease;
     }
-    .showcase-tab[aria-current="true"] {
+    .showcase-tab > i {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: rgba(237, 237, 240, 0.08);
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .showcase-tab > i b {
+      display: block;
+      height: 100%;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: 0 50%;
+    }
+    .showcase-tab[aria-selected="true"] {
       background: var(--surface-light);
       color: var(--ink-dark);
     }
+    .showcase-tab[aria-selected="true"] > i {
+      background: rgba(20, 20, 21, 0.14);
+    }
     @media (hover: hover) and (pointer: fine) {
-      .showcase-tab:not([aria-current="true"]):hover {
+      .showcase-tab:not([aria-selected="true"]):hover {
         background: var(--surface);
         color: var(--ink);
       }
@@ -947,6 +1186,33 @@
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
+    [data-ui] .hk-combo {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.28rem;
+    }
+    [data-ui] .hk-kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 1.65rem;
+      min-width: 1.65rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 5px;
+      background: #23252C;
+      border: 1px solid rgba(237, 237, 240, 0.14);
+      box-shadow: 0 2px 0 #0C0D10;
+      color: var(--ink);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    [data-ui] .hk-plus {
+      color: var(--muted);
+      font-size: 0.8125rem;
+      padding-inline: 0.08rem;
+    }
 
     /* ---------- SECTION 4: CTA — First step, already open ---------- */
     .download-section {
@@ -1037,6 +1303,7 @@
     }
 
     [data-ui] .edition-switch {
+      position: relative;
       display: grid;
       grid-template-columns: 1fr 1fr;
       background: #1D1E23;
@@ -1047,6 +1314,8 @@
     }
 
     [data-ui] .edition-btn {
+      position: relative;
+      z-index: 1;
       min-height: 2.9rem;
       padding: 0.45rem 0.75rem;
       border-radius: 5px;
@@ -1054,11 +1323,10 @@
       font-weight: 500;
       color: var(--muted);
       text-align: center;
-      transition: background-color var(--t-hover) ease, color var(--t-hover) ease;
+      transition: color .35s var(--ux-ease);
     }
-    [data-ui] .edition-btn[aria-pressed="true"] {
-      background: var(--surface-light);
-      color: var(--ink-dark);
+    [data-ui] .edition-btn[aria-selected="true"] {
+      color: var(--ink);
       font-weight: 600;
     }
 
@@ -1084,6 +1352,7 @@
       gap: 0.85rem 1.25rem;
     }
 
+    /* Lucian UX/UI Prompt #008 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#008 */
     [data-ui] .hash-box {
       background: #1B1D22;
       border: 1px solid rgba(255, 255, 255, 0.09);
@@ -1092,6 +1361,11 @@
       display: flex;
       flex-direction: column;
       gap: 0.55rem;
+      transition: border-color .35s var(--ux-ease), box-shadow .45s var(--ux-ease);
+    }
+    [data-ui] .hash-box.is-copied {
+      border-color: var(--ux-mint);
+      box-shadow: 0 0 0 4px rgba(92, 166, 114, 0.18);
     }
 
     [data-ui] .hash-top {
@@ -1110,20 +1384,67 @@
     }
 
     [data-ui] .copy-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
       min-height: 2.25rem;
       padding: 0 0.8rem;
       background: #282B33;
       border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 5px;
+      border-radius: 6px;
       font-size: var(--step-small);
       font-weight: 500;
       color: var(--ink);
-      transition: background-color var(--t-hover) ease, transform var(--t-press) var(--ease-out);
+      transition: background-color .35s var(--ux-ease), color .35s var(--ux-ease), border-color .35s var(--ux-ease), transform .45s var(--ux-spring);
     }
-    [data-ui] .copy-btn:active { transform: scale(0.97); }
+    [data-ui] .copy-btn:active { transform: scale(.93); }
     @media (hover: hover) and (pointer: fine) {
       [data-ui] .copy-btn:hover { background: #343844; }
     }
+    [data-ui] .copy-btn .u008-ic {
+      position: relative;
+      width: 16px;
+      height: 16px;
+      flex: none;
+      display: grid;
+      place-items: center;
+    }
+    [data-ui] .copy-btn svg {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: opacity .25s var(--ux-ease), transform .5s var(--ux-spring);
+    }
+    [data-ui] .copy-btn .u008-ok { opacity: 0; transform: scale(.4) rotate(-30deg); }
+    [data-ui] .copy-btn .u008-ok path { stroke-width: 2.5; stroke-dasharray: 22; stroke-dashoffset: 22; transition: stroke-dashoffset .4s var(--ux-ease) .1s; }
+    [data-ui] .copy-btn.is-copied { background: var(--ux-mint); border-color: var(--ux-mint); color: var(--ux-accent-ink); }
+    [data-ui] .copy-btn.is-copied .u008-cp { opacity: 0; transform: scale(.4) rotate(30deg); }
+    [data-ui] .copy-btn.is-copied .u008-ok { opacity: 1; transform: none; }
+    [data-ui] .copy-btn.is-copied .u008-ok path { stroke-dashoffset: 0; }
+    [data-ui] .u008-tip {
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 8px);
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: var(--ux-ink);
+      color: var(--ux-page);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(6px) scale(.86);
+      transform-origin: 85% 100%;
+      transition: opacity .25s var(--ux-ease), transform .5s var(--ux-spring);
+    }
+    [data-ui] .copy-btn.is-copied .u008-tip { opacity: 1; transform: none; }
 
     [data-ui] .binary-list {
       display: flex;
@@ -1159,19 +1480,333 @@
       align-items: center;
     }
 
-    [data-ui] .ps-block {
+    /* Lucian UX/UI Prompt #272 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#272 */
+    [data-ui] .u272-bx {
+      border-radius: 8px;
       background: #0F1013;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 6px;
-      padding: 0.75rem 0.9rem;
-      overflow-x: auto;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: var(--ink);
+      overflow: visible;
+    }
+    [data-ui] .u272-tl {
+      position: relative;
+      display: flex;
+      gap: 2px;
+      padding: 6px 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    [data-ui] .u272-pl {
+      position: absolute;
+      left: 8px;
+      bottom: -1px;
+      height: 2px;
+      border-radius: 1px;
+      background: var(--ux-accent);
+      transition: transform .35s cubic-bezier(.3, 1.3, .5, 1), width .35s cubic-bezier(.3, 1.3, .5, 1);
+    }
+    [data-ui] .u272-tb {
+      height: 30px;
+      padding: 0 11px;
+      border: 0;
+      border-radius: 6px 6px 0 0;
+      background: none;
+      color: var(--muted);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      transition: color .2s;
+    }
+    [data-ui] .u272-tb[aria-selected="true"] { color: var(--ink); }
+    [data-ui] .u272-cm {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0.75rem 0.75rem 0.75rem 0.9rem;
+    }
+    [data-ui] .u272-cm code {
+      flex: 1;
+      min-width: 0;
       font-size: var(--step-small);
       color: #D9DCE3;
       line-height: 1.5;
-      max-width: 100%;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
     }
+    [data-ui] .u272-cm code i { font-style: normal; color: var(--muted); margin-right: 8px; user-select: none; }
+    [data-ui] .u272-cm code .u272-a { display: inline; transition: opacity .2s, transform .25s; }
+    [data-ui] .u272-cm code .u272-a.is-out { opacity: 0; }
+    [data-ui] .u272-cm code .u272-a.is-in { animation: u272-in .28s var(--ux-ease) backwards; }
+    @keyframes u272-in { from { opacity: 0; } }
+    [data-ui] .u272-cm code b { font-weight: 600; color: var(--ux-accent); }
+    [data-ui] .u272-cp {
+      position: relative;
+      flex: none;
+      width: 34px;
+      height: 34px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+      background: #1E2129;
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      transition: background-color .25s var(--ux-ease), color .25s var(--ux-ease), border-color .25s var(--ux-ease);
+    }
+    [data-ui] .u272-cp.is-ok { background: var(--ux-mint); border-color: var(--ux-mint); color: var(--ux-accent-ink); }
+    [data-ui] .u272-cp svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    [data-ui] .u272-tt {
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 7px);
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--ux-ink);
+      color: var(--ux-page);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateY(4px);
+      pointer-events: none;
+      transition: opacity .2s, transform .3s cubic-bezier(.3, 1.6, .5, 1);
+    }
+    [data-ui] .u272-cp.is-ok .u272-tt { opacity: 1; transform: none; }
+
+    /* Lucian UX/UI Prompt #046 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#046 */
+    .u046-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      align-items: start;
+      padding: min(10svh, 5rem) 1rem 1.5rem;
+      background: rgba(10, 10, 12, 0.74);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .28s var(--ux-ease), visibility 0s linear .28s;
+    }
+    .u046-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity .28s var(--ux-ease), visibility 0s linear 0s;
+    }
+    [data-ui].u046 {
+      position: relative;
+      width: min(36rem, 100%);
+      height: min(34rem, calc(100svh - 7rem));
+      min-width: 0;
+      max-width: 100%;
+    }
+    [data-ui] .u046-pal {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      border-radius: 14px;
+      background: #17181C;
+      box-shadow: 0 0 0 1px rgba(237, 237, 240, 0.14), 0 34px 60px -28px rgba(0, 0, 0, 0.85);
+      clip-path: inset(0 0 0 0 round 14px);
+      transition: clip-path .48s var(--ux-ease), box-shadow .4s;
+    }
+    [data-ui].u046.is-closed .u046-pal {
+      clip-path: inset(0 0 calc(100% - 56px) 0 round 14px);
+      box-shadow: 0 0 0 1px rgba(237, 237, 240, 0.14);
+      transition: clip-path .32s var(--ux-ease);
+    }
+    [data-ui] .u046-field {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 56px;
+      flex: none;
+      padding: 0 14px 0 16px;
+      border-bottom: 1px solid var(--ux-line);
+      cursor: text;
+    }
+    [data-ui] .u046-field svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--ux-ink-3); stroke-width: 2; stroke-linecap: round; }
+    [data-ui] .u046-in {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      border: 0;
+      padding: 0;
+      background: none;
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--ux-ink);
+      outline: none;
+    }
+    [data-ui] .u046-in::placeholder { color: var(--ux-ink-3); }
+    [data-ui] .u046-kbd {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 6px;
+      background: var(--ux-surface-2);
+      border: 1px solid var(--ux-line-2);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ux-ink-3);
+      white-space: nowrap;
+    }
+    [data-ui] .u046-filters {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--ux-line);
+      flex: none;
+    }
+    [data-ui] .u046-fbtn {
+      min-height: 28px;
+      padding: 0 10px;
+      border-radius: 6px;
+      background: #202229;
+      border: 1px solid transparent;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      transition: background-color .18s ease, color .18s ease, border-color .18s ease;
+    }
+    [data-ui] .u046-fbtn[aria-pressed="true"] {
+      background: var(--ux-accent-soft);
+      border-color: rgba(216, 146, 50, 0.55);
+      color: var(--ink);
+    }
+    [data-ui] .u046-count {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--ux-ink-3);
+      font-variant-numeric: tabular-nums;
+    }
+    [data-ui] .u046-body {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 6px 8px;
+      transition: opacity .25s;
+    }
+    [data-ui].u046.is-closed .u046-body,
+    [data-ui].u046.is-closed .u046-foot,
+    [data-ui].u046.is-closed .u046-filters { opacity: 0; }
+    [data-ui] .u046-hl {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      top: 0;
+      height: 54px;
+      border-radius: 9px;
+      background: var(--ux-accent-soft);
+      box-shadow: inset 3px 0 0 var(--ux-accent);
+      transform: translateY(var(--y, 0));
+      transition: transform .4s var(--ux-spring), opacity .2s;
+      pointer-events: none;
+    }
+    [data-ui] .u046-list { position: relative; margin: 0; padding: 0; list-style: none; }
+    [data-ui] .u046-op {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 54px;
+      padding: 0 10px;
+      border-radius: 9px;
+      color: var(--ux-ink-2);
+      cursor: pointer;
+    }
+    [data-ui] .u046-op[aria-selected="true"] { color: var(--ux-ink); }
+    [data-ui] .u046-op mark { background: none; color: var(--ux-accent); font-weight: 600; }
+    [data-ui] .u046-art {
+      width: 38px;
+      height: 24px;
+      flex: none;
+      border-radius: 5px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: #141415;
+    }
+    [data-ui] .u046-art.is-der { background: var(--der-steel); }
+    [data-ui] .u046-art.is-die { background: #E0786A; }
+    [data-ui] .u046-art.is-das { background: var(--das-sage); }
+    [data-ui] .u046-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    [data-ui] .u046-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    [data-ui] .u046-title small {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--muted);
+      margin-left: 6px;
+    }
+    [data-ui] .u046-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    [data-ui] .u046-spk {
+      width: 30px;
+      height: 30px;
+      flex: none;
+      border-radius: 6px;
+      background: #23262E;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      transition: background-color .18s ease, color .18s ease;
+    }
+    [data-ui] .u046-spk svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    @media (hover: hover) and (pointer: fine) {
+      [data-ui] .u046-spk:hover { background: #313542; color: var(--ink); }
+    }
+    [data-ui] .u046-empty { padding: 40px 12px; text-align: center; font-size: 14px; color: var(--ux-ink-3); }
+    [data-ui] .u046-empty b { display: block; margin-bottom: 4px; font-size: 15px; color: var(--ux-ink); }
+    [data-ui] .u046-foot {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 44px;
+      flex: none;
+      padding: 0 14px;
+      border-top: 1px solid var(--ux-line);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ux-ink-3);
+      transition: opacity .25s;
+    }
+    [data-ui] .u046-foot .u046-kbd { height: 20px; padding: 0 5px; margin-right: 4px; font-size: 11px; }
+    [data-ui] .u046-done {
+      margin-left: auto;
+      color: var(--ux-mint);
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity .25s, transform .35s var(--ux-spring);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    [data-ui] .u046-done.show { opacity: 1; transform: none; }
 
     /* ---------- SECTION 5: FOOTER — A footer of tiles ---------- */
     .footer-board {
@@ -1324,17 +1959,18 @@
     /* ---------- TABLET (<= 1080px) ---------- */
     @media (max-width: 67.5rem) {
       .hero {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         min-height: auto;
       }
+      .hero > * { min-width: 0; }
       .hero-right { order: 2; }
       .hero-left { order: 1; gap: 2.25rem; }
-      .showcase-stage { grid-template-columns: 1fr; }
+      .showcase-stage { grid-template-columns: minmax(0, 1fr); }
       .strips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .strip-field { min-height: 27rem; }
       .tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .reference-block { grid-template-columns: 1fr; }
-      .download-grid { grid-template-columns: 1fr; align-items: start; }
+      .reference-block { grid-template-columns: minmax(0, 1fr); }
+      .download-grid { grid-template-columns: minmax(0, 1fr); align-items: start; }
       .f-statement { grid-column: span 12; min-height: 10rem; }
       .f-nav { grid-column: span 4; }
       .f-specs { grid-column: span 4; }
@@ -1378,7 +2014,7 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       .strips {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
       .strip-field {
         min-height: auto;
@@ -1403,7 +2039,7 @@
         white-space: normal;
       }
       [data-ui] .edition-switch {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
       .footer-board {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1481,16 +2117,18 @@
         <div class="hero-stage" data-rise style="--i:2">
           <div class="sandbox-deck" data-ui id="sandbox" aria-label="GVAKey live typing sandbox">
             <div class="deck-bar">
-              <div class="mode-group" role="group" aria-label="Typing mode">
-                <button type="button" class="mode-btn" data-mode="DE" aria-pressed="true">
+              <!-- Lucian UX/UI Prompt #039 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#039 -->
+              <div class="mode-group ux" id="mode-tablist" role="tablist" aria-label="Typing mode">
+                <span class="u039-pill" aria-hidden="true"></span>
+                <button type="button" class="mode-btn" role="tab" data-mode="DE" aria-selected="true" tabindex="0">
                   <span class="led-dot is-de" aria-hidden="true"></span>
                   <span>DE</span>
                 </button>
-                <button type="button" class="mode-btn" data-mode="VI" aria-pressed="false">
+                <button type="button" class="mode-btn" role="tab" data-mode="VI" aria-selected="false" tabindex="-1">
                   <span class="led-dot is-vi" aria-hidden="true"></span>
                   <span>VI</span>
                 </button>
-                <button type="button" class="mode-btn" data-mode="EN" aria-pressed="false">
+                <button type="button" class="mode-btn" role="tab" data-mode="EN" aria-selected="false" tabindex="-1">
                   <span class="led-dot is-en" aria-hidden="true"></span>
                   <span>EN</span>
                 </button>
@@ -1538,6 +2176,9 @@
                 <span class="gender-pill is-die" id="dict-article">die</span>
                 <span class="dict-word" id="dict-word">Straße</span>
                 <span class="dict-plural" id="dict-plural">Pl. die Straßen · A1</span>
+                <button type="button" class="dict-speak-btn" id="dict-speak-btn" aria-label="Pronounce German noun" title="Pronounce (de-DE)">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M 3,6 L 6,6 L 10,3 L 10,13 L 6,10 L 3,10 Z M 12.5,5.5 C 13.5,6.8 13.5,9.2 12.5,10.5"/></svg>
+                </button>
               </div>
               <div class="dict-gloss" id="dict-gloss">con đường, phố · street</div>
               <div class="dict-example" id="dict-example">Die Straße ist breit.</div>
@@ -1548,6 +2189,14 @@
                 <button type="button" data-lookup="Zeit">Zeit</button>
                 <button type="button" data-lookup="Mädchen">Mädchen</button>
                 <button type="button" data-lookup="Universität">Universität</button>
+              </div>
+              <!-- Lucian UX/UI Prompt #471 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#471 -->
+              <div class="u471-wrap ux" id="cmdk-trigger-wrap">
+                <button type="button" class="u471-b" id="cmdk-trigger" aria-haspopup="dialog" aria-controls="lookup-palette-dialog">
+                  <svg class="u471-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></svg>
+                  <span class="u471-l" data-i18n="cmdk_label">Try der/die/das lookup (100 sample nouns)</span>
+                  <span class="u471-ks" aria-hidden="true"><kbd class="u471-k"><span class="u471-t">⌘</span></kbd><kbd class="u471-k"><span class="u471-t">K</span></kbd></span>
+                </button>
               </div>
             </div>
 
@@ -1566,6 +2215,7 @@
       <div class="showcase-head">
         <h2 class="section-title" id="showcase-heading" data-reveal style="--d:0" data-i18n="showcase_h2">Real native interface.</h2>
         <div class="showcase-controls" data-reveal style="--d:1">
+          <button type="button" class="step-btn" id="slide-toggle-auto" aria-pressed="false" data-i18n="slide_pause">Pause</button>
           <button type="button" class="step-btn" id="slide-prev" data-i18n="slide_prev">Previous</button>
           <button type="button" class="step-btn" id="slide-next" data-i18n="slide_next">Next</button>
         </div>
@@ -1582,7 +2232,7 @@
             <img src="assets/main-typing.png" width="960" height="640" loading="lazy" decoding="async" alt="GVAKey main Typing workspace showing Smart Telex-DE, US-Safe German Keymap, Viet-Telex DE, and live keycap bindings">
           </article>
           <article class="showcase-slide" data-slide="2">
-            <img src="assets/dictionary-lookup.png" width="960" height="640" loading="lazy" decoding="async" alt="GVAKey offline German dictionary searching 918 Goethe A1 to B2 nouns with color-coded der, die, das badges and speaker controls">
+            <img src="assets/dictionary-lookup.png" width="960" height="640" loading="lazy" decoding="async" alt="GVAKey offline German dictionary searching 968 nouns with color-coded der, die, das badges and speaker controls">
           </article>
           <article class="showcase-slide is-popup" data-slide="3">
             <img src="assets/popup-lookup.png" width="448" height="420" loading="lazy" decoding="async" alt="Compact Ctrl+Alt+D floating lookup popup showing die Straße and die Straßenbahn with meanings and example sentences">
@@ -1602,13 +2252,14 @@
           <p class="showcase-active-desc" id="slide-desc" data-i18n="s0_desc">
             Smart Telex-DE typing, release-triggered Ctrl + Shift switching, offline der/die/das lookup, and Braun studio backdrops inside one native WPF window.
           </p>
-          <div class="showcase-tabs" role="tablist" aria-label="Select application view">
-            <button type="button" class="showcase-tab" data-tab="0" aria-current="true" data-i18n="t0">Live motion capture</button>
-            <button type="button" class="showcase-tab" data-tab="1" aria-current="false" data-i18n="t1">Typing and keycap map</button>
-            <button type="button" class="showcase-tab" data-tab="2" aria-current="false" data-i18n="t2">Offline Goethe A1–B2 dictionary</button>
-            <button type="button" class="showcase-tab" data-tab="3" aria-current="false" data-i18n="t3">Ctrl + Alt + D quick popup</button>
-            <button type="button" class="showcase-tab" data-tab="4" aria-current="false" data-i18n="t4">Wallpaper scrim and blur</button>
-            <button type="button" class="showcase-tab" data-tab="5" aria-current="false" data-i18n="t5">26s vertical reel (9:16)</button>
+          <!-- Lucian UX/UI Prompt #213 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#213 -->
+          <div class="showcase-tabs ux" role="tablist" aria-label="Select application view">
+            <button type="button" class="showcase-tab" role="tab" data-tab="0" aria-selected="true" tabindex="0"><span data-i18n="t0">Live motion capture</span><i aria-hidden="true"><b></b></i></button>
+            <button type="button" class="showcase-tab" role="tab" data-tab="1" aria-selected="false" tabindex="-1"><span data-i18n="t1">Typing and keycap map</span><i aria-hidden="true"><b></b></i></button>
+            <button type="button" class="showcase-tab" role="tab" data-tab="2" aria-selected="false" tabindex="-1"><span data-i18n="t2">Offline 968-noun dictionary</span><i aria-hidden="true"><b></b></i></button>
+            <button type="button" class="showcase-tab" role="tab" data-tab="3" aria-selected="false" tabindex="-1"><span data-i18n="t3">Ctrl + Alt + D quick popup</span><i aria-hidden="true"><b></b></i></button>
+            <button type="button" class="showcase-tab" role="tab" data-tab="4" aria-selected="false" tabindex="-1"><span data-i18n="t4">Wallpaper scrim and blur</span><i aria-hidden="true"><b></b></i></button>
+            <button type="button" class="showcase-tab" role="tab" data-tab="5" aria-selected="false" tabindex="-1"><span data-i18n="t5">26s vertical reel (9:16)</span><i aria-hidden="true"><b></b></i></button>
           </div>
         </aside>
       </div>
@@ -1724,7 +2375,7 @@
             <img src="assets/dictionary-lookup.png" width="960" height="640" loading="lazy" decoding="async" alt="GVAKey German noun dictionary listing der Strand, die Straße, die Straßenbahn with audio icons">
           </div>
           <figcaption class="tile-strip tone-d">
-            <div class="strip-row"><span>918 nouns</span><span>A1–B2</span><span>SAPI TTS</span></div>
+            <div class="strip-row"><span>968 nouns</span><span>Plurals</span><span>SAPI TTS</span></div>
             <div class="strip-row strip-row-hide-sm"><span>ASCII fallback</span><span>VI + EN</span></div>
             <div class="strip-row strip-row-title"><span data-i18n="g3_t">Offline Dictionary</span></div>
           </figcaption>
@@ -1794,7 +2445,7 @@
           </p>
         </div>
 
-        <table class="spec-table">
+        <table class="spec-table" data-ui>
           <thead>
             <tr>
               <th scope="col" data-i18n="hk_col1">Action</th>
@@ -1804,27 +2455,27 @@
           <tbody>
             <tr>
               <td data-i18n="hk_r1">Cycle DE → VI → EN (release-triggered; customizable Alt + Z, Ctrl + Alt + G)</td>
-              <td>Ctrl + Shift</td>
+              <td><span class="hk-combo"><kbd class="hk-kbd">Ctrl</kbd><span class="hk-plus">+</span><kbd class="hk-kbd">Shift</kbd></span></td>
             </tr>
             <tr>
               <td data-i18n="hk_r2">Quick der / die / das lookup popup (captures selection cleanly)</td>
-              <td>Ctrl + Alt + D</td>
+              <td><span class="hk-combo"><kbd class="hk-kbd">Ctrl</kbd><span class="hk-plus">+</span><kbd class="hk-kbd">Alt</kbd><span class="hk-plus">+</span><kbd class="hk-kbd">D</kbd></span></td>
             </tr>
             <tr>
               <td data-i18n="hk_r3">Toggle floating German character bar (ä ö ü Ä Ö Ü ß ẞ € „ “ §)</td>
-              <td>Ctrl + Alt + K</td>
+              <td><span class="hk-combo"><kbd class="hk-kbd">Ctrl</kbd><span class="hk-plus">+</span><kbd class="hk-kbd">Alt</kbd><span class="hk-plus">+</span><kbd class="hk-kbd">K</kbd></span></td>
             </tr>
             <tr>
               <td data-i18n="hk_r4">Quick umlauts in any mode (hold Shift for uppercase)</td>
-              <td>Right Alt + a / o / u / s</td>
+              <td><span class="hk-combo"><kbd class="hk-kbd">Right Alt</kbd><span class="hk-plus">+</span><kbd class="hk-kbd">a</kbd><kbd class="hk-kbd">o</kbd><kbd class="hk-kbd">u</kbd><kbd class="hk-kbd">s</kbd></span></td>
             </tr>
             <tr>
               <td data-i18n="hk_r5">Euro sign (€) and German quotation marks („ “) in any mode</td>
-              <td>Right Alt + e / , / .</td>
+              <td><span class="hk-combo"><kbd class="hk-kbd">Right Alt</kbd><span class="hk-plus">+</span><kbd class="hk-kbd">e</kbd><kbd class="hk-kbd">,</kbd><kbd class="hk-kbd">.</kbd></span></td>
             </tr>
             <tr>
               <td data-i18n="hk_r6">Recover raw US punctuation inside US-Safe German Keymap</td>
-              <td>Right Alt + [ / ; / ' / -</td>
+              <td><span class="hk-combo"><kbd class="hk-kbd">Right Alt</kbd><span class="hk-plus">+</span><kbd class="hk-kbd">[</kbd><kbd class="hk-kbd">;</kbd><kbd class="hk-kbd">'</kbd><kbd class="hk-kbd">-</kbd></span></td>
             </tr>
           </tbody>
         </table>
@@ -1856,9 +2507,11 @@
             <a class="link small" id="rel-sums-link" href="https://github.com/toilanguyen2910/GVAKey/releases/download/v1.3.2/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS.txt</a>
           </div>
 
-          <div class="edition-switch" role="group" aria-label="Choose Windows release edition">
-            <button type="button" class="edition-btn" data-edition="standalone" aria-pressed="true" data-i18n="ed_standalone_btn">Standalone · ~167 MB</button>
-            <button type="button" class="edition-btn" data-edition="portable" aria-pressed="false" data-i18n="ed_portable_btn">Portable · ~2.0 MB</button>
+          <!-- Lucian UX/UI Prompt #039 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#039 -->
+          <div class="edition-switch ux" id="edition-tablist" role="tablist" aria-label="Choose Windows release edition">
+            <span class="u039-pill is-light" aria-hidden="true"></span>
+            <button type="button" class="edition-btn" role="tab" data-edition="standalone" aria-selected="true" tabindex="0" data-i18n="ed_standalone_btn">Standalone · ~167 MB</button>
+            <button type="button" class="edition-btn" role="tab" data-edition="portable" aria-selected="false" tabindex="-1" data-i18n="ed_portable_btn">Portable · ~2.0 MB</button>
           </div>
 
           <div class="edition-meta">
@@ -1873,10 +2526,18 @@
             <a class="link small" id="ed-vt-link" href="https://www.virustotal.com/gui/file/e920691024bab79aa61e488ebdd163981fe18f6da448aee8d4f6929f6d98c90e" target="_blank" rel="noopener" data-i18n="ed_vt_link">Inspect hash on VirusTotal</a>
           </div>
 
-          <div class="hash-box">
+          <!-- Lucian UX/UI Prompt #008 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#008 -->
+          <div class="hash-box ux" id="ed-hash-box">
             <div class="hash-top">
               <span class="small muted">SHA-256</span>
-              <button type="button" class="copy-btn" id="ed-copy-btn" data-copy="E920691024BAB79AA61E488EBDD163981FE18F6DA448AEE8D4F6929F6D98C90E" data-i18n="copy_hash">Copy SHA-256</button>
+              <button type="button" class="copy-btn" id="ed-copy-btn" data-copy="E920691024BAB79AA61E488EBDD163981FE18F6DA448AEE8D4F6929F6D98C90E">
+                <span class="u008-ic" aria-hidden="true">
+                  <svg class="u008-cp" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>
+                  <svg class="u008-ok" viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>
+                </span>
+                <span class="copy-label" data-i18n="copy_hash">Copy SHA-256</span>
+                <span class="u008-tip" role="status" aria-live="polite"></span>
+              </button>
             </div>
             <code class="hash-value" id="ed-hash-text">E920691024BAB79AA61E488EBDD163981FE18F6DA448AEE8D4F6929F6D98C90E</code>
           </div>
@@ -1888,7 +2549,14 @@
                 <span class="small muted nums" id="bin-portable-size">~2.0 MB</span>
               </div>
               <span class="checksum-actions">
-                <button type="button" class="copy-btn" id="bin-portable-copy" data-copy="3E2A53F1A41302D2A0F3D857B2E08C4B7FD24D9309D4FC61F5D63256EF740634" data-i18n="copy_short">Copy hash</button>
+                <button type="button" class="copy-btn ux" id="bin-portable-copy" data-copy="3E2A53F1A41302D2A0F3D857B2E08C4B7FD24D9309D4FC61F5D63256EF740634">
+                  <span class="u008-ic" aria-hidden="true">
+                    <svg class="u008-cp" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>
+                    <svg class="u008-ok" viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>
+                  </span>
+                  <span class="copy-label" data-i18n="copy_short">Copy hash</span>
+                  <span class="u008-tip" role="status" aria-live="polite"></span>
+                </button>
                 <a class="link small" id="bin-portable-vt" href="https://www.virustotal.com/gui/file/3e2a53f1a41302d2a0f3d857b2e08c4b7fd24d9309d4fc61f5d63256ef740634" target="_blank" rel="noopener">VirusTotal</a>
               </span>
             </div>
@@ -1898,13 +2566,35 @@
                 <span class="small muted nums" id="bin-standalone-size">~167 MB</span>
               </div>
               <span class="checksum-actions">
-                <button type="button" class="copy-btn" id="bin-standalone-copy" data-copy="E920691024BAB79AA61E488EBDD163981FE18F6DA448AEE8D4F6929F6D98C90E" data-i18n="copy_short">Copy hash</button>
+                <button type="button" class="copy-btn ux" id="bin-standalone-copy" data-copy="E920691024BAB79AA61E488EBDD163981FE18F6DA448AEE8D4F6929F6D98C90E">
+                  <span class="u008-ic" aria-hidden="true">
+                    <svg class="u008-cp" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>
+                    <svg class="u008-ok" viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>
+                  </span>
+                  <span class="copy-label" data-i18n="copy_short">Copy hash</span>
+                  <span class="u008-tip" role="status" aria-live="polite"></span>
+                </button>
                 <a class="link small" id="bin-standalone-vt" href="https://www.virustotal.com/gui/file/e920691024bab79aa61e488ebdd163981fe18f6da448aee8d4f6929f6d98c90e" target="_blank" rel="noopener">VirusTotal</a>
               </span>
             </div>
           </div>
 
-          <pre class="ps-block"><code id="ed-ps-cmd">Get-FileHash .\GVAKey-win-x64-standalone.exe -Algorithm SHA256</code></pre>
+          <!-- Lucian UX/UI Prompt #272 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#272 -->
+          <div class="u272-bx ux" id="cmd-tabs-box">
+            <div class="u272-tl" role="tablist" aria-label="Verification and build commands">
+              <span class="u272-pl" aria-hidden="true"></span>
+              <button type="button" class="u272-tb" role="tab" data-cmd-tab="0" aria-selected="true" tabindex="0">SHA-256</button>
+              <button type="button" class="u272-tb" role="tab" data-cmd-tab="1" aria-selected="false" tabindex="-1">Portable USB</button>
+              <button type="button" class="u272-tb" role="tab" data-cmd-tab="2" aria-selected="false" tabindex="-1">Build</button>
+            </div>
+            <div class="u272-cm" role="tabpanel">
+              <code><i aria-hidden="true">&gt;</i><span class="u272-a" id="ed-ps-cmd">Get-FileHash .\GVAKey-win-x64-standalone.exe -Algorithm SHA256</span></code>
+              <button type="button" class="u272-cp" id="cmd-tab-copy" aria-label="Copy command">
+                <svg viewBox="0 0 14 14" aria-hidden="true"><rect x="4.5" y="4.5" width="7.5" height="7.5" rx="1.7"/><path d="M2.5 9.5V3.2c0-.4.3-.7.7-.7h6.3"/></svg>
+                <span class="u272-tt" role="status" aria-live="polite"></span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1935,9 +2625,9 @@
       <span class="small muted" data-i18n="ft_specs">Build</span>
       <ul class="f-list nums">
         <li>Windows 10 / 11 x64</li>
-        <li>918 Goethe nouns</li>
+        <li>968 German nouns</li>
+        <li>5 JSON macro packs</li>
         <li>2,011 xUnit tests</li>
-        <li>portable.flag ready</li>
       </ul>
     </div>
 
@@ -1968,6 +2658,35 @@
     </a>
   </footer>
 
+  <!-- Lucian UX/UI Prompt #046 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#046 -->
+  <div class="u046-backdrop" id="lookup-palette-backdrop" aria-hidden="true">
+    <div class="ux u046 is-closed" id="lookup-palette-dialog" data-ui role="dialog" aria-modal="true" aria-label="Quick German noun gender lookup">
+      <div class="u046-pal">
+        <div class="u046-field" id="u046-field">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          <input class="u046-in" id="u046-input" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="u046-list" autocomplete="off" spellcheck="false" placeholder="Type German (or ae/oe/ue/ss), Vietnamese, or English..." aria-label="Search German nouns">
+          <button type="button" class="u046-kbd" id="u046-close" aria-label="Close lookup">esc</button>
+        </div>
+        <div class="u046-filters" role="group" aria-label="Filter by article">
+          <button type="button" class="u046-fbtn" data-art-filter="all" aria-pressed="true" data-i18n="pal_all">All</button>
+          <button type="button" class="u046-fbtn" data-art-filter="der" aria-pressed="false">der</button>
+          <button type="button" class="u046-fbtn" data-art-filter="die" aria-pressed="false">die</button>
+          <button type="button" class="u046-fbtn" data-art-filter="das" aria-pressed="false">das</button>
+          <span class="u046-count" id="u046-count">100 / 968</span>
+        </div>
+        <div class="u046-body" id="u046-body">
+          <span class="u046-hl" id="u046-hl" aria-hidden="true"></span>
+          <ul class="u046-list" id="u046-list" role="listbox" aria-label="German noun results"></ul>
+        </div>
+        <div class="u046-foot" aria-hidden="true">
+          <span><kbd class="u046-kbd">↑↓</kbd><span data-i18n="pal_move">Move</span></span>
+          <span><kbd class="u046-kbd">↵</kbd><span data-i18n="pal_pick">Select &amp; speak</span></span>
+          <span class="u046-done" id="u046-done"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     (() => {
       /* ---------- 1. Bilingual dictionary (EN / VI) ---------- */
@@ -1975,7 +2694,7 @@
         en: {
           hero_l1: 'Three languages.',
           hero_l2: 'One US keyboard.',
-          hero_support: 'Native Windows typing for German, Vietnamese, and English with an offline der/die/das dictionary and zero hook conflicts.',
+          hero_support: 'Native Windows typing for German, Vietnamese, and English with an offline 968-noun der/die/das dictionary, 5 JSON macro packs, and zero hook conflicts.',
           cta_download: 'Download v1.3.2',
           hero_github: 'GitHub repository',
           nav_screens: 'Interface',
@@ -1985,24 +2704,27 @@
           deck_ready: 'Type or tap a sample',
           deck_label: 'Live typing field',
           deck_clear: 'Clear',
+          cmdk_label: 'Try der/die/das lookup (100 sample nouns)',
           showcase_h2: 'Real native interface.',
+          slide_pause: 'Pause',
+          slide_resume: 'Resume',
           slide_prev: 'Previous',
           slide_next: 'Next',
           s0_title: 'Live typing and lookup',
           s0_desc: 'Smart Telex-DE typing, release-triggered Ctrl + Shift switching, offline der/die/das lookup, and Braun studio backdrops inside one native WPF window.',
           s1_title: 'Typing and keycap map',
           s1_desc: 'Switch between Smart Telex-DE, US-Safe German Keymap, and Viet-Telex DE while keeping Y and Z in US QWERTY positions.',
-          s2_title: '918 Goethe A1–B2 nouns',
-          s2_desc: 'Search offline by German, ASCII fallback (ae/oe/ue/ss), Vietnamese, or English, with plural forms, examples, and Windows SAPI German audio.',
+          s2_title: '968 German nouns (A1–B2 + Wiktionary)',
+          s2_desc: 'Search offline by German, plural form, ASCII fallback (ae/oe/ue/ss), Vietnamese, or English, with examples and Windows SAPI German audio.',
           s3_title: 'Instant Ctrl + Alt + D popup',
           s3_desc: 'Highlight any German noun in Chrome or Word, press Ctrl + Alt + D to inspect gender and meaning, and keep your previous clipboard intact.',
           s4_title: 'Braun wallpaper studio',
           s4_desc: 'Three built-in 16:9 wallpapers, Pure Graphite, or your own PNG, JPG, or BMP image with live 30–95% scrim opacity and 0–24 px blur controls.',
           s5_title: '26s vertical reel (v1.3.2)',
-          s5_desc: '9:16 short demo ready for Reels, TikTok, and Shorts: Smart Telex-DE typing, macro packs, Ctrl + Alt + D der/die/das lookup, and Ctrl + Shift switching with tactile key sounds.',
+          s5_desc: '9:16 short demo ready for Reels, TikTok, and Shorts: Smart Telex-DE typing, JSON macro packs, Ctrl + Alt + D der/die/das lookup, and Ctrl + Shift switching.',
           t0: 'Live motion capture',
           t1: 'Typing and keycap map',
-          t2: 'Offline Goethe A1–B2 dictionary',
+          t2: 'Offline 968-noun dictionary',
           t3: 'Ctrl + Alt + D quick popup',
           t4: 'Wallpaper scrim and blur',
           t5: '26s vertical reel (9:16)',
@@ -2010,13 +2732,13 @@
           hud_1: 'LLKHF_INJECTED guard keeps batched SendInput keystrokes from ever looping back.',
           hud_2: 'Blocks false umlauts and Duden §25 sz splits in aue, eue, Koeffizient, Szene, and Auszug.',
           hud_3: 'Switches on key release so Ctrl + Shift + T works; restores English words on Space.',
-          hud_4: 'Pauses automatically in terminals and IDEs; floating bar injects without stealing focus.',
+          hud_4: 'Pauses automatically in terminals and IDEs; ships 5 JSON macro packs and a non-stealing character bar.',
           clause_1: 'First it reads US QWERTY without swapping Y or Z.',
           clause_2: 'Then it guards German diphthongs and keeps repeat-key undo.',
           clause_3: 'Next it switches to Vietnamese inside the same process.',
           clause_4: 'Finally it steps aside for code editors and expands macros.',
           gal_h2: 'Built for quiet desks.',
-          gal_intro: 'Every screenshot, wallpaper, and lookup panel ships inside the single Windows executable with zero network dependencies.',
+          gal_intro: 'Every screenshot, wallpaper, 968-noun lookup entry, and macro pack ships inside the single Windows executable with zero network dependencies.',
           g1_t: 'Braun Studio',
           g2_t: 'Typing & Keycap Map',
           g3_t: 'Offline Dictionary',
@@ -2037,7 +2759,7 @@
           hk_r6: 'Recover raw US punctuation inside US-Safe German Keymap',
           dl_l1: 'Download',
           dl_l2: 'GVAKey.',
-          dl_lead: 'Free MIT open-source single-file executables for Windows 10 and 11 (x64). Zero telemetry, offline typing & dictionary, built-in SHA-256 updater, 2,011 passing unit tests.',
+          dl_lead: 'Free MIT open-source single-file executables for Windows 10 and 11 (x64). Zero telemetry, 968-noun offline dictionary, 5 JSON macro packs, SHA-256 updater, 2,011 unit tests.',
           ss_title: 'Windows SmartScreen note',
           ss_body: 'GVAKey is a free, unsigned open-source indie executable, so Windows Defender SmartScreen may show "Windows protected your PC" on first launch. Click More info, then Run anyway, or verify the SHA-256 hash and VirusTotal report first.',
           dlg_title: 'Release v1.3.2 · Windows x64',
@@ -2066,12 +2788,19 @@
           st_transformed: 'Transformed',
           st_undo: 'Repeat-key undo',
           st_vi_ready: 'Vietnamese Telex active',
-          st_en_ready: 'Raw US QWERTY pass-through'
+          st_en_ready: 'Raw US QWERTY pass-through',
+          pal_placeholder: 'Type German (or ae/oe/ue/ss), Vietnamese, or English...',
+          pal_all: 'All',
+          pal_move: 'Move',
+          pal_pick: 'Select & speak',
+          pal_empty_title: 'No nouns matched',
+          pal_empty_sub: 'Try German, plural, ae/oe/ue/ss, Vietnamese, or English',
+          speak_aria: 'Pronounce German noun'
         },
         vi: {
           hero_l1: 'Ba ngôn ngữ.',
           hero_l2: 'Một bàn phím Mỹ.',
-          hero_support: 'Bộ gõ Windows gốc cho tiếng Đức, Việt và Anh trên bố cục US QWERTY, kèm từ điển der/die/das offline và không xung đột hook.',
+          hero_support: 'Bộ gõ Windows gốc cho tiếng Đức, Việt và Anh trên bố cục US QWERTY, kèm từ điển 968 danh từ der/die/das offline, 5 bộ gõ tắt JSON và không xung đột hook.',
           cta_download: 'Tải v1.3.2',
           hero_github: 'Mã nguồn GitHub',
           nav_screens: 'Giao diện',
@@ -2081,24 +2810,27 @@
           deck_ready: 'Gõ trực tiếp hoặc chọn mẫu',
           deck_label: 'Ô gõ thử trực tiếp',
           deck_clear: 'Xóa',
+          cmdk_label: 'Tra thử der/die/das (100 danh từ mẫu)',
           showcase_h2: 'Giao diện gốc trên Windows.',
+          slide_pause: 'Tạm dừng',
+          slide_resume: 'Tiếp tục',
           slide_prev: 'Trước',
           slide_next: 'Tiếp',
           s0_title: 'Gõ trực tiếp và tra nhanh',
           s0_desc: 'Smart Telex-DE, chuyển DE / VI / EN khi nhả Ctrl + Shift, tra giống danh từ der/die/das offline và hình nền Braun trong cùng một file .exe.',
           s1_title: 'Bộ gõ và bản đồ phím',
           s1_desc: 'Chuyển nhanh giữa Smart Telex-DE, Phím Đức US-Safe và Telex kiểu Việt mà vẫn giữ nguyên Y và Z của bàn phím Mỹ.',
-          s2_title: '918 danh từ Goethe A1–B2',
-          s2_desc: 'Tra offline theo tiếng Đức, ký tự ASCII (ae/oe/ue/ss), tiếng Việt hoặc Anh, kèm số nhiều, ví dụ và đọc phát âm Windows SAPI.',
+          s2_title: '968 danh từ tiếng Đức (A1–B2 + Wiktionary)',
+          s2_desc: 'Tra offline theo tiếng Đức, dạng số nhiều, ký tự ASCII (ae/oe/ue/ss), tiếng Việt hoặc Anh, kèm ví dụ và đọc phát âm Windows SAPI.',
           s3_title: 'Popup tra nhanh Ctrl + Alt + D',
           s3_desc: 'Bôi đen từ tiếng Đức trong Chrome hay Word, nhấn Ctrl + Alt + D để xem giống danh từ và nghĩa mà vẫn giữ nguyên clipboard.',
           s4_title: 'Tùy biến hình nền Braun',
           s4_desc: 'Ba hình nền 16:9 tích hợp, nền Pure Graphite hoặc ảnh PNG, JPG, BMP riêng với thanh chỉnh độ tối lớp phủ 30–95% và độ mờ 0–24 px.',
           s5_title: 'Clip dọc 26 giây (v1.3.2)',
-          s5_desc: 'Video 9:16 sẵn sàng chia sẻ lên Reels, TikTok và Shorts: gõ Smart Telex-DE, bung gõ tắt, tra nhanh der/die/das bằng Ctrl + Alt + D và chuyển DE/VI/EN kèm âm thanh phím cơ.',
+          s5_desc: 'Video 9:16 sẵn sàng chia sẻ lên Reels, TikTok và Shorts: gõ Smart Telex-DE, bộ gõ tắt JSON, tra nhanh der/die/das bằng Ctrl + Alt + D và chuyển DE/VI/EN.',
           t0: 'Ghi hình thao tác thực tế',
           t1: 'Bộ gõ và bản đồ phím',
-          t2: 'Từ điển Goethe A1–B2 offline',
+          t2: 'Từ điển 968 danh từ offline',
           t3: 'Popup tra nhanh Ctrl + Alt + D',
           t4: 'Chỉnh lớp phủ và độ mờ',
           t5: 'Clip dọc 26 giây (9:16)',
@@ -2106,13 +2838,13 @@
           hud_1: 'Cờ LLKHF_INJECTED ngăn phím bơm qua SendInput lặp ngược vào bộ máy xử lý.',
           hud_2: 'Chặn biến âm sai và tách sz chuẩn Duden §25 với aue, eue, Koeffizient, Szene và Auszug.',
           hud_3: 'Chuyển chế độ khi nhả phím để Ctrl + Shift + T không vướng; tự giữ từ tiếng Anh.',
-          hud_4: 'Tự chuyển sang EN trong trình lập trình và terminal; thanh ký tự không cướp focus.',
+          hud_4: 'Tự chuyển sang EN trong trình lập trình và terminal; sẵn 5 bộ gõ tắt JSON và thanh ký tự không cướp focus.',
           clause_1: 'Đầu tiên nhận phím US mà không đảo Y hay Z.',
           clause_2: 'Sau đó bảo vệ nguyên âm đôi và giữ hoàn tác lặp phím.',
           clause_3: 'Tiếp theo chuyển sang Telex Việt trong cùng tiến trình.',
           clause_4: 'Cuối cùng tự nhường trình viết mã và bung gõ tắt.',
           gal_h2: 'Gọn gàng trên bàn làm việc.',
-          gal_intro: 'Mọi màn hình, hình nền Braun và bảng tra từ đều gói gọn trong một file chạy Windows không cần kết nối mạng.',
+          gal_intro: 'Mọi màn hình, hình nền Braun, kho 968 danh từ và 5 bộ gõ tắt JSON đều gói gọn trong một file chạy Windows không cần kết nối mạng.',
           g1_t: 'Braun Studio',
           g2_t: 'Bộ gõ & Bản đồ phím',
           g3_t: 'Từ điển Đức offline',
@@ -2133,7 +2865,7 @@
           hk_r6: 'Gõ lại ký tự dấu câu US gốc trong chế độ Phím Đức US-Safe',
           dl_l1: 'Tải ngay',
           dl_l2: 'GVAKey.',
-          dl_lead: 'Phần mềm mã nguồn mở MIT miễn phí cho Windows 10 và 11 (x64). Không theo dõi, gõ và tra từ offline, tự cập nhật có kiểm tra SHA-256, 2.011 bài kiểm thử tự động.',
+          dl_lead: 'Phần mềm mã nguồn mở MIT miễn phí cho Windows 10 và 11 (x64). Không theo dõi, từ điển 968 danh từ, 5 bộ gõ tắt JSON, tự cập nhật SHA-256, 2.011 bài kiểm thử.',
           ss_title: 'Lưu ý Windows SmartScreen',
           ss_body: 'Vì GVAKey là file .exe mã nguồn mở miễn phí chưa mua chứng chỉ ký số thương mại, Windows Defender SmartScreen có thể báo "Windows protected your PC" ở lần mở đầu. Chọn Thông tin thêm (More info), sau đó chọn Vẫn chạy (Run anyway), hoặc đối chiếu mã SHA-256 trước khi chạy.',
           dlg_title: 'Bản phát hành v1.3.2 · Windows x64',
@@ -2162,17 +2894,34 @@
           st_transformed: 'Đã chuyển đổi',
           st_undo: 'Hoàn tác lặp phím',
           st_vi_ready: 'Đang bật Telex tiếng Việt',
-          st_en_ready: 'Gõ nguyên bản US QWERTY'
+          st_en_ready: 'Gõ nguyên bản US QWERTY',
+          pal_placeholder: 'Nhập tiếng Đức (hoặc ae/oe/ue/ss), tiếng Việt hoặc tiếng Anh...',
+          pal_all: 'Tất cả',
+          pal_move: 'Di chuyển',
+          pal_pick: 'Chọn & đọc',
+          pal_empty_title: 'Không tìm thấy danh từ phù hợp',
+          pal_empty_sub: 'Thử gõ tiếng Đức, số nhiều, ae/oe/ue/ss, tiếng Việt hoặc Anh',
+          speak_aria: 'Đọc phát âm tiếng Đức'
         }
       };
 
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
       let currentLang = 'en';
       let currentEdition = 'standalone';
       let currentSlide = 0;
       let currentMode = 'DE';
+      let manualPause = false;
+      const pillSyncers = [];
+      let syncCmdPill = null;
+      let refreshPaletteLocale = null;
 
       function t(key) {
         return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+      }
+
+      function syncAllPills(animate) {
+        pillSyncers.forEach((fn) => fn(animate));
+        if (syncCmdPill) syncCmdPill();
       }
 
       function applyLanguage(lang) {
@@ -2185,43 +2934,28 @@
           const key = el.dataset.i18n;
           if (I18N[lang][key]) el.textContent = I18N[lang][key];
         });
-        updateEditionView(currentEdition);
-        updateSlideMeta(currentSlide);
+        const toggleBtn = document.getElementById('slide-toggle-auto');
+        if (toggleBtn) toggleBtn.textContent = t(manualPause ? 'slide_resume' : 'slide_pause');
+        const speakBtn = document.getElementById('dict-speak-btn');
+        if (speakBtn) {
+          speakBtn.setAttribute('aria-label', t('speak_aria'));
+          speakBtn.title = t('speak_aria') + ' (de-DE)';
+        }
+        const palInput = document.getElementById('u046-input');
+        if (palInput) palInput.placeholder = t('pal_placeholder');
+        if (refreshPaletteLocale) refreshPaletteLocale();
+        setMode(currentMode, false);
+        updateEditionView(currentEdition, false);
+        updateSlideMeta(currentSlide, false);
+        requestAnimationFrame(() => syncAllPills(false));
       }
 
       document.querySelectorAll('[data-lang-btn]').forEach((btn) => {
         btn.addEventListener('click', () => applyLanguage(btn.dataset.langBtn));
       });
 
-      /* ---------- 2. Offline Goethe A1–B2 Sample Dictionary ---------- */
-      const DICT = [
-        { art: 'die', word: 'Straße', plural: 'die Straßen', level: 'A1', vi: 'con đường, phố', en: 'street', ex: 'Die Straße ist breit.' },
-        { art: 'das', word: 'Fenster', plural: 'die Fenster', level: 'A1', vi: 'cửa sổ', en: 'window', ex: 'Öffne bitte das Fenster.' },
-        { art: 'der', word: 'Bahnhof', plural: 'die Bahnhöfe', level: 'A1', vi: 'nhà ga tàu hỏa', en: 'train station', ex: 'Der Bahnhof liegt im Zentrum.' },
-        { art: 'die', word: 'Zeit', plural: 'die Zeiten', level: 'A1', vi: 'thời gian', en: 'time', ex: 'Ich habe heute wenig Zeit.' },
-        { art: 'das', word: 'Mädchen', plural: 'die Mädchen', level: 'A1', vi: 'cô bé, bé gái', en: 'girl', ex: 'Das Mädchen liest ein Buch.' },
-        { art: 'die', word: 'Universität', plural: 'die Universitäten', level: 'A1', vi: 'trường đại học', en: 'university', ex: 'Sie studiert an der Universität.' },
-        { art: 'das', word: 'Feuer', plural: 'die Feuer', level: 'A2', vi: 'ngọn lửa', en: 'fire', ex: 'Das Feuer wärmt den Raum.' },
-        { art: 'das', word: 'Wasser', plural: '', level: 'A1', vi: 'nước', en: 'water', ex: 'Ein Glas Wasser, bitte.' },
-        { art: 'der', word: 'Strand', plural: 'die Strände', level: 'A1', vi: 'bãi biển', en: 'beach', ex: 'Wir liegen am Strand.' },
-        { art: 'die', word: 'Straßenbahn', plural: 'die Straßenbahnen', level: 'A2', vi: 'xe điện mặt đất', en: 'tram', ex: 'Die Straßenbahn ist voll.' },
-        { art: 'die', word: 'Strecke', plural: 'die Strecken', level: 'B1', vi: 'quãng đường, tuyến', en: 'route, stretch', ex: 'Die Strecke ist gut ausgebaut.' },
-        { art: 'der', word: 'Streit', plural: 'die Streite', level: 'B1', vi: 'cuộc cãi vã', en: 'argument', ex: 'Sie haben einen Streit.' },
-        { art: 'die', word: 'Pause', plural: 'die Pausen', level: 'A1', vi: 'giờ giải lao', en: 'break', ex: 'Wir machen zehn Minuten Pause.' },
-        { art: 'die', word: 'Mauer', plural: 'die Mauern', level: 'A2', vi: 'bức tường', en: 'wall', ex: 'Die alte Mauer steht noch.' },
-        { art: 'die', word: 'Quelle', plural: 'die Quellen', level: 'B1', vi: 'nguồn gốc, suối nguồn', en: 'source, spring', ex: 'Prüfen Sie immer die Quelle.' },
-        { art: 'das', word: 'Haus', plural: 'die Häuser', level: 'A1', vi: 'ngôi nhà', en: 'house', ex: 'Das Haus hat einen Garten.' },
-        { art: 'das', word: 'Buch', plural: 'die Bücher', level: 'A1', vi: 'quyển sách', en: 'book', ex: 'Das Buch liegt auf dem Tisch.' },
-        { art: 'der', word: 'Tisch', plural: 'die Tische', level: 'A1', vi: 'cái bàn', en: 'table', ex: 'Der Tisch ist aus Eiche.' },
-        { art: 'die', word: 'Sprache', plural: 'die Sprachen', level: 'A1', vi: 'ngôn ngữ', en: 'language', ex: 'Sie spricht drei Sprachen.' },
-        { art: 'die', word: 'Arbeit', plural: 'die Arbeiten', level: 'A1', vi: 'công việc', en: 'work', ex: 'Die Arbeit beginnt um acht.' },
-        { art: 'die', word: 'Stadt', plural: 'die Städte', level: 'A1', vi: 'thành phố', en: 'city', ex: 'Die Stadt ist am Abend ruhig.' },
-        { art: 'der', word: 'Kaffee', plural: 'die Kaffees', level: 'A1', vi: 'cà phê', en: 'coffee', ex: 'Der Kaffee ist noch heiß.' },
-        { art: 'die', word: 'Brücke', plural: 'die Brücken', level: 'A2', vi: 'cây cầu', en: 'bridge', ex: 'Wir gehen über die Brücke.' },
-        { art: 'die', word: 'Übung', plural: 'die Übungen', level: 'A1', vi: 'bài tập luyện', en: 'exercise', ex: 'Übung macht den Meister.' },
-        { art: 'die', word: 'Überraschung', plural: 'die Überraschungen', level: 'A2', vi: 'điều bất ngờ', en: 'surprise', ex: 'Das war eine schöne Überraschung.' },
-        { art: 'das', word: 'Wetter', plural: '', level: 'A1', vi: 'thời tiết', en: 'weather', ex: 'Das Wetter bleibt trocken.' }
-      ];
+      /* ---------- 2. Offline Sample Dictionary (100 real nouns from GVAKey 968-noun corpus) + German TTS ---------- */
+      const DICT = [{"art":"die","word":"Straße","plural":"die Straßen","level":"A1","vi":"con đường, phố","en":"street","ex":"Die Straße ist breit."},{"art":"das","word":"Fenster","plural":"die Fenster","level":"A1","vi":"cửa sổ","en":"window","ex":"Das Fenster ist offen."},{"art":"der","word":"Bahnhof","plural":"die Bahnhöfe","level":"A1","vi":"nhà ga","en":"train station","ex":"Der Zug hält am Bahnhof."},{"art":"die","word":"Zeit","plural":"die Zeiten","level":"A1","vi":"thời gian","en":"time","ex":"Ich habe heute keine Zeit."},{"art":"das","word":"Mädchen","plural":"die Mädchen","level":"A1","vi":"cô bé","en":"girl","ex":"Das Mädchen lernt Deutsch."},{"art":"die","word":"Universität","plural":"die Universitäten","level":"A1","vi":"trường đại học","en":"university","ex":"Sie studiert an der Universität."},{"art":"das","word":"Feuer","plural":"die Feuer","level":"A2","vi":"ngọn lửa","en":"fire","ex":"Das Feuer ist sehr heiß."},{"art":"das","word":"Wasser","plural":"die Wässer","level":"A1","vi":"nước","en":"water","ex":"Ich trinke kaltes Wasser."},{"art":"der","word":"Strand","plural":"die Strände","level":"A1","vi":"bãi biển","en":"beach","ex":"Wir liegen am Strand."},{"art":"die","word":"Straßenbahn","plural":"die Straßenbahnen","level":"A2","vi":"xe điện","en":"tram","ex":"Die Straßenbahn ist voll."},{"art":"die","word":"Strecke","plural":"die Strecken","level":"B1","vi":"quãng đường, tuyến","en":"route, stretch","ex":"Die Strecke ist gut ausgebaut."},{"art":"der","word":"Streit","plural":"die Streite","level":"B1","vi":"cuộc cãi vã","en":"argument","ex":"Sie haben einen Streit."},{"art":"die","word":"Pause","plural":"die Pausen","level":"A1","vi":"giờ nghỉ","en":"break","ex":"Wir machen kurz Pause."},{"art":"das","word":"Haus","plural":"die Häuser","level":"A1","vi":"ngôi nhà","en":"house","ex":"Das Haus hat einen Balkon."},{"art":"das","word":"Buch","plural":"die Bücher","level":"A1","vi":"cuốn sách","en":"book","ex":"Ich lese ein interessantes Buch."},{"art":"der","word":"Tisch","plural":"die Tische","level":"A1","vi":"cái bàn","en":"table","ex":"Der Tisch steht in der Mitte."},{"art":"die","word":"Sprache","plural":"die Sprachen","level":"A1","vi":"ngôn ngữ","en":"language","ex":"Deutsch ist eine genaue Sprache."},{"art":"die","word":"Arbeit","plural":"die Arbeiten","level":"A1","vi":"công việc","en":"work, job","ex":"Die Arbeit macht mir Freude."},{"art":"die","word":"Stadt","plural":"die Städte","level":"A1","vi":"thành phố","en":"city","ex":"Die Stadt ist sehr lebhaft."},{"art":"der","word":"Kaffee","plural":"die Kaffees","level":"A1","vi":"cà phê","en":"coffee","ex":"Morgens trinke ich Kaffee."},{"art":"die","word":"Brücke","plural":"die Brücken","level":"A2","vi":"cây cầu","en":"bridge","ex":"Wir gehen über die Brücke."},{"art":"die","word":"Übung","plural":"die Übungen","level":"A1","vi":"bài tập thực hành","en":"exercise","ex":"Machen wir Übung drei."},{"art":"die","word":"Überraschung","plural":"die Überraschungen","level":"A2","vi":"sự bất ngờ","en":"surprise","ex":"Was für eine schöne Überraschung."},{"art":"das","word":"Wetter","plural":"","level":"A1","vi":"thời tiết","en":"weather","ex":"Das Wetter ist heute sonnig."},{"art":"der","word":"Ärger","plural":"","level":"A2","vi":"sự bực mình","en":"trouble, annoyance","ex":"Das bringt nur Ärger."},{"art":"der","word":"Arzt","plural":"die Ärzte","level":"A1","vi":"bác sĩ","en":"doctor","ex":"Ich gehe heute zum Arzt."},{"art":"die","word":"Aufgabe","plural":"die Aufgaben","level":"A1","vi":"nhiệm vụ, đề bài","en":"task, assignment","ex":"Die Aufgabe ist klar."},{"art":"die","word":"Ausbildung","plural":"die Ausbildungen","level":"A2","vi":"đào tạo nghề","en":"vocational training","ex":"Die Ausbildung dauert drei Jahre."},{"art":"der","word":"Ausflug","plural":"die Ausflüge","level":"A2","vi":"chuyến dã ngoại","en":"excursion","ex":"Wir machen einen Ausflug."},{"art":"das","word":"Auto","plural":"die Autos","level":"A1","vi":"xe ô tô","en":"car","ex":"Das Auto ist sehr schnell."},{"art":"die","word":"Bäckerei","plural":"die Bäckereien","level":"A1","vi":"tiệm bánh mì","en":"bakery","ex":"Die Bäckerei öffnet früh."},{"art":"das","word":"Beispiel","plural":"die Beispiele","level":"A1","vi":"ví dụ","en":"example","ex":"Gib mir ein kurzes Beispiel."},{"art":"der","word":"Beruf","plural":"die Berufe","level":"A1","vi":"nghề nghiệp","en":"profession","ex":"Was sind Sie von Beruf?"},{"art":"der","word":"Besuch","plural":"die Besuche","level":"A2","vi":"chuyến thăm","en":"visit","ex":"Wir bekommen Besuch aus Köln."},{"art":"die","word":"Bibliothek","plural":"die Bibliotheken","level":"A2","vi":"thư viện","en":"library","ex":"Ich lerne in der Bibliothek."},{"art":"das","word":"Bild","plural":"die Bilder","level":"A1","vi":"bức tranh, hình ảnh","en":"picture, image","ex":"Das Bild gefällt mir."},{"art":"der","word":"Brief","plural":"die Briefe","level":"A1","vi":"lá thư","en":"letter","ex":"Ich schreibe einen Brief."},{"art":"das","word":"Brot","plural":"die Brote","level":"A1","vi":"bánh mì","en":"bread","ex":"Das Brot ist frisch."},{"art":"der","word":"Bruder","plural":"die Brüder","level":"A1","vi":"anh trai, em trai","en":"brother","ex":"Mein Bruder studiert Informatik."},{"art":"das","word":"Büro","plural":"die Büros","level":"A1","vi":"văn phòng","en":"office","ex":"Ich bin heute im Büro."},{"art":"der","word":"Computer","plural":"die Computer","level":"A1","vi":"máy tính","en":"computer","ex":"Mein Computer startet schnell."},{"art":"der","word":"Dank","plural":"","level":"A1","vi":"lời cảm ơn","en":"thanks","ex":"Vielen Dank im Voraus."},{"art":"das","word":"Dokument","plural":"die Dokumente","level":"A2","vi":"tài liệu","en":"document","ex":"Speichere das Dokument ab."},{"art":"das","word":"Dorf","plural":"die Dörfer","level":"A2","vi":"ngôi làng","en":"village","ex":"Das Dorf liegt am Fluss."},{"art":"der","word":"Drucker","plural":"die Drucker","level":"A2","vi":"máy in","en":"printer","ex":"Der Drucker hat kein Papier."},{"art":"der","word":"Eingang","plural":"die Eingänge","level":"A1","vi":"lối vào","en":"entrance","ex":"Der Eingang ist rechts."},{"art":"der","word":"Einkauf","plural":"die Einkäufe","level":"A1","vi":"việc mua sắm","en":"shopping","ex":"Ich bringe den Einkauf hoch."},{"art":"die","word":"Einladung","plural":"die Einladungen","level":"A2","vi":"lời mời","en":"invitation","ex":"Danke für die Einladung."},{"art":"die","word":"Eltern","plural":"die Eltern","level":"A1","vi":"bố mẹ","en":"parents","ex":"Meine Eltern wohnen in Hanoi."},{"art":"die","word":"Empfehlung","plural":"die Empfehlungen","level":"B1","vi":"sự giới thiệu, gợi ý","en":"recommendation","ex":"Danke für die gute Empfehlung."},{"art":"die","word":"Entscheidung","plural":"die Entscheidungen","level":"B1","vi":"quyết định","en":"decision","ex":"Das ist eine gute Entscheidung."},{"art":"die","word":"Entschuldigung","plural":"die Entschuldigungen","level":"A1","vi":"lời xin lỗi","en":"apology","ex":"Entschuldigung für die Verspätung."},{"art":"die","word":"Erfahrung","plural":"die Erfahrungen","level":"A2","vi":"kinh nghiệm","en":"experience","ex":"Er hat viel Erfahrung."},{"art":"der","word":"Erfolg","plural":"die Erfolge","level":"A2","vi":"thành công","en":"success","ex":"Viel Erfolg beim Projekt."},{"art":"das","word":"Ergebnis","plural":"die Ergebnisse","level":"B1","vi":"kết quả","en":"result","ex":"Das Ergebnis sieht gut aus."},{"art":"die","word":"Erinnerung","plural":"die Erinnerungen","level":"B1","vi":"kỷ niệm, trí nhớ","en":"memory","ex":"Das ist eine schöne Erinnerung."},{"art":"die","word":"Erklärung","plural":"die Erklärungen","level":"A2","vi":"lời giải thích","en":"explanation","ex":"Vielen Dank für die Erklärung."},{"art":"die","word":"Fahrkarte","plural":"die Fahrkarten","level":"A1","vi":"vé tàu xe","en":"transit ticket","ex":"Bitte zeigen Sie Ihre Fahrkarte."},{"art":"das","word":"Fahrrad","plural":"die Fahrräder","level":"A1","vi":"xe đạp","en":"bicycle","ex":"Ich fahre mit dem Fahrrad."},{"art":"die","word":"Familie","plural":"die Familien","level":"A1","vi":"gia đình","en":"family","ex":"Die Familie isst zusammen."},{"art":"der","word":"Fehler","plural":"die Fehler","level":"A1","vi":"lỗi sai","en":"mistake, error","ex":"Aus Fehlern lernt man."},{"art":"die","word":"Feier","plural":"die Feiern","level":"A2","vi":"buổi tiệc, lễ kỷ niệm","en":"celebration","ex":"Die Feier endete spät."},{"art":"der","word":"Film","plural":"die Filme","level":"A1","vi":"bộ phim","en":"movie, film","ex":"Der Film dauert zwei Stunden."},{"art":"der","word":"Flughafen","plural":"die Flughäfen","level":"A1","vi":"sân bay","en":"airport","ex":"Wir fahren zum Flughafen."},{"art":"der","word":"Fluss","plural":"die Flüsse","level":"A2","vi":"dòng sông","en":"river","ex":"Der Fluss fließt langsam."},{"art":"die","word":"Frage","plural":"die Fragen","level":"A1","vi":"câu hỏi","en":"question","ex":"Ich habe noch eine Frage."},{"art":"die","word":"Freiheit","plural":"die Freiheiten","level":"B1","vi":"sự tự do","en":"freedom","ex":"Freiheit ist wertvoll."},{"art":"der","word":"Freund","plural":"die Freunde","level":"A1","vi":"bạn nam, bạn trai","en":"friend, boyfriend","ex":"Er ist mein bester Freund."},{"art":"die","word":"Freundin","plural":"die Freundinnen","level":"A1","vi":"bạn nữ, bạn gái","en":"friend, girlfriend","ex":"Meine Freundin kommt aus Köln."},{"art":"das","word":"Frühstück","plural":"die Frühstücke","level":"A1","vi":"bữa sáng","en":"breakfast","ex":"Das Frühstück ist um sieben."},{"art":"der","word":"Fuß","plural":"die Füße","level":"A1","vi":"bàn chân","en":"foot","ex":"Wir gehen zu Fuß."},{"art":"der","word":"Garten","plural":"die Gärten","level":"A1","vi":"khu vườn","en":"garden","ex":"Im Garten wachsen Blumen."},{"art":"der","word":"Gast","plural":"die Gäste","level":"A2","vi":"vị khách","en":"guest","ex":"Wir erwarten heute Gäste."},{"art":"das","word":"Gebäude","plural":"die Gebäude","level":"A2","vi":"tòa nhà","en":"building","ex":"Das Gebäude ist aus Glas."},{"art":"der","word":"Geburtstag","plural":"die Geburtstage","level":"A1","vi":"ngày sinh nhật","en":"birthday","ex":"Alles Gute zum Geburtstag."},{"art":"der","word":"Gedanke","plural":"die Gedanken","level":"B1","vi":"suy nghĩ","en":"thought","ex":"Ich habe einen klaren Gedanken."},{"art":"das","word":"Gefühl","plural":"die Gefühle","level":"A2","vi":"cảm xúc","en":"feeling","ex":"Ich habe ein gutes Gefühl."},{"art":"das","word":"Geld","plural":"","level":"A1","vi":"tiền bạc","en":"money","ex":"Ich habe genug Geld dabei."},{"art":"das","word":"Gemüse","plural":"","level":"A1","vi":"rau củ","en":"vegetables","ex":"Gemüse ist sehr gesund."},{"art":"das","word":"Gepäck","plural":"","level":"A2","vi":"hành lý","en":"luggage","ex":"Das Gepäck kommt auf Band zwei."},{"art":"das","word":"Geschenk","plural":"die Geschenke","level":"A1","vi":"món quà","en":"gift","ex":"Das Geschenk ist schön verpackt."},{"art":"die","word":"Geschichte","plural":"die Geschichten","level":"A1","vi":"câu chuyện, lịch sử","en":"story, history","ex":"Die Geschichte ist spannend."},{"art":"das","word":"Geschäft","plural":"die Geschäfte","level":"A1","vi":"cửa hàng","en":"shop, store","ex":"Das Geschäft schließt um acht."},{"art":"das","word":"Gespräch","plural":"die Gespräche","level":"A2","vi":"cuộc trò chuyện","en":"conversation","ex":"Das Gespräch war sehr offen."},{"art":"die","word":"Gesundheit","plural":"","level":"A2","vi":"sức khỏe","en":"health","ex":"Gesundheit ist am wichtigsten."},{"art":"das","word":"Getränk","plural":"die Getränke","level":"A1","vi":"đồ uống","en":"beverage, drink","ex":"Das Getränk ist gut gekühlt."},{"art":"das","word":"Gewitter","plural":"die Gewitter","level":"A2","vi":"dông sét","en":"thunderstorm","ex":"Ein Gewitter zieht auf."},{"art":"das","word":"Glas","plural":"die Gläser","level":"A1","vi":"cái ly, thủy tinh","en":"glass","ex":"Ich trinke ein Glas Wasser."},{"art":"das","word":"Glück","plural":"","level":"A1","vi":"hạnh phúc, may mắn","en":"happiness, luck","ex":"Viel Glück bei der Prüfung."},{"art":"die","word":"Grenze","plural":"die Grenzen","level":"B1","vi":"biên giới, giới hạn","en":"border, limit","ex":"Wir fahren über die Grenze."},{"art":"die","word":"Größe","plural":"die Größen","level":"A1","vi":"kích cỡ","en":"size","ex":"Haben Sie das in Größe M?"},{"art":"die","word":"Gruppe","plural":"die Gruppen","level":"A1","vi":"nhóm","en":"group","ex":"Die Gruppe arbeitet an einem Projekt."},{"art":"die","word":"Hand","plural":"die Hände","level":"A1","vi":"bàn tay","en":"hand","ex":"Wasch dir die Hände."},{"art":"das","word":"Handy","plural":"die Handys","level":"A1","vi":"điện thoại di động","en":"mobile phone","ex":"Mein Handy ist fast leer."},{"art":"die","word":"Hauptstadt","plural":"die Hauptstädte","level":"A1","vi":"thủ đô","en":"capital city","ex":"Berlin ist die Hauptstadt."},{"art":"die","word":"Heimat","plural":"die Heimaten","level":"B1","vi":"quê hương","en":"homeland","ex":"Vietnam ist meine Heimat."},{"art":"die","word":"Heizung","plural":"die Heizungen","level":"A2","vi":"máy sưởi","en":"heating","ex":"Im Winter läuft die Heizung."},{"art":"der","word":"Herbst","plural":"die Herbste","level":"A1","vi":"mùa thu","en":"autumn","ex":"Im Herbst fallen die Blätter."},{"art":"das","word":"Herz","plural":"die Herzen","level":"A2","vi":"trái tim","en":"heart","ex":"Mein Herz schlägt schnell."},{"art":"die","word":"Hilfe","plural":"die Hilfen","level":"A1","vi":"sự giúp đỡ","en":"help","ex":"Danke für deine Hilfe."}];
 
       function foldGerman(str) {
         return str
@@ -2234,14 +2968,82 @@
           .replace(/[^a-z]/g, '');
       }
 
+      function foldSearch(str) {
+        return str
+          .toLowerCase()
+          .replace(/ä/g, 'ae')
+          .replace(/ö/g, 'oe')
+          .replace(/ü/g, 'ue')
+          .replace(/ß/g, 'ss')
+          .replace(/đ/g, 'd')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      let activeDictEntry = DICT[0];
+      let cachedDeVoice = null;
+      let activeSpeakBtn = null;
+      let speakSafetyTimer = 0;
+
+      function loadGermanVoice() {
+        if (!('speechSynthesis' in window)) return;
+        const voices = window.speechSynthesis.getVoices() || [];
+        cachedDeVoice = voices.find((v) => /^de[-_]DE$/i.test(v.lang))
+          || voices.find((v) => /^de/i.test(v.lang))
+          || null;
+      }
+      if ('speechSynthesis' in window) {
+        loadGermanVoice();
+        window.speechSynthesis.addEventListener('voiceschanged', loadGermanVoice);
+      }
+
+      function speakGerman(text, triggerBtn) {
+        if (!text || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
+        try {
+          window.speechSynthesis.cancel();
+          if (activeSpeakBtn) activeSpeakBtn.classList.remove('is-speaking');
+          clearTimeout(speakSafetyTimer);
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'de-DE';
+          utter.rate = 0.94;
+          if (!cachedDeVoice) loadGermanVoice();
+          if (cachedDeVoice) utter.voice = cachedDeVoice;
+          const finish = () => {
+            if (triggerBtn) triggerBtn.classList.remove('is-speaking');
+            if (activeSpeakBtn === triggerBtn) activeSpeakBtn = null;
+            clearTimeout(speakSafetyTimer);
+          };
+          if (triggerBtn) {
+            activeSpeakBtn = triggerBtn;
+            triggerBtn.classList.add('is-speaking');
+          }
+          utter.onend = finish;
+          utter.onerror = finish;
+          speakSafetyTimer = setTimeout(finish, 4500);
+          window.speechSynthesis.speak(utter);
+        } catch {
+          // Speech synthesis blocked or unavailable in browser.
+        }
+      }
+
       const dictArticle = document.getElementById('dict-article');
       const dictWord = document.getElementById('dict-word');
       const dictPlural = document.getElementById('dict-plural');
       const dictGloss = document.getElementById('dict-gloss');
       const dictExample = document.getElementById('dict-example');
+      const dictSpeakBtn = document.getElementById('dict-speak-btn');
+
+      if (dictSpeakBtn) {
+        dictSpeakBtn.addEventListener('click', () => {
+          if (activeDictEntry) speakGerman(activeDictEntry.art + ' ' + activeDictEntry.word, dictSpeakBtn);
+        });
+      }
 
       function renderDictEntry(entry) {
         if (!entry) return;
+        activeDictEntry = entry;
         dictArticle.textContent = entry.art;
         dictArticle.className = 'gender-pill is-' + entry.art;
         dictWord.textContent = entry.word;
@@ -2255,11 +3057,74 @@
         for (let i = words.length - 1; i >= 0; i--) {
           const q = foldGerman(words[i]);
           if (q.length < 3) continue;
-          const exact = DICT.find((d) => foldGerman(d.word) === q || d.word.toLowerCase() === words[i].toLowerCase());
+          const exact = DICT.find((d) => foldGerman(d.word) === q || d.word.toLowerCase() === words[i].toLowerCase() || (d.plural && foldGerman(d.plural.replace(/^die\s+/i, '')) === q));
           if (exact) { renderDictEntry(exact); return; }
           const pref = DICT.find((d) => foldGerman(d.word).startsWith(q));
           if (pref) { renderDictEntry(pref); return; }
         }
+      }
+
+      /* ---------- 2b. Lucian #039 Sliding Pill Controller ---------- */
+      function initSlidingPill(tablist, onSelect) {
+        if (!tablist) return null;
+        const pill = tablist.querySelector('.u039-pill');
+        const tabEls = [...tablist.querySelectorAll('[role="tab"]')];
+        if (!pill || !tabEls.length) return null;
+
+        function movePill(animate) {
+          const active = tabEls.find((el) => el.getAttribute('aria-selected') === 'true') || tabEls[0];
+          if (!active) return;
+          if (!animate || calm.matches) pill.style.transition = 'none';
+          pill.style.setProperty('--x', active.offsetLeft + 'px');
+          pill.style.setProperty('--y', active.offsetTop + 'px');
+          pill.style.setProperty('--w', active.offsetWidth + 'px');
+          pill.style.setProperty('--h', active.offsetHeight + 'px');
+          if (!animate || calm.matches) {
+            void pill.offsetWidth;
+            pill.style.transition = '';
+          }
+        }
+
+        function setActiveByIndex(idx, focusTab, animate) {
+          const clamped = (idx + tabEls.length) % tabEls.length;
+          tabEls.forEach((el, k) => {
+            const on = k === clamped;
+            el.setAttribute('aria-selected', on ? 'true' : 'false');
+            el.tabIndex = on ? 0 : -1;
+          });
+          if (focusTab) tabEls[clamped].focus();
+          movePill(animate !== false);
+          return tabEls[clamped];
+        }
+
+        tabEls.forEach((el, idx) => {
+          el.addEventListener('click', () => {
+            const chosen = setActiveByIndex(idx, false, true);
+            if (onSelect) onSelect(chosen, true);
+          });
+          el.addEventListener('keydown', (e) => {
+            let next = -1;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (idx + 1) % tabEls.length;
+            else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (idx - 1 + tabEls.length) % tabEls.length;
+            else if (e.key === 'Home') next = 0;
+            else if (e.key === 'End') next = tabEls.length - 1;
+            if (next >= 0) {
+              e.preventDefault();
+              const chosen = setActiveByIndex(next, true, true);
+              if (onSelect) onSelect(chosen, false);
+            }
+          });
+        });
+
+        pillSyncers.push(movePill);
+        movePill(false);
+        return {
+          movePill,
+          syncToPredicate(pred, animate) {
+            const idx = tabEls.findIndex(pred);
+            if (idx >= 0) setActiveByIndex(idx, false, animate);
+          }
+        };
       }
 
       /* ---------- 3. Interactive Smart Telex-DE + VI Telex Sandbox ---------- */
@@ -2282,11 +3147,19 @@
         deckStatus.innerHTML = '<strong>' + prefix + '</strong>' + (detail ? ' · ' + detail : '');
       }
 
+      let modePillCtrl = null;
+
       function setMode(mode, silent) {
         currentMode = mode;
-        document.querySelectorAll('[data-mode]').forEach((b) => {
-          b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false');
-        });
+        if (modePillCtrl) {
+          modePillCtrl.syncToPredicate((b) => b.dataset.mode === mode, true);
+        } else {
+          document.querySelectorAll('[data-mode]').forEach((b) => {
+            const on = b.dataset.mode === mode;
+            b.setAttribute('aria-selected', on ? 'true' : 'false');
+            b.tabIndex = on ? 0 : -1;
+          });
+        }
         if (!silent) {
           if (mode === 'DE') setStatus('Smart Telex-DE', t('deck_ready'));
           else if (mode === 'VI') setStatus('VI · Telex', t('st_vi_ready'));
@@ -2294,11 +3167,9 @@
         }
       }
 
-      document.querySelectorAll('[data-mode]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          setMode(btn.dataset.mode);
-          sandboxInput.focus();
-        });
+      modePillCtrl = initSlidingPill(document.getElementById('mode-tablist'), (btn, focusInput) => {
+        setMode(btn.dataset.mode);
+        if (focusInput) sandboxInput.focus();
       });
 
       /* Smart Telex-DE engine (synced 1:1 with GVAKey.Core GermanEngine v1.3.2 + Duden §25) */
@@ -2364,12 +3235,30 @@
         if (deState.transforms.length > 0) {
           const candLower = (deRaw() + ch).toLowerCase();
           let restoreKind = null;
-          if (isSzException(candLower)) restoreKind = 'sz';
-          else if (matchesAnyStem(candLower, DE_UMLAUT_STEMS)) restoreKind = 'umlaut';
+          let stemLen = 0;
+          if (DE_SZ_PREFIXES.some((p) => candLower.startsWith(p))) {
+            restoreKind = 'sz';
+            stemLen = candLower.length;
+          } else {
+            const matchedSz = DE_SZ_STEMS.find((st) => candLower.endsWith(st));
+            if (matchedSz) {
+              restoreKind = 'sz';
+              stemLen = matchedSz.length;
+            } else {
+              const matchedUml = DE_UMLAUT_STEMS.find((st) => candLower.endsWith(st));
+              if (matchedUml) {
+                restoreKind = 'umlaut';
+                stemLen = matchedUml.length;
+              }
+            }
+          }
           if (restoreKind) {
+            const stemStart = candLower.length - stemLen;
             for (let i = deState.transforms.length - 1; i >= 0; i--) {
               const rec = deState.transforms[i];
-              if (rec.kind === restoreKind && rec.idx < deState.units.length && deState.units[rec.idx].disp === rec.out) {
+              let rawPos = 0;
+              for (let k = 0; k < rec.idx && k < deState.units.length; k++) rawPos += deState.units[k].raw.length;
+              if (rec.kind === restoreKind && rawPos >= stemStart && rec.idx < deState.units.length && deState.units[rec.idx].disp === rec.out) {
                 deState.units[rec.idx] = { disp: rec.first, raw: rec.first };
                 deState.units.splice(rec.idx + 1, 0, { disp: rec.second, raw: rec.second });
                 deState.units.push({ disp: ch, raw: ch });
@@ -2485,7 +3374,6 @@
         for (let i = 0; i < chars.length; i++) {
           const info = CHAR_TO_VT[chars[i]];
           if (!info) continue;
-          // Skip 'u' in 'qu' and 'i' in 'gi' when followed by another vowel
           const prev = i > 0 ? chars[i - 1].toLowerCase() : '';
           const nextIsVowel = i + 1 < chars.length && !!CHAR_TO_VT[chars[i + 1]];
           if (info.base === 'u' && prev === 'q' && nextIsVowel) continue;
@@ -2494,7 +3382,6 @@
         }
         if (!vowels.length) return -1;
         if (vowels.length === 1) return vowels[0].i;
-        // Prefer modified vowel (ê, ô, ơ, ư, â, ă)
         const mod = vowels.find((v) => 'êôơưâă'.includes(v.base));
         if (mod) return mod.i;
         const hasCoda = vowels[vowels.length - 1].i < chars.length - 1;
@@ -2505,7 +3392,6 @@
       function applyToneToWord(word, toneIndex) {
         const chars = [...word];
         const { clean, oldTone } = stripAllViTones(chars);
-        // Auto-normalize Vietnamese ie + coda (e.g. tiengs -> tiếng)
         for (let i = 0; i < clean.length - 2; i++) {
           const c0 = CHAR_TO_VT[clean[i]];
           const c1 = CHAR_TO_VT[clean[i + 1]];
@@ -2545,7 +3431,6 @@
 
       function viHasImpossiblePair(word) {
         const bases = [...word].map((c) => (CHAR_TO_VT[c] ? CHAR_TO_VT[c].base[0] : c.toLowerCase()));
-        // Normalize modified vowel bases back to plain vowels for pair checks
         const plain = bases.map((b) => ({ 'ă': 'a', 'â': 'a', 'ê': 'e', 'ô': 'o', 'ơ': 'o', 'ư': 'u' }[b] || b));
         for (let i = 0; i < plain.length - 1; i++) {
           const a = plain[i];
@@ -2599,12 +3484,10 @@
         const chars = [...word];
         const last = chars[chars.length - 1];
 
-        // Avoid flickering tones on impossible Vietnamese vowel pairs (ea, ae, ei, ou except uou, ii, yy)
         if (viHasImpossiblePair(word + ch)) {
           return viRecordAndReturn(word + ch, ch, viHasDiacritic(word));
         }
 
-        // dd -> đ, đd -> dd
         if (low === 'd') {
           if (last === 'd' || last === 'D') {
             chars[chars.length - 1] = last === 'D' ? 'Đ' : 'đ';
@@ -2617,7 +3500,6 @@
           }
         }
 
-        // Circumflex double vowel: aa->â, ee->ê, oo->ô
         if (low === 'a' || low === 'e' || low === 'o') {
           const map = { a: 'â', e: 'ê', o: 'ô' };
           for (let i = chars.length - 1; i >= 0; i--) {
@@ -2635,7 +3517,6 @@
           }
         }
 
-        // Horn / breve: w -> ă, ơ, ư (and standalone w -> ư)
         if (low === 'w') {
           let changed = false;
           for (let i = chars.length - 1; i >= 0; i--) {
@@ -2653,7 +3534,6 @@
           return viRecordAndReturn(word + (ch === 'W' ? 'Ư' : 'ư'), ch, false);
         }
 
-        // Tones: s, f, r, x, j, z
         if (Object.prototype.hasOwnProperty.call(TONE_KEY, low)) {
           const applied = applyToneToWord(word, TONE_KEY[low]);
           if (applied) {
@@ -2757,40 +3637,603 @@
         });
       });
 
-      /* ---------- 4. Showcase viewer + reduced-motion video sync ---------- */
+      /* ---------- 3b. Lucian #471 Command K Button + #046 Command Palette Lookup ---------- */
+      (() => {
+        const triggerWrap = document.getElementById('cmdk-trigger-wrap');
+        const triggerBtn = document.getElementById('cmdk-trigger');
+        const backdrop = document.getElementById('lookup-palette-backdrop');
+        const dialog = document.getElementById('lookup-palette-dialog');
+        const field = document.getElementById('u046-field');
+        const input = document.getElementById('u046-input');
+        const closeBtn = document.getElementById('u046-close');
+        const list = document.getElementById('u046-list');
+        const hl = document.getElementById('u046-hl');
+        const body = document.getElementById('u046-body');
+        const done = document.getElementById('u046-done');
+        const countEl = document.getElementById('u046-count');
+        const filterBtns = [...document.querySelectorAll('[data-art-filter]')];
+        if (!triggerWrap || !triggerBtn || !backdrop || !dialog || !input || !list) return;
+
+        // #471 Command K Button mechanics
+        const caps = triggerWrap.querySelectorAll('.u471-k');
+        const modCap = caps[0];
+        const keyCap = caps[1];
+        const plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || '';
+        const isMac = /mac|iphone|ipad|ipod/i.test(plat);
+        if (!isMac && modCap) {
+          modCap.classList.add('is-wide');
+          modCap.firstElementChild.textContent = 'Ctrl';
+        }
+        triggerBtn.setAttribute('aria-keyshortcuts', isMac ? 'Meta+K' : 'Control+K');
+
+        let hovered = false;
+        let modHeld = false;
+        let pressed = false;
+        function later(fn, ms) {
+          return setTimeout(() => { if (triggerWrap.isConnected) fn(); }, ms);
+        }
+        function capDown(cap) {
+          if (!cap) return;
+          cap.classList.add('is-down');
+          cap._at = performance.now();
+        }
+        function capUp(cap) {
+          if (!cap) return;
+          const left = 150 - (performance.now() - (cap._at || 0));
+          clearTimeout(cap._t);
+          if (left > 0) cap._t = later(() => cap.classList.remove('is-down'), left);
+          else cap.classList.remove('is-down');
+        }
+        function answerTrigger() {
+          if (!calm.matches) {
+            const br = triggerBtn.getBoundingClientRect();
+            const kr = triggerWrap.querySelector('.u471-ks').getBoundingClientRect();
+            const sc = br.width / triggerBtn.offsetWidth || 1;
+            const rp = document.createElement('span');
+            rp.className = 'u471-rp';
+            rp.style.left = ((kr.left + kr.width / 2 - br.left) / sc) + 'px';
+            rp.style.top = ((kr.top + kr.height / 2 - br.top) / sc) + 'px';
+            triggerBtn.appendChild(rp);
+            later(() => rp.remove(), 800);
+          }
+          triggerBtn.classList.remove('is-pop');
+          void triggerBtn.offsetWidth;
+          triggerBtn.classList.add('is-hit', 'is-pop');
+          clearTimeout(triggerBtn._t);
+          triggerBtn._t = later(() => triggerBtn.classList.remove('is-hit'), 420);
+          later(() => triggerBtn.classList.remove('is-pop'), 600);
+        }
+        function chordTrigger() {
+          if (keyCap) keyCap.classList.remove('is-ask');
+          const wasHeld = modCap && modCap.classList.contains('is-down');
+          if (!wasHeld) capDown(modCap);
+          later(() => {
+            capDown(keyCap);
+            answerTrigger();
+            later(() => {
+              capUp(keyCap);
+              if (!modHeld) capUp(modCap);
+            }, calm.matches ? 120 : 170);
+          }, wasHeld || calm.matches ? 0 : 70);
+        }
+
+        triggerWrap.addEventListener('pointerenter', () => { hovered = true; });
+        triggerWrap.addEventListener('pointerleave', () => {
+          hovered = false;
+          if (modHeld) {
+            modHeld = false;
+            if (keyCap) keyCap.classList.remove('is-ask');
+            capUp(modCap);
+          }
+        });
+        triggerBtn.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0) return;
+          pressed = true;
+          triggerBtn.classList.add('is-down');
+          capDown(modCap);
+          later(() => { if (pressed) capDown(keyCap); }, calm.matches ? 0 : 50);
+        });
+        function releaseTrigger() {
+          if (!pressed) return;
+          pressed = false;
+          triggerBtn.classList.remove('is-down');
+          capUp(keyCap);
+          later(() => { if (!modHeld) capUp(modCap); }, calm.matches ? 0 : 40);
+        }
+        ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => triggerBtn.addEventListener(ev, releaseTrigger));
+        window.addEventListener('blur', () => {
+          modHeld = false;
+          hovered = false;
+          if (keyCap) keyCap.classList.remove('is-ask', 'is-down');
+          if (modCap) modCap.classList.remove('is-down');
+          triggerBtn.classList.remove('is-down');
+        });
+
+        // #046 Command Palette mechanics
+        let paletteOpen = false;
+        let artFilter = 'all';
+        let currentItems = [];
+        let opts = [];
+        let act = 0;
+        let doneTimer = 0;
+        let lastFocused = null;
+        const SPK_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M 3,6 L 6,6 L 10,3 L 10,13 L 6,10 L 3,10 Z M 12.5,5.5 C 13.5,6.8 13.5,9.2 12.5,10.5"/></svg>';
+
+        function escHtml(s) {
+          return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        }
+
+        function highlightText(text, rawQuery) {
+          const safe = escHtml(text);
+          if (!rawQuery) return safe;
+          const idx = text.toLowerCase().indexOf(rawQuery.toLowerCase());
+          if (idx < 0) return safe;
+          return escHtml(text.slice(0, idx)) + '<mark>' + escHtml(text.slice(idx, idx + rawQuery.length)) + '</mark>' + escHtml(text.slice(idx + rawQuery.length));
+        }
+
+        function matchesEntry(d, rawQ, foldedQ, effectiveArt) {
+          if (effectiveArt !== 'all' && d.art !== effectiveArt) return false;
+          if (!foldedQ) return true;
+          const wordFold = foldSearch(d.word);
+          const pluralFold = foldSearch(d.plural || '');
+          const viFold = foldSearch(d.vi);
+          const enFold = foldSearch(d.en);
+          const fullFold = foldSearch(d.art + ' ' + d.word);
+          return wordFold.includes(foldedQ)
+            || pluralFold.includes(foldedQ)
+            || viFold.includes(foldedQ)
+            || enFold.includes(foldedQ)
+            || fullFold.includes(foldedQ)
+            || d.word.toLowerCase().includes(rawQ);
+        }
+
+        function markOption(i, instant) {
+          if (!opts.length) {
+            input.removeAttribute('aria-activedescendant');
+            return;
+          }
+          act = (i + opts.length) % opts.length;
+          opts.forEach((o, k) => o.setAttribute('aria-selected', k === act ? 'true' : 'false'));
+          input.setAttribute('aria-activedescendant', opts[act].id);
+          if (instant || calm.matches) hl.style.transition = 'none';
+          const o = opts[act];
+          const top = o.offsetTop + 6;
+          hl.style.setProperty('--y', top + 'px');
+          if (instant || calm.matches) {
+            void hl.offsetWidth;
+            hl.style.transition = '';
+          }
+          if (top + o.offsetHeight > body.scrollTop + body.clientHeight) {
+            body.scrollTo({ top: top + o.offsetHeight - body.clientHeight + 6, behavior: (instant || calm.matches) ? 'auto' : 'smooth' });
+          } else if (top < body.scrollTop + 20) {
+            body.scrollTo({ top: act === 0 ? 0 : Math.max(0, top - 20), behavior: (instant || calm.matches) ? 'auto' : 'smooth' });
+          }
+        }
+
+        function renderPalette() {
+          let rawVal = input.value.trim();
+          let effectiveArt = artFilter;
+          const artPrefix = rawVal.match(/^(der|die|das)\s+(.*)$/i);
+          if (artPrefix) {
+            effectiveArt = artPrefix[1].toLowerCase();
+            rawVal = artPrefix[2].trim();
+          }
+          const rawLower = rawVal.toLowerCase();
+          const foldedQ = foldSearch(rawVal);
+
+          currentItems = DICT.filter((d) => matchesEntry(d, rawLower, foldedQ, effectiveArt));
+          if (countEl) {
+            countEl.textContent = (!rawVal && artFilter === 'all') ? '100 / 968' : (currentItems.length + ' / 100');
+          }
+
+          if (!currentItems.length) {
+            list.innerHTML = '<li class="u046-empty" role="presentation"><b>' + escHtml(t('pal_empty_title')) + '</b>' + escHtml(t('pal_empty_sub')) + '</li>';
+            opts = [];
+            hl.style.opacity = '0';
+            input.removeAttribute('aria-activedescendant');
+            return;
+          }
+
+          list.innerHTML = currentItems.map((d, idx) => {
+            const pluralHtml = d.plural ? '<small>' + highlightText(d.plural, rawVal) + ' · ' + escHtml(d.level) + '</small>' : '<small>' + escHtml(d.level) + '</small>';
+            const subHtml = highlightText(d.vi, rawVal) + ' · ' + highlightText(d.en, rawVal);
+            return '<li class="u046-op" role="option" id="u046-op-' + idx + '" data-idx="' + idx + '" aria-selected="false">'
+              + '<span class="u046-art is-' + d.art + '">' + d.art + '</span>'
+              + '<span class="u046-main"><span class="u046-title">' + highlightText(d.word, rawVal) + pluralHtml + '</span>'
+              + '<span class="u046-sub">' + subHtml + '</span></span>'
+              + '<button type="button" class="u046-spk" data-spk="' + idx + '" tabindex="-1" aria-label="' + escHtml(t('speak_aria') + ' ' + d.art + ' ' + d.word) + '">' + SPK_ICON + '</button>'
+              + '</li>';
+          }).join('');
+
+          opts = [...list.querySelectorAll('.u046-op')];
+          opts.forEach((o, i) => {
+            o.addEventListener('pointermove', () => { if (act !== i) markOption(i, false); });
+            o.addEventListener('click', (e) => {
+              const spk = e.target.closest('[data-spk]');
+              if (spk) {
+                e.stopPropagation();
+                const entry = currentItems[i];
+                if (entry) speakGerman(entry.art + ' ' + entry.word, spk);
+                return;
+              }
+              markOption(i, false);
+              runSelected();
+            });
+          });
+
+          hl.style.opacity = '1';
+          markOption(0, true);
+        }
+
+        function runSelected() {
+          const entry = currentItems[act];
+          if (!entry) return;
+          if (opts[act] && opts[act].animate && !calm.matches) {
+            opts[act].animate([{ transform: 'scale(.98)' }, { transform: 'none' }], { duration: 240, easing: 'ease-out' });
+          }
+          renderDictEntry(entry);
+          sandboxInput.value = entry.art + ' ' + entry.word;
+          speakGerman(entry.art + ' ' + entry.word, dictSpeakBtn);
+          done.textContent = entry.art + ' ' + entry.word;
+          done.classList.add('show');
+          clearTimeout(doneTimer);
+          doneTimer = setTimeout(() => closePalette(), calm.matches ? 160 : 480);
+        }
+
+        function openPalette() {
+          clearTimeout(doneTimer);
+          if (paletteOpen) {
+            input.focus();
+            return;
+          }
+          lastFocused = document.activeElement;
+          paletteOpen = true;
+          backdrop.classList.add('is-open');
+          backdrop.setAttribute('aria-hidden', 'false');
+          dialog.classList.remove('is-closed');
+          input.setAttribute('aria-expanded', 'true');
+          done.classList.remove('show');
+          document.body.style.overflow = 'hidden';
+          renderPalette();
+          requestAnimationFrame(() => input.focus());
+        }
+
+        function closePalette() {
+          if (!paletteOpen) return;
+          clearTimeout(doneTimer);
+          paletteOpen = false;
+          dialog.classList.add('is-closed');
+          backdrop.classList.remove('is-open');
+          backdrop.setAttribute('aria-hidden', 'true');
+          input.setAttribute('aria-expanded', 'false');
+          document.body.style.overflow = '';
+          input.value = '';
+          artFilter = 'all';
+          filterBtns.forEach((b) => b.setAttribute('aria-pressed', b.dataset.artFilter === 'all' ? 'true' : 'false'));
+          done.classList.remove('show');
+          if (lastFocused && typeof lastFocused.focus === 'function') {
+            lastFocused.focus();
+          } else {
+            triggerBtn.focus();
+          }
+        }
+
+        refreshPaletteLocale = () => {
+          if (paletteOpen) renderPalette();
+        };
+
+        triggerBtn.addEventListener('click', (e) => {
+          if (e.detail === 0) chordTrigger();
+          else answerTrigger();
+          openPalette();
+        });
+
+        closeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closePalette();
+        });
+
+        if (field) {
+          field.addEventListener('click', (e) => {
+            if (!e.target.closest('#u046-close')) input.focus();
+          });
+        }
+
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) closePalette();
+        });
+
+        filterBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            artFilter = btn.dataset.artFilter || 'all';
+            filterBtns.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+            renderPalette();
+            input.focus();
+          });
+        });
+
+        input.addEventListener('input', () => renderPalette());
+
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            markOption(act + (e.key === 'ArrowDown' ? 1 : -1), false);
+          } else if (e.key === 'Home' && opts.length) {
+            e.preventDefault();
+            markOption(0, false);
+          } else if (e.key === 'End' && opts.length) {
+            e.preventDefault();
+            markOption(opts.length - 1, false);
+          } else if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
+            e.preventDefault();
+            runSelected();
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            closePalette();
+          }
+        });
+
+        // Focus trap inside modal dialog
+        dialog.addEventListener('keydown', (e) => {
+          if (e.key !== 'Tab' || !paletteOpen) return;
+          const focusables = [...dialog.querySelectorAll('input, button:not([tabindex="-1"])')];
+          if (!focusables.length) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        });
+
+        // Global Ctrl/Cmd+K & Ctrl+Alt+D shortcut + #471 modifier breathing
+        const isModKey = (e) => e.key === 'Meta' || e.key === 'Control' || e.key === 'OS';
+        window.addEventListener('keydown', (e) => {
+          if (isModKey(e) && !paletteOpen) {
+            if (!e.repeat && (hovered || document.activeElement === triggerBtn)) {
+              modHeld = true;
+              capDown(modCap);
+              if (keyCap) keyCap.classList.add('is-ask');
+            }
+            return;
+          }
+          if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K') && !e.altKey && !e.shiftKey) {
+            e.preventDefault();
+            if (paletteOpen) {
+              closePalette();
+            } else {
+              chordTrigger();
+              openPalette();
+            }
+            return;
+          }
+          if (e.ctrlKey && e.altKey && (e.key === 'd' || e.key === 'D') && !e.shiftKey) {
+            e.preventDefault();
+            if (!paletteOpen) {
+              chordTrigger();
+              openPalette();
+            }
+            return;
+          }
+          if (e.key === 'Escape' && paletteOpen) {
+            e.preventDefault();
+            closePalette();
+          }
+        }, true);
+
+        window.addEventListener('keyup', (e) => {
+          if (isModKey(e) && modHeld) {
+            modHeld = false;
+            if (keyCap) keyCap.classList.remove('is-ask');
+            capUp(modCap);
+          }
+        }, true);
+
+        renderPalette();
+      })();
+
+      /* ---------- 4. Lucian #213 Auto-advancing Showcase + Offscreen Video Pause ---------- */
+      const showcaseSection = document.getElementById('screens');
+      const showcaseStage = showcaseSection ? showcaseSection.querySelector('.showcase-stage') : null;
       const slides = [...document.querySelectorAll('.showcase-slide')];
       const tabs = [...document.querySelectorAll('.showcase-tab')];
       const slideTitle = document.getElementById('slide-title');
       const slideDesc = document.getElementById('slide-desc');
+      const slideToggleBtn = document.getElementById('slide-toggle-auto');
 
-      function updateSlideMeta(index) {
+      const SLIDE_DUR = 5200;
+      const VIDEO_SLIDE_DUR = 8500;
+      let showcaseAcc = 0;
+      let showcaseLast = 0;
+      let showcaseHold = false;
+      let showcaseVis = true;
+      let showcaseRaf = 0;
+      let slide0UserPaused = false;
+
+      function getSlideVideo(idx) {
+        return slides[idx] ? slides[idx].querySelector('video') : null;
+      }
+
+      function isUserWatchingVideo() {
+        const v = getSlideVideo(currentSlide);
+        if (!v) return false;
+        if (currentSlide === 5 && !v.paused && !v.ended) return true;
+        if (currentSlide === 0 && !v.muted && !v.paused && !v.ended) return true;
+        return false;
+      }
+
+      function setBarProgress(idx, ratio) {
+        const bar = tabs[idx] ? tabs[idx].querySelector('b') : null;
+        if (bar) bar.style.transform = 'scaleX(' + ratio + ')';
+      }
+
+      function updateSlideMeta(index, resetProgress) {
         currentSlide = Math.max(0, Math.min(slides.length - 1, index));
+        if (resetProgress !== false) showcaseAcc = 0;
         slides.forEach((s, i) => {
           const active = i === currentSlide;
           s.classList.toggle('is-active', active);
           const v = s.querySelector('video');
-          if (v && !active) v.pause();
+          if (v) {
+            if (!active) {
+              v.pause();
+            } else if (i === 0 && showcaseVis && !calm.matches && !slide0UserPaused && !manualPause) {
+              v.play().catch(() => {});
+            }
+          }
         });
-        tabs.forEach((tb, i) => tb.setAttribute('aria-current', i === currentSlide ? 'true' : 'false'));
+        tabs.forEach((tb, i) => {
+          const on = i === currentSlide;
+          tb.setAttribute('aria-selected', on ? 'true' : 'false');
+          tb.tabIndex = on ? 0 : -1;
+          setBarProgress(i, on && (calm.matches || manualPause) ? '1' : '0');
+        });
         slideTitle.textContent = t('s' + currentSlide + '_title');
         slideDesc.textContent = t('s' + currentSlide + '_desc');
       }
 
-      tabs.forEach((tb, i) => tb.addEventListener('click', () => updateSlideMeta(i)));
-      document.getElementById('slide-prev').addEventListener('click', () => updateSlideMeta((currentSlide + slides.length - 1) % slides.length));
-      document.getElementById('slide-next').addEventListener('click', () => updateSlideMeta((currentSlide + 1) % slides.length));
+      function tickShowcase(now) {
+        showcaseRaf = 0;
+        if (!showcaseSection || !showcaseSection.isConnected || calm.matches || manualPause || !showcaseVis) return;
+        const dur = currentSlide === 0 ? VIDEO_SLIDE_DUR : SLIDE_DUR;
+        if (!showcaseHold && !isUserWatchingVideo()) {
+          showcaseAcc += Math.min(64, Math.max(0, now - showcaseLast));
+        }
+        showcaseLast = now;
+        const p = Math.min(1, showcaseAcc / dur);
+        setBarProgress(currentSlide, p.toFixed(3));
+        if (p >= 1) {
+          updateSlideMeta((currentSlide + 1) % slides.length, true);
+        }
+        showcaseRaf = requestAnimationFrame(tickShowcase);
+      }
 
-      const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-      document.querySelectorAll('video[autoplay]').forEach((v) => {
-        const sync = () => {
-          if (calm.matches) { v.removeAttribute('autoplay'); v.pause(); v.load(); }
-          else { v.play().catch(() => {}); }
-        };
-        sync();
-        calm.addEventListener('change', sync);
+      function startShowcaseLoop() {
+        if (!showcaseRaf && !calm.matches && !manualPause && showcaseVis) {
+          showcaseLast = performance.now();
+          showcaseRaf = requestAnimationFrame(tickShowcase);
+        }
+      }
+
+      function stopShowcaseLoop() {
+        if (showcaseRaf) {
+          cancelAnimationFrame(showcaseRaf);
+          showcaseRaf = 0;
+        }
+      }
+
+      tabs.forEach((tb, i) => {
+        tb.addEventListener('click', () => {
+          updateSlideMeta(i, true);
+          startShowcaseLoop();
+        });
+        tb.addEventListener('keydown', (e) => {
+          let next = -1;
+          if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = (i + 1) % tabs.length;
+          else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = (i - 1 + tabs.length) % tabs.length;
+          else if (e.key === 'Home') next = 0;
+          else if (e.key === 'End') next = tabs.length - 1;
+          if (next >= 0) {
+            e.preventDefault();
+            updateSlideMeta(next, true);
+            tabs[next].focus();
+            startShowcaseLoop();
+          }
+        });
       });
 
-      /* ---------- 5. Download edition switcher, SHA-256 copy & live GitHub Release sync ---------- */
+      document.getElementById('slide-prev').addEventListener('click', () => {
+        updateSlideMeta((currentSlide + slides.length - 1) % slides.length, true);
+        startShowcaseLoop();
+      });
+      document.getElementById('slide-next').addEventListener('click', () => {
+        updateSlideMeta((currentSlide + 1) % slides.length, true);
+        startShowcaseLoop();
+      });
+
+      if (slideToggleBtn) {
+        slideToggleBtn.addEventListener('click', () => {
+          manualPause = !manualPause;
+          slideToggleBtn.setAttribute('aria-pressed', manualPause ? 'true' : 'false');
+          slideToggleBtn.textContent = t(manualPause ? 'slide_resume' : 'slide_pause');
+          if (manualPause) {
+            stopShowcaseLoop();
+            setBarProgress(currentSlide, '1');
+          } else {
+            showcaseAcc = 0;
+            setBarProgress(currentSlide, '0');
+            startShowcaseLoop();
+          }
+        });
+      }
+
+      if (showcaseStage) {
+        showcaseStage.addEventListener('pointerenter', () => { showcaseHold = true; });
+        showcaseStage.addEventListener('pointerleave', () => { showcaseHold = false; });
+      }
+      if (showcaseSection) {
+        showcaseSection.addEventListener('focusin', () => { showcaseHold = true; });
+        showcaseSection.addEventListener('focusout', () => { showcaseHold = false; });
+      }
+
+      const slide0Video = getSlideVideo(0);
+      if (slide0Video) {
+        slide0Video.addEventListener('pause', () => {
+          if (showcaseVis && currentSlide === 0 && !calm.matches) slide0UserPaused = true;
+        });
+        slide0Video.addEventListener('play', () => {
+          slide0UserPaused = false;
+        });
+      }
+
+      const syncReducedMotionVideos = () => {
+        document.querySelectorAll('video[autoplay]').forEach((v) => {
+          if (calm.matches) {
+            v.removeAttribute('autoplay');
+            v.pause();
+            v.load();
+          } else if (showcaseVis && currentSlide === 0 && !slide0UserPaused) {
+            v.play().catch(() => {});
+          }
+        });
+        if (calm.matches) {
+          stopShowcaseLoop();
+          setBarProgress(currentSlide, '1');
+        } else {
+          startShowcaseLoop();
+        }
+      };
+      syncReducedMotionVideos();
+      calm.addEventListener('change', syncReducedMotionVideos);
+
+      if (showcaseSection && 'IntersectionObserver' in window) {
+        const showcaseIo = new IntersectionObserver((entries) => {
+          showcaseVis = entries[0].isIntersecting;
+          if (!showcaseVis) {
+            stopShowcaseLoop();
+            slides.forEach((s) => {
+              const v = s.querySelector('video');
+              if (v && !v.paused) v.pause();
+            });
+          } else {
+            const v0 = getSlideVideo(0);
+            if (currentSlide === 0 && v0 && !calm.matches && !slide0UserPaused && !manualPause) {
+              v0.play().catch(() => {});
+            }
+            startShowcaseLoop();
+          }
+        }, { threshold: 0.15 });
+        showcaseIo.observe(showcaseSection);
+      }
+
+      updateSlideMeta(0, true);
+      startShowcaseLoop();
+
+      /* ---------- 5. Download edition switcher (#039), Copy-to-check (#008), Command tabs (#272) & GitHub Release sync ---------- */
       const LATEST_RELEASE_API = 'https://api.github.com/repos/toilanguyen2910/GVAKey/releases/latest';
       const RELEASE_CACHE_KEY = 'gvakey_latest_release_v1';
       const RELEASE_CACHE_TTL_MS = 10 * 60 * 1000;
@@ -2821,22 +4264,149 @@
       const edVtLink = document.getElementById('ed-vt-link');
       const edHashText = document.getElementById('ed-hash-text');
       const edCopyBtn = document.getElementById('ed-copy-btn');
+      const edHashBox = document.getElementById('ed-hash-box');
       const edPsCmd = document.getElementById('ed-ps-cmd');
 
-      function updateEditionView(key) {
+      async function copyText(val) {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(val);
+            return;
+          }
+        } catch {
+          // Fallback below.
+        }
+        const ta = document.createElement('textarea');
+        ta.value = val;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch { /* ignore */ }
+        ta.remove();
+      }
+
+      // Lucian #272 Command Tabs
+      let activeCmdTab = 0;
+      function getCmdText(idx) {
+        if (idx === 0) return 'Get-FileHash .\\' + EDITIONS[currentEdition].filename + ' -Algorithm SHA256';
+        if (idx === 1) return 'New-Item -ItemType File .\\portable.flag';
+        return 'dotnet publish src/GVAKey.App -c Release -r win-x64';
+      }
+
+      (() => {
+        const box = document.getElementById('cmd-tabs-box');
+        if (!box) return;
+        const pl = box.querySelector('.u272-pl');
+        const cmdTabs = [...box.querySelectorAll('[data-cmd-tab]')];
+        const cpBtn = document.getElementById('cmd-tab-copy');
+        const tt = cpBtn ? cpBtn.querySelector('.u272-tt') : null;
+        const COPY_SVG = '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="4.5" y="4.5" width="7.5" height="7.5" rx="1.7"/><path d="M2.5 9.5V3.2c0-.4.3-.7.7-.7h6.3"/></svg>';
+        const OK_SVG = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.5l2.6 2.6L11 4.5"/></svg>';
+        let swapTimer = 0;
+        let copyTimer = 0;
+
+        function moveUnderline() {
+          const b = cmdTabs[activeCmdTab];
+          if (!b || !pl) return;
+          pl.style.width = b.offsetWidth + 'px';
+          pl.style.transform = 'translateX(' + (b.offsetLeft - 8) + 'px)';
+        }
+        syncCmdPill = moveUnderline;
+
+        function selectCmdTab(idx, instant) {
+          activeCmdTab = Math.max(0, Math.min(cmdTabs.length - 1, idx));
+          cmdTabs.forEach((b, k) => {
+            const on = k === activeCmdTab;
+            b.setAttribute('aria-selected', on ? 'true' : 'false');
+            b.tabIndex = on ? 0 : -1;
+          });
+          moveUnderline();
+          const nextText = getCmdText(activeCmdTab);
+          clearTimeout(swapTimer);
+          if (instant || calm.matches) {
+            edPsCmd.classList.remove('is-out', 'is-in');
+            edPsCmd.textContent = nextText;
+          } else {
+            edPsCmd.classList.remove('is-in');
+            edPsCmd.classList.add('is-out');
+            swapTimer = setTimeout(() => {
+              edPsCmd.textContent = nextText;
+              edPsCmd.classList.remove('is-out');
+              void edPsCmd.offsetWidth;
+              edPsCmd.classList.add('is-in');
+            }, 150);
+          }
+          try { localStorage.setItem('gvakey-cmd-tab', String(activeCmdTab)); } catch { /* ignore */ }
+        }
+
+        cmdTabs.forEach((b, idx) => {
+          b.addEventListener('click', () => selectCmdTab(idx, false));
+          b.addEventListener('keydown', (e) => {
+            let next = -1;
+            if (e.key === 'ArrowRight') next = (idx + 1) % cmdTabs.length;
+            else if (e.key === 'ArrowLeft') next = (idx - 1 + cmdTabs.length) % cmdTabs.length;
+            else if (e.key === 'Home') next = 0;
+            else if (e.key === 'End') next = cmdTabs.length - 1;
+            if (next >= 0) {
+              e.preventDefault();
+              selectCmdTab(next, false);
+              cmdTabs[next].focus();
+            }
+          });
+        });
+
+        if (cpBtn) {
+          cpBtn.addEventListener('click', async () => {
+            await copyText(getCmdText(activeCmdTab));
+            cpBtn.classList.add('is-ok');
+            const curSvg = cpBtn.querySelector('svg');
+            if (curSvg) curSvg.outerHTML = OK_SVG;
+            if (tt) tt.textContent = t('copied');
+            clearTimeout(copyTimer);
+            copyTimer = setTimeout(() => {
+              cpBtn.classList.remove('is-ok');
+              const okSvg = cpBtn.querySelector('svg');
+              if (okSvg) okSvg.outerHTML = COPY_SVG;
+              if (tt) tt.textContent = '';
+            }, 1600);
+          });
+        }
+
+        let saved = 0;
+        try { saved = Number(localStorage.getItem('gvakey-cmd-tab')) || 0; } catch { /* ignore */ }
+        selectCmdTab(Math.max(0, Math.min(cmdTabs.length - 1, saved)), true);
+        requestAnimationFrame(moveUnderline);
+      })();
+
+      let editionPillCtrl = null;
+
+      function updateEditionView(key, animate) {
         currentEdition = key;
         const ed = EDITIONS[key];
-        document.querySelectorAll('[data-edition]').forEach((b) => {
-          b.setAttribute('aria-pressed', b.dataset.edition === key ? 'true' : 'false');
-        });
+        if (editionPillCtrl) {
+          editionPillCtrl.syncToPredicate((b) => b.dataset.edition === key, animate !== false);
+        } else {
+          document.querySelectorAll('[data-edition]').forEach((b) => {
+            const on = b.dataset.edition === key;
+            b.setAttribute('aria-selected', on ? 'true' : 'false');
+            b.tabIndex = on ? 0 : -1;
+          });
+        }
         edFilename.textContent = ed.filename;
         edDesc.textContent = t(ed.descKey);
         edDownloadLink.href = ed.url;
         edVtLink.href = ed.vt;
         edHashText.textContent = ed.hash;
         edCopyBtn.dataset.copy = ed.hash;
-        edPsCmd.textContent = 'Get-FileHash .\\' + ed.filename + ' -Algorithm SHA256';
+        if (activeCmdTab === 0 && edPsCmd) {
+          edPsCmd.textContent = getCmdText(0);
+        }
       }
+
+      editionPillCtrl = initSlidingPill(document.getElementById('edition-tablist'), (btn) => {
+        updateEditionView(btn.dataset.edition, true);
+      });
 
       function formatSizeMb(bytes, decimals) {
         if (!Number.isFinite(bytes) || bytes <= 0) return null;
@@ -3002,38 +4572,40 @@
             // Ignore quota / privacy mode errors.
           }
         } catch {
-          // Offline, aborted, or rate-limited — keep the baked-in static release fallback.
+          // Offline, aborted, or rate-limited; keep the baked-in static release fallback.
         } finally {
           if (timer) clearTimeout(timer);
         }
       }
 
-      document.querySelectorAll('[data-edition]').forEach((btn) => {
-        btn.addEventListener('click', () => updateEditionView(btn.dataset.edition));
-      });
-
       hydrateLatestRelease();
 
+      // Lucian #008 Copy-to-check handler
       document.querySelectorAll('[data-copy]').forEach((btn) => {
         btn.addEventListener('click', async () => {
           const val = btn.dataset.copy;
-          const prevLabel = btn.textContent;
-          try {
-            await navigator.clipboard.writeText(val);
-          } catch {
-            const ta = document.createElement('textarea');
-            ta.value = val;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            ta.remove();
-          }
-          btn.textContent = t('copied');
-          setTimeout(() => { btn.textContent = prevLabel; }, 1600);
+          await copyText(val);
+          const tip = btn.querySelector('.u008-tip');
+          clearTimeout(btn._copyTimer);
+          btn.classList.remove('is-copied');
+          if (btn.id === 'ed-copy-btn' && edHashBox) edHashBox.classList.remove('is-copied');
+          void btn.offsetWidth;
+          btn.classList.add('is-copied');
+          if (btn.id === 'ed-copy-btn' && edHashBox) edHashBox.classList.add('is-copied');
+          if (tip) tip.textContent = t('copied');
+          btn._copyTimer = setTimeout(() => {
+            btn.classList.remove('is-copied');
+            if (btn.id === 'ed-copy-btn' && edHashBox) edHashBox.classList.remove('is-copied');
+            if (tip) tip.textContent = '';
+          }, 1800);
         });
       });
+
+      window.addEventListener('resize', () => syncAllPills(false));
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => syncAllPills(false));
+      }
+      requestAnimationFrame(() => syncAllPills(false));
 
       /* ---------- 6. Scroll reveal observer (never leaves content stuck hidden) ---------- */
       const revealEls = [...document.querySelectorAll('[data-reveal]')];
