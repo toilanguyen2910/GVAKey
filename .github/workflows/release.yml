@@ -62,7 +62,7 @@ jobs:
         run: dotnet build GVAKey.sln -c Release --no-restore --nologo
 
       - name: Run unit tests
-        run: dotnet test tests/GVAKey.Core.Tests/GVAKey.Core.Tests.csproj -c Release --no-build --nologo --verbosity minimal
+        run: dotnet test GVAKey.sln -c Release --no-build --nologo --verbosity minimal
 
       - name: Publish portable single-file (.NET 10 required)
         shell: pwsh
