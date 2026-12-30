@@ -4,7 +4,7 @@
 **Target Platform:** Windows 10 / 11 (x64)  
 **Workspace Path:** `d:\THU LAT VAT VOI KN\GVAKey\`  
 **GitHub Target (after local verification & confirmation):** `toilanguyen2910/GVAKey` (MIT License)  
-**Status:** Updated to match the as-built v1.3.1 code (live Auto/EN/VI bilingual WPF interface, EVKey/UniKey & Windows German/Vietnamese layout conflict banner, local keystroke-free crash diagnostics, HTTPS-only & stall-timeout SHA-256 self-updater, timed hook-thread invoke, plural & dative-plural German dictionary lookup, clipboard backup, curated English restore list, macro-pack import, CI/Release workflows).
+**Status:** Updated to match the as-built v1.3.3 code (live Auto/EN/VI bilingual WPF interface, EVKey/UniKey & Windows German/Vietnamese layout conflict banner, local keystroke-free crash diagnostics, HTTPS-only & stall-timeout SHA-256 self-updater, timed hook-thread invoke, plural & dative-plural German dictionary lookup, privacy-aware full-format clipboard backup, Medium-IL single-instance sync, curated English restore list, macro-pack import, 2,129 automated tests, CI/Release workflows).
 
 ---
 

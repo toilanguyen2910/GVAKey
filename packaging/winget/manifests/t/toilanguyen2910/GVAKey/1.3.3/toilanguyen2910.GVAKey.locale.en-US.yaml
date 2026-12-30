@@ -1,0 +1,34 @@
+# Created with GVAKey release packaging
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+
+PackageIdentifier: toilanguyen2910.GVAKey
+PackageVersion: 1.3.3
+PackageLocale: en-US
+Publisher: toilanguyen2910
+PublisherUrl: https://github.com/toilanguyen2910
+PublisherSupportUrl: https://github.com/toilanguyen2910/GVAKey/issues
+Author: toilanguyen2910
+PackageName: GVAKey
+PackageUrl: https://github.com/toilanguyen2910/GVAKey
+License: MIT
+LicenseUrl: https://github.com/toilanguyen2910/GVAKey/blob/main/LICENSE
+Copyright: Copyright (c) 2026 toilanguyen2910
+ShortDescription: Lightweight native Windows 3-in-1 keyboard utility (German, Vietnamese, English) on US QWERTY.
+Description: |-
+  GVAKey combines German (Smart Telex-DE, US-Safe German Keymap, Viet-Telex DE, global Right Alt chords), Vietnamese (Telex and VNI with live mid-word English auto-restore), and English typing inside a single native Windows keyboard hook. Includes an offline 968-noun der/die/das dictionary with plural and dative-plural lookup plus Windows TTS pronunciation, editable German macros with JSON pack import, a non-activating floating character bar (including §), a bilingual English/Vietnamese interface that auto-detects the Windows display language and switches live, customizable Braun-inspired wallpapers, EVKey/UniKey and Windows keyboard layout conflict detection, local crash diagnostics, and a built-in SHA-256-verified GitHub Releases updater.
+Moniker: gvakey
+Tags:
+- german
+- vietnamese
+- keyboard
+- input-method
+- umlaut
+- telex
+- unikey
+- windows
+- utility
+ReleaseNotes: |-
+  v1.3.3 release (2,129 automated tests across Core + App): resolves all 11 Wave 1 high-severity bugs — respects clipboard privacy flags and preserves all custom formats/DropEffect during Quick Lookup, adds Medium-IL SDDL DACL/SACL for seamless elevated/standard single-instance handoff, enforces !ShiftDown and AltGr+Z exclusion on global hotkeys with SendCtrlC modifier restoration and UIPI fast-fail, adds numpad operator and VK_OEM_102 routing with word-buffer resets on unmapped keys, hardens clipboard sentinel ownership and timeouts for Electron apps, fixes standalone đ/Đ, Vietnamese remaining-diacritic repeat-key undo, uu+w/7 -> ưu, Backspace raw-log/lock tracking, and German Einflüsse umlaut handling.
+ReleaseNotesUrl: https://github.com/toilanguyen2910/GVAKey/releases/tag/v1.3.3
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0
