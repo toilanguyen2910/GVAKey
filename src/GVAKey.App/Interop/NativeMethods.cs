@@ -62,6 +62,13 @@ internal static class NativeMethods
     internal const uint KEYEVENTF_KEYUP = 0x0002;
     internal const uint KEYEVENTF_UNICODE = 0x0004;
 
+    internal const uint SDDL_REVISION_1 = 1;
+    internal const uint SE_KERNEL_OBJECT = 6;
+    internal const uint DACL_SECURITY_INFORMATION = 0x00000004;
+    internal const uint LABEL_SECURITY_INFORMATION = 0x00000010;
+    internal const int ERROR_ACCESS_DENIED = 5;
+    internal const int ERROR_ALREADY_EXISTS = 183;
+
     internal const int GWL_EXSTYLE = -20;
     internal const int WS_EX_TOOLWINDOW = 0x00000080;
     internal const int WS_EX_NOACTIVATE = 0x08000000;
@@ -128,6 +135,15 @@ internal static class NativeMethods
     }
 
     [StructLayout(LayoutKind.Sequential)]
+    internal struct SECURITY_ATTRIBUTES
+    {
+        public int nLength;
+        public nint lpSecurityDescriptor;
+        [MarshalAs(UnmanagedType.Bool)]
+        public bool bInheritHandle;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
     internal struct HARDWAREINPUT
     {
         public uint uMsg;
@@ -171,6 +187,50 @@ internal static class NativeMethods
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static extern bool CloseHandle(nint hObject);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    internal static extern nint LocalFree(nint hMem);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true, ExactSpelling = true)]
+    internal static extern nint CreateMutexW(
+        ref SECURITY_ATTRIBUTES lpMutexAttributes,
+        [MarshalAs(UnmanagedType.Bool)] bool bInitialOwner,
+        string? lpName);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true, ExactSpelling = true)]
+    internal static extern nint CreateEventW(
+        ref SECURITY_ATTRIBUTES lpEventAttributes,
+        [MarshalAs(UnmanagedType.Bool)] bool bManualReset,
+        [MarshalAs(UnmanagedType.Bool)] bool bInitialState,
+        string? lpName);
+
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true, ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool ConvertStringSecurityDescriptorToSecurityDescriptorW(
+        string stringSecurityDescriptor,
+        uint stringSDRevision,
+        out nint securityDescriptor,
+        out uint securityDescriptorSize);
+
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true, ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool ConvertSecurityDescriptorToStringSecurityDescriptorW(
+        nint securityDescriptor,
+        uint requestedStringSDRevision,
+        uint securityInformation,
+        out nint stringSecurityDescriptor,
+        out uint stringSecurityDescriptorLen);
+
+    [DllImport("advapi32.dll", ExactSpelling = true)]
+    internal static extern uint GetSecurityInfo(
+        SafeHandle handle,
+        uint objectType,
+        uint securityInfo,
+        out nint ppsidOwner,
+        out nint ppsidGroup,
+        out nint ppDacl,
+        out nint ppSacl,
+        out nint ppSecurityDescriptor);
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
@@ -279,6 +339,12 @@ internal static class NativeMethods
         return vkCode switch
         {
             0x20 => ' ',
+            0x6A => '*',
+            0x6B => '+',
+            0x6C => ',',
+            0x6D => '-',
+            0x6E => '.',
+            0x6F => '/',
             0xBA => shift ? ':' : ';',
             0xBB => shift ? '+' : '=',
             0xBC => shift ? '<' : ',',
@@ -290,6 +356,7 @@ internal static class NativeMethods
             0xDC => shift ? '|' : '\\',
             0xDD => shift ? '}' : ']',
             0xDE => shift ? '"' : '\'',
+            0xE2 => shift ? '|' : '\\',
             _ => null
         };
     }
@@ -398,17 +465,53 @@ internal static class NativeMethods
         SendInput(2, inputs, Marshal.SizeOf<INPUT>());
     }
 
-    internal static void SendCtrlC()
+    internal static bool SendCtrlC() =>
+        SendCtrlC(
+            static vk => (GetAsyncKeyState(vk) & 0x8000) != 0,
+            static inputs => SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<INPUT>()));
+
+    internal static bool SendCtrlC(Func<int, bool> isKeyDown, Func<INPUT[], uint> sendInput)
     {
-        // Hold Ctrl before releasing physically-held Alt (from Ctrl+Alt+D) so target apps
-        // never activate menu bars and always receive Ctrl+C instead of Ctrl+Alt+C.
-        var inputs = new INPUT[6];
-        inputs[0] = new INPUT { type = INPUT_KEYBOARD, U = new InputUnion { ki = new KEYBDINPUT { wVk = VK_LCONTROL } } };
-        inputs[1] = new INPUT { type = INPUT_KEYBOARD, U = new InputUnion { ki = new KEYBDINPUT { wVk = VK_LMENU, dwFlags = KEYEVENTF_KEYUP } } };
-        inputs[2] = new INPUT { type = INPUT_KEYBOARD, U = new InputUnion { ki = new KEYBDINPUT { wVk = VK_RMENU, dwFlags = KEYEVENTF_KEYUP | KEYEVENTF_EXTENDEDKEY } } };
-        inputs[3] = new INPUT { type = INPUT_KEYBOARD, U = new InputUnion { ki = new KEYBDINPUT { wVk = 'C' } } };
-        inputs[4] = new INPUT { type = INPUT_KEYBOARD, U = new InputUnion { ki = new KEYBDINPUT { wVk = 'C', dwFlags = KEYEVENTF_KEYUP } } };
-        inputs[5] = new INPUT { type = INPUT_KEYBOARD, U = new InputUnion { ki = new KEYBDINPUT { wVk = VK_LCONTROL, dwFlags = KEYEVENTF_KEYUP } } };
-        SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<INPUT>());
+        // Hold Ctrl before releasing physically-held modifiers (from Ctrl+Alt+D) so target apps
+        // never activate menu bars and always receive Ctrl+C; then restore physically-held modifiers.
+        bool lCtrl = isKeyDown(VK_LCONTROL);
+        bool rCtrl = isKeyDown(VK_RCONTROL);
+        bool lAlt = isKeyDown(VK_LMENU);
+        bool rAlt = isKeyDown(VK_RMENU);
+        bool lShift = isKeyDown(VK_LSHIFT);
+        bool rShift = isKeyDown(VK_RSHIFT);
+
+        var inputs = new List<INPUT>(12);
+        bool pressedSyntheticCtrl = !lCtrl && !rCtrl;
+        if (pressedSyntheticCtrl)
+            inputs.Add(new INPUT { type = INPUT_KEYBOARD, U = new InputUnion { ki = new KEYBDINPUT { wVk = VK_LCONTROL } } });
+
+        if (lAlt)
+            inputs.Add(new INPUT { type = INPUT_KEYBOARD, U = new InputUnion { ki = new KEYBDINPUT { wVk = VK_LMENU, dwFlags = KEYEVENTF_KEYUP } } });
+        if (rAlt)
+            inputs.Add(new INPUT { type = INPUT_KEYBOARD, U = new InputUnion { ki = new KEYBDINPUT { wVk = VK_RMENU, dwFlags = KEYEVENTF_KEYUP | KEYEVENTF_EXTENDEDKEY } } });
+        if (lShift)
+            inputs.Add(new INPUT { type = INPUT_KEYBOARD, U = new InputUnion { ki = new KEYBDINPUT { wVk = VK_LSHIFT, dwFlags = KEYEVENTF_KEYUP } } });
+        if (rShift)
+            inputs.Add(new INPUT { type = INPUT_KEYBOARD, U = new InputUnion { ki = new KEYBDINPUT { wVk = VK_RSHIFT, dwFlags = KEYEVENTF_KEYUP } } });
+
+        inputs.Add(new INPUT { type = INPUT_KEYBOARD, U = new InputUnion { ki = new KEYBDINPUT { wVk = 'C' } } });
+        inputs.Add(new INPUT { type = INPUT_KEYBOARD, U = new InputUnion { ki = new KEYBDINPUT { wVk = 'C', dwFlags = KEYEVENTF_KEYUP } } });
+
+        if (lAlt)
+            inputs.Add(new INPUT { type = INPUT_KEYBOARD, U = new InputUnion { ki = new KEYBDINPUT { wVk = VK_LMENU } } });
+        if (rAlt)
+            inputs.Add(new INPUT { type = INPUT_KEYBOARD, U = new InputUnion { ki = new KEYBDINPUT { wVk = VK_RMENU, dwFlags = KEYEVENTF_EXTENDEDKEY } } });
+        if (lShift)
+            inputs.Add(new INPUT { type = INPUT_KEYBOARD, U = new InputUnion { ki = new KEYBDINPUT { wVk = VK_LSHIFT } } });
+        if (rShift)
+            inputs.Add(new INPUT { type = INPUT_KEYBOARD, U = new InputUnion { ki = new KEYBDINPUT { wVk = VK_RSHIFT } } });
+
+        if (pressedSyntheticCtrl)
+            inputs.Add(new INPUT { type = INPUT_KEYBOARD, U = new InputUnion { ki = new KEYBDINPUT { wVk = VK_LCONTROL, dwFlags = KEYEVENTF_KEYUP } } });
+
+        INPUT[] array = inputs.ToArray();
+        uint sent = sendInput(array);
+        return sent == (uint)array.Length;
     }
 }

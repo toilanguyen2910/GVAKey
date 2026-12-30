@@ -25,8 +25,15 @@ public sealed class VietnameseEngine
         DotBelow = 5
     }
 
+    private enum RawKeystrokeKind
+    {
+        Literal = 0,
+        Modifier = 1,
+        Tone = 2
+    }
+
     private readonly record struct RhymeRule(bool AllowOpen, string[] AllowedCodas);
-    private readonly record struct RawKeystroke(int OwnerCharIndex, char Key);
+    private readonly record struct RawKeystroke(int OwnerCharIndex, char Key, RawKeystrokeKind Kind);
 
     private sealed class SyllableChar
     {
@@ -157,6 +164,7 @@ public sealed class VietnameseEngine
     private string _displayedWord = string.Empty;
     private bool _lockedRaw;
     private bool _explicitUndo;
+    private bool _justRemovedTone;
     private bool _lastModernTone = true;
 
     public string RawWord => _rawWord;
@@ -170,6 +178,7 @@ public sealed class VietnameseEngine
         _displayedWord = string.Empty;
         _lockedRaw = false;
         _explicitUndo = false;
+        _justRemovedTone = false;
     }
 
     public bool IsRemappedKey(char ch, GvaSettings settings) =>
@@ -202,11 +211,14 @@ public sealed class VietnameseEngine
             _displayedWord = string.Empty;
             _lockedRaw = false;
             _explicitUndo = false;
+            _justRemovedTone = false;
             return KeyStrokeResult.PassThrough;
         }
 
+        _lockedRaw = false;
         _explicitUndo = false;
-        if (!_lockedRaw && HasAnyTone())
+        _justRemovedTone = false;
+        if (HasAnyTone())
             ReapplyTonePosition(modernTone);
 
         RebuildRawWord();
@@ -233,6 +245,7 @@ public sealed class VietnameseEngine
         if (_lockedRaw)
         {
             _explicitUndo = false;
+            _justRemovedTone = false;
             AppendLiteral(ch);
             RebuildRawWord();
             return BuildDiffOrPass(before);
@@ -245,6 +258,7 @@ public sealed class VietnameseEngine
         if (!transformed)
         {
             _explicitUndo = false;
+            _justRemovedTone = false;
             AppendLiteral(ch);
             TryAutoCompoundUoAfterAppend(ch, settings.ModernTonePlacement);
             if (HasAnyTone())
@@ -300,6 +314,7 @@ public sealed class VietnameseEngine
 
     private KeyStrokeResult ProcessBracketShortcut(char ch, string before, bool modernTone)
     {
+        _justRemovedTone = false;
         if (_chars.Count > 0 &&
             _chars[^1].CreatedByBracket &&
             _chars[^1].SourceBracket == ch)
@@ -310,10 +325,10 @@ public sealed class VietnameseEngine
                 BaseChar = ch,
                 IsUpper = false
             };
-            _rawLog.Add(new RawKeystroke(idx, ch));
+            _rawLog.Add(new RawKeystroke(idx, ch, RawKeystrokeKind.Literal));
             _lockedRaw = true;
+            _explicitUndo = true;
             RebuildRawWord();
-            _explicitUndo = IsExactImmediateUndo();
             return BuildDiff(before);
         }
 
@@ -335,7 +350,7 @@ public sealed class VietnameseEngine
             CreatedByBracket = true,
             SourceBracket = ch
         });
-        _rawLog.Add(new RawKeystroke(newIdx, ch));
+        _rawLog.Add(new RawKeystroke(newIdx, ch, RawKeystrokeKind.Literal));
         ReapplyTonePosition(modernTone);
         RebuildRawWord();
         return BuildDiff(before);
@@ -359,10 +374,11 @@ public sealed class VietnameseEngine
                 BaseChar = 'w',
                 IsUpper = wasUpper
             };
-            _rawLog.Add(new RawKeystroke(idx, ch));
+            _rawLog.Add(new RawKeystroke(idx, ch, RawKeystrokeKind.Literal));
             _lockedRaw = true;
+            _explicitUndo = true;
+            _justRemovedTone = false;
             RebuildRawWord();
-            _explicitUndo = IsExactImmediateUndo();
             return true;
         }
 
@@ -399,14 +415,17 @@ public sealed class VietnameseEngine
                 {
                     target.Modifier = CharModifier.None;
                     AppendLiteral(ch);
+                    MoveRawLogEntriesInPlace(vIdx, RawKeystrokeKind.Modifier, _chars.Count - 1);
                     _lockedRaw = true;
+                    _explicitUndo = true;
+                    _justRemovedTone = false;
                     RebuildRawWord();
-                    _explicitUndo = IsExactImmediateUndo();
                     return true;
                 }
 
                 target.Modifier = CharModifier.Circumflex;
-                _rawLog.Add(new RawKeystroke(vIdx, ch));
+                _rawLog.Add(new RawKeystroke(vIdx, ch, RawKeystrokeKind.Modifier));
+                _justRemovedTone = false;
                 ReapplyTonePosition(settings.ModernTonePlacement);
                 return true;
             }
@@ -447,14 +466,17 @@ public sealed class VietnameseEngine
                 {
                     target.Modifier = CharModifier.None;
                     AppendLiteral(ch);
+                    MoveRawLogEntriesInPlace(idx, RawKeystrokeKind.Modifier, _chars.Count - 1);
                     _lockedRaw = true;
+                    _explicitUndo = true;
+                    _justRemovedTone = false;
                     RebuildRawWord();
-                    _explicitUndo = IsExactImmediateUndo();
                     return true;
                 }
 
                 target.Modifier = CharModifier.Circumflex;
-                _rawLog.Add(new RawKeystroke(idx, ch));
+                _rawLog.Add(new RawKeystroke(idx, ch, RawKeystrokeKind.Modifier));
+                _justRemovedTone = false;
                 ReapplyTonePosition(settings.ModernTonePlacement);
                 return true;
             }
@@ -475,14 +497,17 @@ public sealed class VietnameseEngine
                 {
                     target.Modifier = CharModifier.None;
                     AppendLiteral(ch);
+                    MoveRawLogEntriesInPlace(idx, RawKeystrokeKind.Modifier, _chars.Count - 1);
                     _lockedRaw = true;
+                    _explicitUndo = true;
+                    _justRemovedTone = false;
                     RebuildRawWord();
-                    _explicitUndo = IsExactImmediateUndo();
                     return true;
                 }
 
                 target.Modifier = CharModifier.Breve;
-                _rawLog.Add(new RawKeystroke(idx, ch));
+                _rawLog.Add(new RawKeystroke(idx, ch, RawKeystrokeKind.Modifier));
+                _justRemovedTone = false;
                 ReapplyTonePosition(settings.ModernTonePlacement);
                 return true;
             }
@@ -505,14 +530,17 @@ public sealed class VietnameseEngine
         {
             target.Modifier = CharModifier.None;
             AppendLiteral(literalKey);
+            MoveRawLogEntriesInPlace(0, RawKeystrokeKind.Modifier, _chars.Count - 1);
             _lockedRaw = true;
+            _explicitUndo = true;
+            _justRemovedTone = false;
             RebuildRawWord();
-            _explicitUndo = IsExactImmediateUndo();
             return true;
         }
 
         target.Modifier = CharModifier.Stroke;
-        _rawLog.Add(new RawKeystroke(0, literalKey));
+        _rawLog.Add(new RawKeystroke(0, literalKey, RawKeystrokeKind.Modifier));
+        _justRemovedTone = false;
         return true;
     }
 
@@ -530,14 +558,17 @@ public sealed class VietnameseEngine
             {
                 uChar.Modifier = CharModifier.None;
                 AppendLiteral(literalKey);
+                MoveRawLogEntriesInPlace(uaIndex, RawKeystrokeKind.Modifier, _chars.Count - 1);
                 _lockedRaw = true;
+                _explicitUndo = true;
+                _justRemovedTone = false;
                 RebuildRawWord();
-                _explicitUndo = IsExactImmediateUndo();
                 return true;
             }
 
             uChar.Modifier = CharModifier.Horn;
-            _rawLog.Add(new RawKeystroke(uaIndex, literalKey));
+            _rawLog.Add(new RawKeystroke(uaIndex, literalKey, RawKeystrokeKind.Modifier));
+            _justRemovedTone = false;
             ReapplyTonePosition(modernTone);
             return true;
         }
@@ -550,14 +581,17 @@ public sealed class VietnameseEngine
             {
                 aChar.Modifier = CharModifier.None;
                 AppendLiteral(literalKey);
+                MoveRawLogEntriesInPlace(oaIndex + 1, RawKeystrokeKind.Modifier, _chars.Count - 1);
                 _lockedRaw = true;
+                _explicitUndo = true;
+                _justRemovedTone = false;
                 RebuildRawWord();
-                _explicitUndo = IsExactImmediateUndo();
                 return true;
             }
 
             aChar.Modifier = CharModifier.Breve;
-            _rawLog.Add(new RawKeystroke(oaIndex + 1, literalKey));
+            _rawLog.Add(new RawKeystroke(oaIndex + 1, literalKey, RawKeystrokeKind.Modifier));
+            _justRemovedTone = false;
             ReapplyTonePosition(modernTone);
             return true;
         }
@@ -576,7 +610,8 @@ public sealed class VietnameseEngine
                 Modifier = CharModifier.Horn,
                 CreatedByStandaloneW = true
             });
-            _rawLog.Add(new RawKeystroke(newIdx, literalKey));
+            _rawLog.Add(new RawKeystroke(newIdx, literalKey, RawKeystrokeKind.Literal));
+            _justRemovedTone = false;
             ReapplyTonePosition(modernTone);
             return true;
         }
@@ -599,9 +634,13 @@ public sealed class VietnameseEngine
             uChar.Modifier = CharModifier.None;
             oChar.Modifier = CharModifier.None;
             AppendLiteral(literalKey);
+            int undoIdx = _chars.Count - 1;
+            MoveRawLogEntriesInPlace(uoIndex, RawKeystrokeKind.Modifier, undoIdx);
+            MoveRawLogEntriesInPlace(uoIndex + 1, RawKeystrokeKind.Modifier, undoIdx);
             _lockedRaw = true;
+            _explicitUndo = true;
+            _justRemovedTone = false;
             RebuildRawWord();
-            _explicitUndo = IsExactImmediateUndo();
             return true;
         }
 
@@ -609,16 +648,19 @@ public sealed class VietnameseEngine
         {
             oChar.Modifier = CharModifier.None;
             AppendLiteral(literalKey);
+            MoveRawLogEntriesInPlace(uoIndex + 1, RawKeystrokeKind.Modifier, _chars.Count - 1);
             _lockedRaw = true;
+            _explicitUndo = true;
+            _justRemovedTone = false;
             RebuildRawWord();
-            _explicitUndo = IsExactImmediateUndo();
             return true;
         }
 
         if (uChar.Modifier == CharModifier.Horn && oChar.Modifier == CharModifier.None)
         {
             oChar.Modifier = CharModifier.Horn;
-            _rawLog.Add(new RawKeystroke(uoIndex + 1, literalKey));
+            _rawLog.Add(new RawKeystroke(uoIndex + 1, literalKey, RawKeystrokeKind.Modifier));
+            _justRemovedTone = false;
             ReapplyTonePosition(modernTone);
             return true;
         }
@@ -634,7 +676,8 @@ public sealed class VietnameseEngine
             oChar.Modifier = CharModifier.Horn;
         }
 
-        _rawLog.Add(new RawKeystroke(uoIndex + 1, literalKey));
+        _rawLog.Add(new RawKeystroke(hasTrailing ? uoIndex : uoIndex + 1, literalKey, RawKeystrokeKind.Modifier));
+        _justRemovedTone = false;
         ReapplyTonePosition(modernTone);
         return true;
     }
@@ -653,19 +696,33 @@ public sealed class VietnameseEngine
             if (!matches)
                 continue;
 
+            int targetIdx = i;
+            if (c.BaseChar == 'u' &&
+                i > 0 &&
+                _chars[i - 1].BaseChar == 'u' &&
+                !(i - 1 > 0 && _chars[i - 2].BaseChar == 'q') &&
+                c.Modifier == CharModifier.None)
+            {
+                targetIdx = i - 1;
+                c = _chars[targetIdx];
+            }
+
             CharModifier desired = c.BaseChar == 'a' ? CharModifier.Breve : CharModifier.Horn;
             if (c.Modifier == desired)
             {
                 c.Modifier = CharModifier.None;
                 AppendLiteral(literalKey);
+                MoveRawLogEntriesInPlace(targetIdx, RawKeystrokeKind.Modifier, _chars.Count - 1);
                 _lockedRaw = true;
+                _explicitUndo = true;
+                _justRemovedTone = false;
                 RebuildRawWord();
-                _explicitUndo = IsExactImmediateUndo();
                 return true;
             }
 
             c.Modifier = desired;
-            _rawLog.Add(new RawKeystroke(i, literalKey));
+            _rawLog.Add(new RawKeystroke(targetIdx, literalKey, RawKeystrokeKind.Modifier));
+            _justRemovedTone = false;
             ReapplyTonePosition(modernTone);
             return true;
         }
@@ -691,6 +748,12 @@ public sealed class VietnameseEngine
         if (uChar.Modifier == CharModifier.None && oChar.Modifier == CharModifier.Horn)
         {
             uChar.Modifier = CharModifier.Horn;
+            bool uHasModifier = _rawLog.Any(e =>
+                e.OwnerCharIndex == uoIndex &&
+                e.Kind == RawKeystrokeKind.Modifier &&
+                (char.ToLowerInvariant(e.Key) == 'w' || e.Key == '7'));
+            if (!uHasModifier)
+                MoveRawLogEntriesInPlace(uoIndex + 1, RawKeystrokeKind.Modifier, uoIndex);
             ReapplyTonePosition(modernTone);
             return;
         }
@@ -711,10 +774,23 @@ public sealed class VietnameseEngine
         if (newTone == ToneMark.Remove)
         {
             if (existingTone == ToneMark.None)
-                return false;
+            {
+                if (!_justRemovedTone)
+                    return false;
+
+                AppendLiteral(literalKey);
+                MoveAllToneLogEntriesInPlace(_chars.Count - 1);
+                _lockedRaw = true;
+                _explicitUndo = true;
+                _justRemovedTone = false;
+                RebuildRawWord();
+                return true;
+            }
+
             int toneIndex = FindCurrentToneIndex();
             ClearAllTones();
-            _rawLog.Add(new RawKeystroke(toneIndex >= 0 ? toneIndex : _chars.Count - 1, literalKey));
+            _rawLog.Add(new RawKeystroke(toneIndex >= 0 ? toneIndex : _chars.Count - 1, literalKey, RawKeystrokeKind.Tone));
+            _justRemovedTone = true;
             return true;
         }
 
@@ -722,19 +798,29 @@ public sealed class VietnameseEngine
         {
             ClearAllTones();
             AppendLiteral(literalKey);
+            MoveAllToneLogEntriesInPlace(_chars.Count - 1);
             _lockedRaw = true;
+            _explicitUndo = true;
+            _justRemovedTone = false;
             RebuildRawWord();
-            _explicitUndo = IsExactImmediateUndo();
             return true;
         }
 
+        int oldIdx = FindCurrentToneIndex();
         ClearAllTones();
         int targetIndex = FindToneTargetIndex(modernTone);
         if (targetIndex < 0)
+        {
+            _justRemovedTone = false;
             return false;
+        }
+
+        if (oldIdx >= 0 && oldIdx != targetIndex)
+            MoveRawLogEntriesInPlace(oldIdx, RawKeystrokeKind.Tone, targetIndex);
 
         _chars[targetIndex].Tone = newTone;
-        _rawLog.Add(new RawKeystroke(targetIndex, literalKey));
+        _rawLog.Add(new RawKeystroke(targetIndex, literalKey, RawKeystrokeKind.Tone));
+        _justRemovedTone = false;
         return true;
     }
 
@@ -744,10 +830,15 @@ public sealed class VietnameseEngine
         if (tone == ToneMark.None)
             return;
 
+        int oldIdx = FindCurrentToneIndex();
         ClearAllTones();
         int idx = FindToneTargetIndex(modernTone);
         if (idx >= 0)
+        {
             _chars[idx].Tone = tone;
+            if (oldIdx >= 0 && idx != oldIdx)
+                MoveRawLogEntriesInPlace(oldIdx, RawKeystrokeKind.Tone, idx);
+        }
     }
 
     private int FindToneTargetIndex(bool modernTone)
@@ -814,6 +905,9 @@ public sealed class VietnameseEngine
 
         if (_chars.Any(c => c.BaseChar is 'f' or 'j' or 'w' or 'z' || !char.IsLetter(c.BaseChar)))
             return false;
+
+        if (_chars.Count == 1 && _chars[0].BaseChar == 'd' && _chars[0].Modifier == CharModifier.Stroke)
+            return true;
 
         if (!TryLocateVowelSpan(out int firstVowel, out int lastVowel))
             return false;
@@ -1030,16 +1124,6 @@ public sealed class VietnameseEngine
         return sb.ToString();
     }
 
-    private bool IsExactImmediateUndo()
-    {
-        if (_rawWord.Length < 2)
-            return false;
-
-        string displayed = Render(_chars);
-        return char.ToLowerInvariant(_rawWord[^1]) == char.ToLowerInvariant(_rawWord[^2]) &&
-               string.Equals(displayed, _rawWord[..^1], StringComparison.Ordinal);
-    }
-
     private bool IsExactGiOnset() =>
         _chars.Count == 2 && _chars[0].BaseChar == 'g' && _chars[1].BaseChar == 'i';
 
@@ -1061,7 +1145,25 @@ public sealed class VietnameseEngine
             BaseChar = char.ToLowerInvariant(ch),
             IsUpper = char.IsUpper(ch)
         });
-        _rawLog.Add(new RawKeystroke(newIdx, ch));
+        _rawLog.Add(new RawKeystroke(newIdx, ch, RawKeystrokeKind.Literal));
+    }
+
+    private void MoveRawLogEntriesInPlace(int fromOwnerIndex, RawKeystrokeKind kind, int toOwnerIndex)
+    {
+        for (int k = 0; k < _rawLog.Count; k++)
+        {
+            if (_rawLog[k].Kind == kind && _rawLog[k].OwnerCharIndex == fromOwnerIndex)
+                _rawLog[k] = _rawLog[k] with { OwnerCharIndex = toOwnerIndex };
+        }
+    }
+
+    private void MoveAllToneLogEntriesInPlace(int toOwnerIndex)
+    {
+        for (int k = 0; k < _rawLog.Count; k++)
+        {
+            if (_rawLog[k].Kind == RawKeystrokeKind.Tone)
+                _rawLog[k] = _rawLog[k] with { OwnerCharIndex = toOwnerIndex };
+        }
     }
 
     private void RebuildRawWord()
@@ -1176,10 +1278,11 @@ public sealed class VietnameseEngine
                 BaseChar = char.ToLowerInvariant(c),
                 IsUpper = char.IsUpper(c)
             });
-            _rawLog.Add(new RawKeystroke(i, c));
+            _rawLog.Add(new RawKeystroke(i, c, RawKeystrokeKind.Literal));
         }
         _lockedRaw = true;
         _explicitUndo = false;
+        _justRemovedTone = false;
     }
 
     private bool HasAnyVowel() => _chars.Any(c => c.IsVowel);

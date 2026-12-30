@@ -1,5 +1,8 @@
-﻿using System.IO;
+﻿using System.Buffers.Binary;
+using System.ComponentModel;
+using System.IO;
 using System.Runtime.InteropServices;
+using System.Security.Principal;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -9,6 +12,7 @@ using GVAKey.App.Services;
 using GVAKey.App.Views;
 using GVAKey.Core.Models;
 using GVAKey.Core.Services;
+using Microsoft.Win32.SafeHandles;
 using Application = System.Windows.Application;
 using Clipboard = System.Windows.Clipboard;
 using DataFormats = System.Windows.DataFormats;
@@ -18,6 +22,19 @@ using MessageBoxButton = System.Windows.MessageBoxButton;
 using MessageBoxImage = System.Windows.MessageBoxImage;
 
 namespace GVAKey.App;
+
+internal enum ClipboardReadStatus
+{
+    Locked,
+    HasText,
+    NoText
+}
+
+internal readonly record struct ClipboardCaptureOutcome(
+    string? Text,
+    uint? SentinelSeq,
+    uint? ObservedSeq,
+    bool ShouldRestore);
 
 public partial class App : Application
 {
@@ -76,23 +93,12 @@ public partial class App : Application
 
         if (!TryAcquireSingleInstanceMutex(isElevatedRelaunch))
         {
-            try
-            {
-                using var existing = EventWaitHandle.OpenExisting(ShowEventName);
-                existing.Set();
-            }
-            catch (WaitHandleCannotBeOpenedException)
-            {
-            }
-            catch (UnauthorizedAccessException)
-            {
-            }
-
+            TrySignalExistingInstance(ShowEventName);
             Shutdown(0);
             return;
         }
 
-        _showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ShowEventName);
+        _showEvent = CreateShowWindowEvent(ShowEventName);
         _showWaitHandle = ThreadPool.RegisterWaitForSingleObject(
             _showEvent,
             (_, _) =>
@@ -196,9 +202,138 @@ public partial class App : Application
         base.OnExit(e);
     }
 
-    private bool TryAcquireSingleInstanceMutex(bool isElevatedRelaunch)
+    internal static string BuildSharedUserMediumIlSddl()
     {
-        var mutex = new Mutex(initiallyOwned: false, MutexName);
+        string userSid = WindowsIdentity.GetCurrent().User?.Value ?? "AU";
+        return $"D:(A;;GA;;;{userSid})S:(ML;;NW;;;ME)";
+    }
+
+    internal static Mutex? CreateSharedSingleInstanceMutex(string mutexName, out bool accessDenied)
+    {
+        accessDenied = false;
+        string sddl = BuildSharedUserMediumIlSddl();
+        if (!NativeMethods.ConvertStringSecurityDescriptorToSecurityDescriptorW(
+                sddl,
+                NativeMethods.SDDL_REVISION_1,
+                out nint pSd,
+                out _))
+        {
+            throw new Win32Exception(Marshal.GetLastWin32Error());
+        }
+
+        try
+        {
+            var sa = new NativeMethods.SECURITY_ATTRIBUTES
+            {
+                nLength = Marshal.SizeOf<NativeMethods.SECURITY_ATTRIBUTES>(),
+                lpSecurityDescriptor = pSd,
+                bInheritHandle = false
+            };
+
+            nint handle = NativeMethods.CreateMutexW(ref sa, bInitialOwner: false, mutexName);
+            if (handle == nint.Zero || handle == new nint(-1))
+            {
+                int err = Marshal.GetLastWin32Error();
+                if (err == NativeMethods.ERROR_ACCESS_DENIED)
+                {
+                    accessDenied = true;
+                    return null;
+                }
+                throw new Win32Exception(err);
+            }
+
+            var safeHandle = new SafeWaitHandle(handle, ownsHandle: true);
+            try
+            {
+                var mutex = new Mutex(initiallyOwned: false);
+                mutex.SafeWaitHandle.Dispose();
+                mutex.SafeWaitHandle = safeHandle;
+                return mutex;
+            }
+            catch
+            {
+                safeHandle.Dispose();
+                throw;
+            }
+        }
+        finally
+        {
+            if (pSd != nint.Zero)
+                NativeMethods.LocalFree(pSd);
+        }
+    }
+
+    internal static EventWaitHandle CreateShowWindowEvent(string eventName)
+    {
+        string sddl = BuildSharedUserMediumIlSddl();
+        if (!NativeMethods.ConvertStringSecurityDescriptorToSecurityDescriptorW(
+                sddl,
+                NativeMethods.SDDL_REVISION_1,
+                out nint pSd,
+                out _))
+        {
+            throw new Win32Exception(Marshal.GetLastWin32Error());
+        }
+
+        try
+        {
+            var sa = new NativeMethods.SECURITY_ATTRIBUTES
+            {
+                nLength = Marshal.SizeOf<NativeMethods.SECURITY_ATTRIBUTES>(),
+                lpSecurityDescriptor = pSd,
+                bInheritHandle = false
+            };
+
+            nint handle = NativeMethods.CreateEventW(ref sa, bManualReset: false, bInitialState: false, eventName);
+            if (handle == nint.Zero || handle == new nint(-1))
+                throw new Win32Exception(Marshal.GetLastWin32Error());
+
+            var safeHandle = new SafeWaitHandle(handle, ownsHandle: true);
+            try
+            {
+                var ev = new EventWaitHandle(initialState: false, EventResetMode.AutoReset);
+                ev.SafeWaitHandle.Dispose();
+                ev.SafeWaitHandle = safeHandle;
+                return ev;
+            }
+            catch
+            {
+                safeHandle.Dispose();
+                throw;
+            }
+        }
+        finally
+        {
+            if (pSd != nint.Zero)
+                NativeMethods.LocalFree(pSd);
+        }
+    }
+
+    internal static bool TryAcquireSingleInstanceMutex(
+        string mutexName,
+        bool isElevatedRelaunch,
+        Func<Mutex?>? createMutex,
+        out Mutex? acquiredMutex,
+        out bool ownsMutex)
+    {
+        acquiredMutex = null;
+        ownsMutex = false;
+
+        Mutex? mutex;
+        try
+        {
+            mutex = createMutex is not null
+                ? createMutex()
+                : CreateSharedSingleInstanceMutex(mutexName, out _);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return false;
+        }
+
+        if (mutex is null)
+            return false;
+
         int maxAttempts = isElevatedRelaunch ? 25 : 2;
         int waitMs = isElevatedRelaunch ? 100 : 50;
 
@@ -208,20 +343,62 @@ public partial class App : Application
             {
                 if (mutex.WaitOne(attempt == 0 && !isElevatedRelaunch ? 0 : waitMs, exitContext: false))
                 {
-                    _instanceMutex = mutex;
-                    _ownsMutex = true;
+                    acquiredMutex = mutex;
+                    ownsMutex = true;
                     return true;
                 }
             }
             catch (AbandonedMutexException)
             {
-                _instanceMutex = mutex;
-                _ownsMutex = true;
+                acquiredMutex = mutex;
+                ownsMutex = true;
                 return true;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                mutex.Dispose();
+                return false;
             }
         }
 
         mutex.Dispose();
+        return false;
+    }
+
+    internal static bool TrySignalExistingInstance(string eventName, Func<EventWaitHandle>? openExisting = null)
+    {
+        try
+        {
+            using var existing = openExisting is not null
+                ? openExisting()
+                : EventWaitHandle.OpenExisting(eventName);
+            existing.Set();
+            return true;
+        }
+        catch (WaitHandleCannotBeOpenedException)
+        {
+            return false;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    private bool TryAcquireSingleInstanceMutex(bool isElevatedRelaunch)
+    {
+        if (TryAcquireSingleInstanceMutex(
+                MutexName,
+                isElevatedRelaunch,
+                createMutex: null,
+                out Mutex? acquired,
+                out bool owns))
+        {
+            _instanceMutex = acquired;
+            _ownsMutex = owns;
+            return true;
+        }
+
         return false;
     }
 
@@ -302,17 +479,10 @@ public partial class App : Application
             _charBar.ShowAnimated();
     }
 
-    private const int QuickLookupClipboardNoChangeTimeoutMs = 220;
-    private const int QuickLookupClipboardTimeoutMs = 700;
-    private const int QuickLookupClipboardEmptyGraceMs = 60;
-    private const int QuickLookupClipboardPollMs = 15;
-
-    private enum ClipboardReadStatus
-    {
-        Locked,
-        HasText,
-        NoText
-    }
+    internal const int QuickLookupClipboardNoChangeTimeoutMs = 450;
+    internal const int QuickLookupClipboardTimeoutMs = 1000;
+    internal const int QuickLookupClipboardEmptyGraceMs = 180;
+    internal const int QuickLookupClipboardPollMs = 15;
 
     private async Task OpenQuickLookupAsync(bool captureSelection)
     {
@@ -331,31 +501,36 @@ public partial class App : Application
         _quickLookupCapturing = true;
         string? captured = null;
         DataObject? clipboardBackup = null;
-        uint sentinelSeq = 0;
-        uint? capturedSeq = null;
-        bool sentinelWritten = false;
+        ClipboardCaptureOutcome outcome = default;
 
         try
         {
             try
             {
-                // Back up common clipboard formats (text, rich text, HTML, images, files) so the
-                // temporary sentinel + Ctrl+C never destroys what the user already had.
+                // Back up all cloneable clipboard formats so the temporary sentinel + Ctrl+C
+                // never destroys what the user already had (and leaves privacy/OLE clipboards untouched).
                 if (!TryCaptureClipboardBackup(out clipboardBackup, out bool skipCapture) || skipCapture)
                 {
-                    // Clipboard locked or holds only unsupported custom formats — leave it untouched.
                     if (!_isShuttingDown)
                         _quickLookup.OpenWithQuery(string.Empty);
                     return;
                 }
 
                 string sentinel = $"__GVAKEY_SENTINEL_{Guid.NewGuid():N}__";
-                SetClipboardTextNoHistory(sentinel);
-                sentinelSeq = NativeMethods.GetClipboardSequenceNumber();
-                sentinelWritten = true;
-
-                NativeMethods.SendCtrlC();
-                (captured, capturedSeq) = await WaitForClipboardChangeAsync(sentinel, sentinelSeq);
+                outcome = await CaptureSelectionViaClipboardAsync(
+                    sentinel,
+                    NativeMethods.GetClipboardSequenceNumber,
+                    SetClipboardTextNoHistory,
+                    static () =>
+                    {
+                        var status = TryReadClipboardState(out string text, out bool hasAnyFormat);
+                        return (status, text, hasAnyFormat);
+                    },
+                    NativeMethods.SendCtrlC,
+                    static () => Environment.TickCount64,
+                    static ms => Task.Delay(ms),
+                    () => _isShuttingDown);
+                captured = outcome.Text;
             }
             catch (Exception ex) when (ex is ExternalException or COMException or InvalidOperationException)
             {
@@ -364,8 +539,8 @@ public partial class App : Application
             }
             finally
             {
-                if (sentinelWritten)
-                    await RestoreClipboardIfUnchangedAsync(clipboardBackup, sentinelSeq, capturedSeq);
+                if (outcome.ShouldRestore)
+                    await RestoreClipboardIfUnchangedAsync(clipboardBackup, outcome.SentinelSeq, outcome.ObservedSeq);
             }
 
             if (!_isShuttingDown)
@@ -375,6 +550,101 @@ public partial class App : Application
         {
             _quickLookupCapturing = false;
         }
+    }
+
+    internal static async Task<ClipboardCaptureOutcome> CaptureSelectionViaClipboardAsync(
+        string sentinel,
+        Func<uint> getSequenceNumber,
+        Action<string> writeSentinel,
+        Func<(ClipboardReadStatus Status, string Text, bool HasAnyFormat)> readClipboardState,
+        Func<bool> sendCtrlC,
+        Func<long> getTickCount64,
+        Func<int, Task> delayAsync,
+        Func<bool> isShuttingDown)
+    {
+        // Step 1: Verified sentinel write with transient-lock retry.
+        uint seqBefore = getSequenceNumber();
+        writeSentinel(sentinel);
+        uint sentinelSeq = getSequenceNumber();
+        if (sentinelSeq == seqBefore)
+            return new ClipboardCaptureOutcome(null, null, null, ShouldRestore: false);
+
+        var (verifyStatus, verifyText, _) = readClipboardState();
+        uint seqAfterVerify = getSequenceNumber();
+
+        for (int retry = 0; retry < 3 && seqAfterVerify == sentinelSeq && verifyStatus == ClipboardReadStatus.Locked; retry++)
+        {
+            await delayAsync(QuickLookupClipboardPollMs);
+            (verifyStatus, verifyText, _) = readClipboardState();
+            seqAfterVerify = getSequenceNumber();
+        }
+
+        if (seqAfterVerify != sentinelSeq)
+            return new ClipboardCaptureOutcome(null, null, null, ShouldRestore: false);
+
+        if (verifyStatus == ClipboardReadStatus.Locked)
+            return new ClipboardCaptureOutcome(null, sentinelSeq, null, ShouldRestore: true);
+
+        if (verifyStatus != ClipboardReadStatus.HasText || !string.Equals(verifyText, sentinel, StringComparison.Ordinal))
+            return new ClipboardCaptureOutcome(null, null, null, ShouldRestore: false);
+
+        // Step 2: Pre-SendCtrlC race check & UIPI fast-fail.
+        if (getSequenceNumber() != sentinelSeq)
+            return new ClipboardCaptureOutcome(null, null, null, ShouldRestore: false);
+
+        if (!sendCtrlC())
+            return new ClipboardCaptureOutcome(null, sentinelSeq, null, ShouldRestore: getSequenceNumber() == sentinelSeq);
+
+        // Step 3: Poll Win32 clipboard sequence number after SendCtrlC.
+        long start = getTickCount64();
+        long noChangeDeadline = start + QuickLookupClipboardNoChangeTimeoutMs;
+        long lockedDeadline = start + QuickLookupClipboardTimeoutMs;
+        long emptySeenAt = 0;
+
+        while (!isShuttingDown())
+        {
+            uint currentSeq = getSequenceNumber();
+            long now = getTickCount64();
+
+            if (currentSeq != sentinelSeq)
+            {
+                var (status, text, hasAnyFormat) = readClipboardState();
+                if (status == ClipboardReadStatus.HasText)
+                {
+                    emptySeenAt = 0;
+                    if (!string.Equals(text, sentinel, StringComparison.Ordinal))
+                        return new ClipboardCaptureOutcome(text, sentinelSeq, currentSeq, ShouldRestore: true);
+                    if (now >= noChangeDeadline)
+                        return new ClipboardCaptureOutcome(null, sentinelSeq, null, ShouldRestore: getSequenceNumber() == sentinelSeq);
+                }
+                else if (status == ClipboardReadStatus.NoText)
+                {
+                    if (hasAnyFormat)
+                        return new ClipboardCaptureOutcome(null, sentinelSeq, currentSeq, ShouldRestore: true);
+
+                    if (emptySeenAt == 0)
+                        emptySeenAt = now;
+                    else if (now - emptySeenAt >= QuickLookupClipboardEmptyGraceMs)
+                        return new ClipboardCaptureOutcome(null, sentinelSeq, null, ShouldRestore: getSequenceNumber() == sentinelSeq);
+                }
+                else
+                {
+                    emptySeenAt = 0;
+                    if (now >= lockedDeadline)
+                        return new ClipboardCaptureOutcome(null, sentinelSeq, null, ShouldRestore: getSequenceNumber() == sentinelSeq);
+                }
+            }
+            else
+            {
+                emptySeenAt = 0;
+                if (now >= noChangeDeadline)
+                    return new ClipboardCaptureOutcome(null, sentinelSeq, null, ShouldRestore: getSequenceNumber() == sentinelSeq);
+            }
+
+            await delayAsync(QuickLookupClipboardPollMs);
+        }
+
+        return new ClipboardCaptureOutcome(null, sentinelSeq, null, ShouldRestore: getSequenceNumber() == sentinelSeq);
     }
 
     private static ClipboardReadStatus TryReadClipboardState(out string text, out bool hasAnyFormat)
@@ -401,125 +671,175 @@ public partial class App : Application
     }
 
     /// <summary>
-    /// Polls Win32 clipboard sequence number after SendCtrlC. Exits early when non-text data
-    /// (e.g. Explorer files or images) is copied, or once the no-change window expires.
-    /// </summary>
-    private async Task<(string? Text, uint? ObservedSeq)> WaitForClipboardChangeAsync(string sentinel, uint sentinelSeq)
-    {
-        long now = Environment.TickCount64;
-        long noChangeDeadline = now + QuickLookupClipboardNoChangeTimeoutMs;
-        long lockedDeadline = now + QuickLookupClipboardTimeoutMs;
-        long emptySeenAt = 0;
-
-        while (!_isShuttingDown)
-        {
-            uint currentSeq = NativeMethods.GetClipboardSequenceNumber();
-            now = Environment.TickCount64;
-
-            if (currentSeq != sentinelSeq)
-            {
-                var status = TryReadClipboardState(out string text, out bool hasAnyFormat);
-                if (status == ClipboardReadStatus.HasText)
-                {
-                    if (!string.Equals(text, sentinel, StringComparison.Ordinal))
-                        return (text, currentSeq);
-                    if (now >= noChangeDeadline)
-                        return (null, currentSeq);
-                }
-                else if (status == ClipboardReadStatus.NoText)
-                {
-                    if (hasAnyFormat)
-                        return (null, currentSeq);
-
-                    if (emptySeenAt == 0)
-                        emptySeenAt = now;
-                    else if (now - emptySeenAt >= QuickLookupClipboardEmptyGraceMs)
-                        return (null, currentSeq);
-                }
-                else if (now >= lockedDeadline)
-                {
-                    return (null, currentSeq);
-                }
-            }
-            else if (now >= noChangeDeadline)
-            {
-                return (null, sentinelSeq);
-            }
-
-            await Task.Delay(QuickLookupClipboardPollMs);
-        }
-
-        uint finalSeq = NativeMethods.GetClipboardSequenceNumber();
-        return (null, finalSeq == sentinelSeq ? sentinelSeq : null);
-    }
-
-    /// <summary>
     /// Restores the backup while the clipboard sequence still matches our sentinel or the
     /// SendCtrlC copy (including non-text copies). Leaves newer third-party copies untouched.
     /// </summary>
-    private static async Task RestoreClipboardIfUnchangedAsync(DataObject? backup, uint sentinelSeq, uint? capturedSeq)
+    private static Task RestoreClipboardIfUnchangedAsync(DataObject? backup, uint? sentinelSeq, uint? observedSeq) =>
+        RestoreClipboardIfUnchangedAsync(
+            backup,
+            sentinelSeq,
+            observedSeq,
+            NativeMethods.GetClipboardSequenceNumber,
+            RestoreClipboardAsync);
+
+    internal static async Task RestoreClipboardIfUnchangedAsync(
+        DataObject? backup,
+        uint? sentinelSeq,
+        uint? observedSeq,
+        Func<uint> getSequenceNumber,
+        Func<DataObject?, Func<bool>, Task> restoreAction)
     {
         bool IsUnchanged()
         {
-            uint seq = NativeMethods.GetClipboardSequenceNumber();
-            return seq == sentinelSeq || (capturedSeq.HasValue && seq == capturedSeq.Value);
+            uint seq = getSequenceNumber();
+            return (sentinelSeq.HasValue && seq == sentinelSeq.Value) ||
+                   (observedSeq.HasValue && seq == observedSeq.Value);
         }
 
         if (!IsUnchanged())
             return;
 
-        await RestoreClipboardAsync(backup, IsUnchanged);
+        await restoreAction(backup, IsUnchanged);
     }
 
-    private static readonly string[] ClipboardBackupFormats =
-    [
-        DataFormats.UnicodeText,
-        DataFormats.Text,
-        DataFormats.Rtf,
-        DataFormats.Html,
-        DataFormats.FileDrop,
-        DataFormats.Bitmap,
-        DataFormats.Dib,
-        "PNG"
-    ];
+    private static bool TryParseClipboardDword(object? data, out uint value)
+    {
+        switch (data)
+        {
+            case int i:
+                value = unchecked((uint)i);
+                return true;
+            case uint u:
+                value = u;
+                return true;
+            case byte[] bytes:
+                if (bytes.Length >= 4)
+                {
+                    value = BinaryPrimitives.ReadUInt32LittleEndian(bytes);
+                    return true;
+                }
+                value = 0;
+                return false;
+            case Stream s:
+            {
+                long? savedPos = s.CanSeek ? s.Position : null;
+                try
+                {
+                    if (s.CanSeek)
+                        s.Position = 0;
+
+                    Span<byte> buf = stackalloc byte[4];
+                    int totalRead = 0;
+                    while (totalRead < 4)
+                    {
+                        int read = s.Read(buf[totalRead..]);
+                        if (read == 0)
+                            break;
+                        totalRead += read;
+                    }
+
+                    if (totalRead < 4)
+                    {
+                        value = 0;
+                        return false;
+                    }
+
+                    value = BinaryPrimitives.ReadUInt32LittleEndian(buf);
+                    return true;
+                }
+                finally
+                {
+                    if (savedPos.HasValue)
+                        s.Position = savedPos.Value;
+                }
+            }
+            default:
+                value = 0;
+                return false;
+        }
+    }
+
+    private static bool TryCaptureClipboardBackup(out DataObject? backup, out bool skipCapture) =>
+        TryCaptureClipboardBackup(Clipboard.GetDataObject(), out backup, out skipCapture);
 
     /// <summary>
     /// Copies clipboard data into an in-memory DataObject. Returns false when the clipboard cannot
     /// be read (so the caller leaves it untouched). Sets <paramref name="skipCapture"/> when the
-    /// clipboard only holds formats outside the supported backup set, so they are not wiped.
+    /// clipboard holds privacy flags or uncloneable/COM formats so it is left untouched.
     /// </summary>
-    private static bool TryCaptureClipboardBackup(out DataObject? backup, out bool skipCapture)
+    internal static bool TryCaptureClipboardBackup(
+        System.Windows.IDataObject? current,
+        out DataObject? backup,
+        out bool skipCapture)
     {
         backup = null;
         skipCapture = false;
         try
         {
-            var current = Clipboard.GetDataObject();
-            if (current is null || current.GetFormats(autoConvert: false).Length == 0)
+            if (current is null)
                 return true; // Empty clipboard: safe to restore by clearing.
 
-            var captured = new DataObject();
-            foreach (string format in ClipboardBackupFormats)
-            {
-                try
-                {
-                    if (!current.GetDataPresent(format, autoConvert: false))
-                        continue;
+            string[] formats = current.GetFormats(autoConvert: false);
+            if (formats.Length == 0)
+                return true; // Empty clipboard: safe to restore by clearing.
 
-                    object? data = current.GetData(format, autoConvert: false);
-                    if (data is not null)
-                        captured.SetData(format, data, autoConvert: false);
-                }
-                catch (Exception ex) when (ex is ExternalException or NotSupportedException or InvalidOperationException or ArgumentException or COMException)
+            foreach (string format in formats)
+            {
+                if (string.Equals(format, "ExcludeClipboardContentFromMonitorProcessing", StringComparison.OrdinalIgnoreCase))
                 {
-                    // One format could not be cloned — keep the other formats.
+                    skipCapture = true;
+                    return true;
                 }
             }
 
-            if (captured.GetFormats(autoConvert: false).Length == 0)
+            var captured = new DataObject();
+            foreach (string format in formats)
             {
-                skipCapture = true;
-                return true;
+                object? data;
+                try
+                {
+                    data = current.GetData(format, autoConvert: false);
+                }
+                catch (Exception ex) when (ex is ExternalException or NotSupportedException or InvalidOperationException or ArgumentException or COMException)
+                {
+                    skipCapture = true;
+                    return true;
+                }
+
+                if (data is null || Marshal.IsComObject(data))
+                {
+                    skipCapture = true;
+                    return true;
+                }
+
+                object clonedData;
+                try
+                {
+                    clonedData = data switch
+                    {
+                        Stream s => CloneStream(s),
+                        byte[] bytes => (byte[])bytes.Clone(),
+                        string[] arr => (string[])arr.Clone(),
+                        _ => data
+                    };
+
+                    if (string.Equals(format, "CanIncludeInClipboardHistory", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(format, "CanUploadToCloudClipboard", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (!TryParseClipboardDword(clonedData, out uint dwordValue) || dwordValue == 0)
+                        {
+                            skipCapture = true;
+                            return true;
+                        }
+                    }
+
+                    captured.SetData(format, clonedData, autoConvert: false);
+                }
+                catch (Exception ex) when (ex is ExternalException or NotSupportedException or InvalidOperationException or ArgumentException or COMException)
+                {
+                    skipCapture = true;
+                    return true;
+                }
             }
 
             backup = captured;
@@ -528,6 +848,41 @@ public partial class App : Application
         catch (Exception ex) when (ex is ExternalException or COMException or InvalidOperationException)
         {
             return false;
+        }
+    }
+
+    private static MemoryStream CloneStream(Stream source)
+    {
+        long? savedPos = source.CanSeek ? source.Position : null;
+        try
+        {
+            if (source.CanSeek)
+                source.Position = 0;
+
+            var clone = new MemoryStream();
+            source.CopyTo(clone);
+            clone.Position = 0;
+            return clone;
+        }
+        finally
+        {
+            if (savedPos.HasValue)
+                source.Position = savedPos.Value;
+        }
+    }
+
+    private static void RewindBackupStreams(DataObject backup)
+    {
+        foreach (string format in backup.GetFormats(autoConvert: false))
+        {
+            try
+            {
+                if (backup.GetData(format, autoConvert: false) is MemoryStream stream && stream.CanSeek)
+                    stream.Position = 0;
+            }
+            catch (Exception ex) when (ex is ExternalException or COMException or InvalidOperationException or NotSupportedException or ArgumentException)
+            {
+            }
         }
     }
 
@@ -560,6 +915,7 @@ public partial class App : Application
                 return;
             try
             {
+                RewindBackupStreams(backup);
                 Clipboard.SetDataObject(backup, copy: true);
                 return;
             }

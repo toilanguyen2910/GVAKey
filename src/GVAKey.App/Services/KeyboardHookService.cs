@@ -7,6 +7,14 @@ using GVAKey.Core.Models;
 
 namespace GVAKey.App.Services;
 
+internal enum GlobalHotkeyAction
+{
+    None = 0,
+    SwitchMode = 1,
+    QuickLookup = 2,
+    CharBar = 3
+}
+
 /// <summary>
 /// Owns the global low-level keyboard/mouse hooks. The hooks run on a dedicated background
 /// thread with its own Dispatcher (message pump), so WPF UI work can never delay the hook
@@ -398,42 +406,32 @@ public sealed class KeyboardHookService : IDisposable
             if (_hotkeyLatch.ShouldSuppressKeyDown(vk, nowTick, IsKeyAsyncDownDelegate))
                 return 1;
 
-            // 2. Alternative switch hotkeys (Alt+Z or Ctrl+Alt+G).
-            if (Settings.SwitchHotkey == SwitchHotkeyMode.AltZ &&
-                AnyAltDown && !CtrlDown && !WinDown && vk == 'Z')
+            // 2. Alternative switch hotkeys and global utility hotkeys.
+            GlobalHotkeyAction hotkeyAction = MatchGlobalHotkey(
+                Settings.SwitchHotkey,
+                vk,
+                CtrlDown,
+                ShiftDown,
+                _leftAltDown,
+                _rightAltDown,
+                WinDown);
+            if (hotkeyAction != GlobalHotkeyAction.None)
             {
                 _hotkeyLatch.Latch(vk, nowTick);
                 NativeMethods.SendMenuMaskKey();
-                CycleMode();
-                return 1;
-            }
-
-            if (Settings.SwitchHotkey == SwitchHotkeyMode.CtrlAltG &&
-                CtrlDown && AnyAltDown && !WinDown && vk == 'G')
-            {
-                _hotkeyLatch.Latch(vk, nowTick);
-                NativeMethods.SendMenuMaskKey();
-                CycleMode();
-                return 1;
-            }
-
-            // 3. Global utility hotkeys: Ctrl + Alt + D (Quick lookup), Ctrl + Alt + K (Char bar).
-            if (CtrlDown && AnyAltDown && !WinDown)
-            {
-                if (vk == 'D')
+                switch (hotkeyAction)
                 {
-                    _hotkeyLatch.Latch(vk, nowTick);
-                    NativeMethods.SendMenuMaskKey();
-                    QuickLookupRequested?.Invoke();
-                    return 1;
+                    case GlobalHotkeyAction.SwitchMode:
+                        CycleMode();
+                        break;
+                    case GlobalHotkeyAction.QuickLookup:
+                        QuickLookupRequested?.Invoke();
+                        break;
+                    case GlobalHotkeyAction.CharBar:
+                        CharBarToggleRequested?.Invoke();
+                        break;
                 }
-                if (vk == 'K')
-                {
-                    _hotkeyLatch.Latch(vk, nowTick);
-                    NativeMethods.SendMenuMaskKey();
-                    CharBarToggleRequested?.Invoke();
-                    return 1;
-                }
+                return 1;
             }
 
             // Cheap safety net if a focus switch beat the out-of-context WinEvent delivery.
@@ -499,6 +497,7 @@ public sealed class KeyboardHookService : IDisposable
             char? mappedChar = NativeMethods.VkToUsChar(vk, ShiftDown, capsLock, numLock);
             if (mappedChar is null)
             {
+                _coordinator.ResetWord();
                 return NativeMethods.CallNextHookEx(_kbHook, nCode, wParam, lParam);
             }
 
@@ -552,6 +551,71 @@ public sealed class KeyboardHookService : IDisposable
         {
             return NativeMethods.CallNextHookEx(_kbHook, nCode, wParam, lParam);
         }
+    }
+
+    internal static GlobalHotkeyAction MatchGlobalHotkey(
+        SwitchHotkeyMode switchHotkey,
+        uint vk,
+        bool ctrlDown,
+        bool shiftDown,
+        bool leftAltDown,
+        bool rightAltDown,
+        bool winDown)
+    {
+        if (shiftDown || winDown)
+            return GlobalHotkeyAction.None;
+
+        if (switchHotkey == SwitchHotkeyMode.AltZ &&
+            leftAltDown && !rightAltDown && !ctrlDown && vk == 'Z')
+        {
+            return GlobalHotkeyAction.SwitchMode;
+        }
+
+        bool anyAltDown = leftAltDown || rightAltDown;
+        if (ctrlDown && anyAltDown)
+        {
+            if (switchHotkey == SwitchHotkeyMode.CtrlAltG && vk == 'G')
+                return GlobalHotkeyAction.SwitchMode;
+            if (vk == 'D')
+                return GlobalHotkeyAction.QuickLookup;
+            if (vk == 'K')
+                return GlobalHotkeyAction.CharBar;
+        }
+
+        return GlobalHotkeyAction.None;
+    }
+
+    internal KeyStrokeResult ProcessCharacterVkForTest(
+        uint vk,
+        bool shift,
+        bool capsLock,
+        bool numLock,
+        bool rightAltHeld = false)
+    {
+        char? mappedChar = NativeMethods.VkToUsChar(vk, shift, capsLock, numLock);
+        if (mappedChar is null)
+        {
+            _coordinator.ResetWord();
+            return KeyStrokeResult.PassThrough;
+        }
+
+        char ch = mappedChar.Value;
+        if (_excludedOverride)
+        {
+            if (rightAltHeld && Settings.EnableRightAltGlobal &&
+                GermanEngine.TryGlobalRightAlt(ch, char.IsUpper(ch), out string altOut))
+            {
+                _coordinator.ResetWord();
+                return KeyStrokeResult.Replace(0, altOut);
+            }
+
+            if (InputSessionCoordinator.IsWordBoundary(ch))
+                _coordinator.ResetWord();
+
+            return KeyStrokeResult.PassThrough;
+        }
+
+        return _coordinator.ProcessChar(ch, rightAltHeld: rightAltHeld);
     }
 
     private void MaskRightAltMenuActivation()

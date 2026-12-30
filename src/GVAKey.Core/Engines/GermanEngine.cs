@@ -28,7 +28,7 @@ public sealed class GermanEngine
         "aktue", "manue", "eventue", "virtue", "visue", "ritue", "individue",
         "intellektue", "sexue", "spiritue", "kontextue", "konzeptue", "gradue",
         "textue", "punktue", "prozentue", "habitue", "mutue", "sensue", "usue",
-        "duell", "duett", "statue", "baguette", "influe", "kongrue", "silhoue",
+        "duell", "duett", "statue", "baguette", "influen", "aeinfl", "kongrue", "silhoue",
         "zuerst", "zuerk", "zuein", "zueig", "abenteue",
         "poet", "poes", "koeff", "koex", "koeduk", "aloe", "oboe", "goethe", "soeben",
         "israe", "michae", "raphae", "aero", "maestro", "paella", "reggae"
