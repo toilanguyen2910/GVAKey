@@ -267,18 +267,27 @@ public sealed class ClipboardAndStartupWave1Tests
         string mutexSddl = ReadKernelSddl(mutex!.SafeWaitHandle);
         string eventSddl = ReadKernelSddl(showEvent.SafeWaitHandle);
 
-        // Windows maps GENERIC_ALL (GA) to object-specific full access masks on creation:
-        // MUTEX_ALL_ACCESS = 0x1f0001, EVENT_ALL_ACCESS = 0x1f0003.
+        // Windows maps GENERIC_ALL (GA) to object-specific full access masks on creation
+        // (MUTEX_ALL_ACCESS = 0x1f0001, EVENT_ALL_ACCESS = 0x1f0003) and canonicalizes
+        // well-known SIDs (e.g. built-in Admin RID -500 -> "LA", LocalSystem -> "SY") in SDDL output.
+        string[] acceptedTrustees = userSid.EndsWith("-500", StringComparison.Ordinal)
+            ? [userSid, "LA"]
+            : userSid == "S-1-5-18"
+                ? [userSid, "SY"]
+                : [userSid];
+
         Assert.True(
-            mutexSddl.Contains($"A;;0x1f0001;;;{userSid}", StringComparison.OrdinalIgnoreCase) ||
-            mutexSddl.Contains($"A;;GA;;;{userSid}", StringComparison.Ordinal),
-            $"Unexpected mutex SDDL: {mutexSddl}");
+            acceptedTrustees.Any(t =>
+                mutexSddl.Contains($"A;;0x1f0001;;;{t}", StringComparison.OrdinalIgnoreCase) ||
+                mutexSddl.Contains($"A;;GA;;;{t}", StringComparison.Ordinal)),
+            $"Unexpected mutex SDDL (userSid={userSid}): {mutexSddl}");
         Assert.Contains("(ML;;NW;;;ME)", mutexSddl, StringComparison.Ordinal);
 
         Assert.True(
-            eventSddl.Contains($"A;;0x1f0003;;;{userSid}", StringComparison.OrdinalIgnoreCase) ||
-            eventSddl.Contains($"A;;GA;;;{userSid}", StringComparison.Ordinal),
-            $"Unexpected event SDDL: {eventSddl}");
+            acceptedTrustees.Any(t =>
+                eventSddl.Contains($"A;;0x1f0003;;;{t}", StringComparison.OrdinalIgnoreCase) ||
+                eventSddl.Contains($"A;;GA;;;{t}", StringComparison.Ordinal)),
+            $"Unexpected event SDDL (userSid={userSid}): {eventSddl}");
         Assert.Contains("(ML;;NW;;;ME)", eventSddl, StringComparison.Ordinal);
     }
 
