@@ -103,6 +103,11 @@
     <sys:String x:Key="Str_Opt_StartMinimized">Start minimized to system tray</sys:String>
     <sys:String x:Key="Str_Opt_AutoCheckUpdates">Check for updates automatically via GitHub Releases</sys:String>
     <sys:String x:Key="Str_Opt_AutoCheckUpdatesTooltip">Checks for new releases on startup and every 30 minutes. Turn off for zero background network requests.</sys:String>
+    <sys:String x:Key="Str_Opt_NewYear2027Effect">Show seasonal 2027 badge &amp; intro (auto-hides after Jan 15)</sys:String>
+    <sys:String x:Key="Str_NewYear2027_Badge">2027</sys:String>
+    <sys:String x:Key="Str_NewYear2027_BadgeTooltip">Happy New Year 2027 — click to replay subtle amber spark</sys:String>
+    <sys:String x:Key="Str_NewYear2027_Greeting">Happy New Year 2027</sys:String>
+    <sys:String x:Key="Str_NewYear2027_Sub">Quiet start · DE · VI · EN</sys:String>
 
     <sys:String x:Key="Str_Excluded_Title">Apps that auto-switch to EN</sys:String>
     <sys:String x:Key="Str_Excluded_Save">Save list</sys:String>

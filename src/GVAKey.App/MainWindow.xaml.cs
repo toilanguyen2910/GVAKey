@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using GVAKey.App.Interop;
@@ -81,6 +82,7 @@ public partial class MainWindow : Window
     private string _activeSection = "typing";
     private string _currentWallpaperKey = string.Empty;
     private int _wallpaperAnimGen;
+    private int _newYear2027AnimGen;
     private string _dictFilter = "all";
     private bool _allowClose;
     private bool _initializing = true;
@@ -115,6 +117,7 @@ public partial class MainWindow : Window
         ("01-braun-studio", "Braun Studio", "pack://application:,,,/Assets/Wallpapers/01-braun-studio.jpg"),
         ("02-berlin-dusk", "Berlin Dusk", "pack://application:,,,/Assets/Wallpapers/02-berlin-dusk.jpg"),
         ("03-typist-rain", "Typist Rain", "pack://application:,,,/Assets/Wallpapers/03-typist-rain.jpg"),
+        ("04-newyear-2027", "Midnight 2027", "pack://application:,,,/Assets/Wallpapers/04-newyear-2027.jpg"),
         ("none", "Pure Graphite", "")
     ];
 
@@ -149,8 +152,18 @@ public partial class MainWindow : Window
             }
         };
 
-        IsVisibleChanged += (_, _) => UpdateKeycapHighlightEligibility();
-        StateChanged += (_, _) => UpdateKeycapHighlightEligibility();
+        IsVisibleChanged += (_, _) =>
+        {
+            UpdateKeycapHighlightEligibility();
+            if (!IsVisible)
+                StopNewYear2027Intro();
+        };
+        StateChanged += (_, _) =>
+        {
+            UpdateKeycapHighlightEligibility();
+            if (WindowState == WindowState.Minimized)
+                StopNewYear2027Intro();
+        };
 
         Closing += (_, e) =>
         {
@@ -170,6 +183,7 @@ public partial class MainWindow : Window
         LoadSettingsIntoUi();
         BuildKeycapLegend();
         BuildWallpaperThumbnails();
+        BuildNewYear2027BurstGeometry();
         ApplyWallpaper();
         RenderDictionary();
         RenderMacros();
@@ -179,6 +193,7 @@ public partial class MainWindow : Window
         VersionText.Text = $"v{_updateService.CurrentVersionText}";
         SetUpdateUi(UpdateUi.Idle);
         LocalizationService.LanguageChanged += RefreshLocalizedCodeBehind;
+        Loaded += (_, _) => TryAutoPlayNewYear2027Intro();
         if (!MotionHelper.DisableForScreenshotQa)
         {
             Activated += (_, _) => _ = RefreshImeConflictBannerAsync(force: false);
@@ -221,6 +236,7 @@ public partial class MainWindow : Window
         }
         FlushPendingSaves();
         StopAllKeycapTimers();
+        StopNewYear2027Intro();
         _canHighlightKeycaps = false;
         Close();
     }
@@ -412,6 +428,8 @@ public partial class MainWindow : Window
         OptRunAtStartup.IsChecked = _settings.RunAtStartup;
         OptStartMinimized.IsChecked = _settings.StartMinimizedToTray;
         OptAutoCheckUpdates.IsChecked = _settings.AutoCheckUpdates;
+        OptNewYear2027Effect.IsChecked = _settings.EnableNewYear2027Effect;
+        UpdateNewYear2027BadgeVisibility();
         ExcludedAppsBox.Text = string.Join(", ", _settings.ExcludedApps);
 
         ScrimSlider.Value = _settings.WallpaperScrimOpacity;
@@ -559,8 +577,9 @@ public partial class MainWindow : Window
     {
         WallpaperGrid.Children.Clear();
 
-        foreach (var (id, label, uri) in BuiltInWallpapers)
+        for (int i = 0; i < BuiltInWallpapers.Length; i++)
         {
+            var (id, label, uri) = BuiltInWallpapers[i];
             bool selected = string.Equals(_settings.SelectedWallpaper, id, StringComparison.OrdinalIgnoreCase);
 
             var card = new Border
@@ -571,7 +590,7 @@ public partial class MainWindow : Window
                     : MediaColor.FromArgb(0x1E, 0xED, 0xED, 0xED)),
                 BorderThickness = new Thickness(1.5),
                 CornerRadius = new CornerRadius(10),
-                Margin = new Thickness(0, 0, 8, 0),
+                Margin = new Thickness(0, 0, i < BuiltInWallpapers.Length - 1 ? 6 : 0, 0),
                 Padding = new Thickness(4),
                 Cursor = Cursors.Hand
             };
@@ -579,7 +598,7 @@ public partial class MainWindow : Window
             var stack = new StackPanel();
             var preview = new Border
             {
-                Height = 80,
+                Height = 74,
                 CornerRadius = new CornerRadius(7),
                 Background = new SolidColorBrush(MediaColor.FromRgb(0x14, 0x14, 0x15)),
                 ClipToBounds = true
@@ -610,7 +629,8 @@ public partial class MainWindow : Window
             stack.Children.Add(new TextBlock
             {
                 Text = label,
-                FontSize = 12,
+                FontSize = 11.5,
+                TextTrimming = TextTrimming.CharacterEllipsis,
                 Foreground = new SolidColorBrush(selected
                     ? MediaColor.FromRgb(0xED, 0xED, 0xED)
                     : MediaColor.FromRgb(0xA1, 0xA1, 0xA6)),
@@ -622,6 +642,191 @@ public partial class MainWindow : Window
             card.MouseLeftButtonDown += (_, _) => SelectWallpaper(capturedId);
             WallpaperGrid.Children.Add(card);
         }
+    }
+
+    private void BuildNewYear2027BurstGeometry()
+    {
+        NewYear2027BurstCanvas.Children.Clear();
+        const double cx = 180.0;
+        const double cy = 180.0;
+        const int rayCount = 16;
+
+        for (int i = 0; i < rayCount; i++)
+        {
+            double angle = i * (2.0 * Math.PI / rayCount);
+            bool primary = i % 2 == 0;
+            double inner = primary ? 114.0 : 124.0;
+            double outer = primary ? 162.0 : 146.0;
+            var strokeColor = primary
+                ? MediaColor.FromRgb(0xE2, 0xA1, 0x45)
+                : MediaColor.FromArgb(0xB8, 0xF1, 0xC7, 0x7D);
+
+            var ray = new System.Windows.Shapes.Line
+            {
+                X1 = cx + Math.Cos(angle) * inner,
+                Y1 = cy + Math.Sin(angle) * inner,
+                X2 = cx + Math.Cos(angle) * outer,
+                Y2 = cy + Math.Sin(angle) * outer,
+                Stroke = new SolidColorBrush(strokeColor),
+                StrokeThickness = primary ? 1.5 : 1.0,
+                StrokeStartLineCap = PenLineCap.Round,
+                StrokeEndLineCap = PenLineCap.Round
+            };
+            NewYear2027BurstCanvas.Children.Add(ray);
+
+            if (primary)
+            {
+                double dotR = outer + 7.0;
+                var spark = new System.Windows.Shapes.Ellipse
+                {
+                    Width = 3.2,
+                    Height = 3.2,
+                    Fill = new SolidColorBrush(MediaColor.FromRgb(0xF1, 0xC7, 0x7D))
+                };
+                Canvas.SetLeft(spark, cx + Math.Cos(angle) * dotR - 1.6);
+                Canvas.SetTop(spark, cy + Math.Sin(angle) * dotR - 1.6);
+                NewYear2027BurstCanvas.Children.Add(spark);
+            }
+        }
+    }
+
+    private void UpdateNewYear2027BadgeVisibility()
+    {
+        bool show = NewYear2027EffectPolicy.ShouldShowBadge(_settings.EnableNewYear2027Effect, DateTime.Now);
+        NewYear2027Badge.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void TryAutoPlayNewYear2027Intro()
+    {
+        UpdateNewYear2027BadgeVisibility();
+        if (MotionHelper.DisableForScreenshotQa || !IsVisible || WindowState == WindowState.Minimized)
+            return;
+
+        if (!NewYear2027EffectPolicy.ShouldPlayIntro(
+                _settings.EnableNewYear2027Effect,
+                _settings.HasSeenNewYear2027Intro,
+                MotionHelper.IsReducedMotion,
+                DateTime.Now))
+        {
+            return;
+        }
+
+        _settings.HasSeenNewYear2027Intro = true;
+        SettingsStore.Save(_settings);
+        PlayNewYear2027Intro();
+    }
+
+    private void ReplayNewYear2027Intro_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_settings.EnableNewYear2027Effect)
+            return;
+
+        PlayNewYear2027Intro();
+    }
+
+    public void ShowNewYear2027PreviewForQa(bool visible = true)
+    {
+        StopNewYear2027Intro();
+        if (!visible)
+            return;
+
+        NewYear2027Badge.Visibility = Visibility.Visible;
+        NewYear2027Overlay.Visibility = Visibility.Visible;
+        NewYear2027Overlay.Opacity = 1.0;
+        NewYear2027Glow.Opacity = 0.85;
+        NewYear2027BurstCanvas.Opacity = 0.92;
+        NewYear2027BurstScale.ScaleX = 1.08;
+        NewYear2027BurstScale.ScaleY = 1.08;
+        NewYear2027CardScale.ScaleX = 1.0;
+        NewYear2027CardScale.ScaleY = 1.0;
+        NewYear2027CardTranslate.Y = 0.0;
+    }
+
+    private void PlayNewYear2027Intro()
+    {
+        if (_allowClose)
+            return;
+
+        StopNewYear2027Intro();
+        int gen = ++_newYear2027AnimGen;
+        bool reduced = MotionHelper.IsReducedMotion;
+
+        NewYear2027Overlay.Visibility = Visibility.Visible;
+        NewYear2027Overlay.Opacity = 1.0;
+
+        var overlayAnim = new DoubleAnimationUsingKeyFrames();
+        overlayAnim.KeyFrames.Add(new LinearDoubleKeyFrame(0.0, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+        overlayAnim.KeyFrames.Add(new SplineDoubleKeyFrame(1.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(220)), MotionHelper.CreateEaseOutSpline()));
+        overlayAnim.KeyFrames.Add(new LinearDoubleKeyFrame(1.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(1350))));
+        overlayAnim.KeyFrames.Add(new SplineDoubleKeyFrame(0.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(1900)), MotionHelper.CreateEaseOutSpline()));
+        overlayAnim.Completed += (_, _) =>
+        {
+            if (gen == _newYear2027AnimGen)
+                StopNewYear2027Intro();
+        };
+        NewYear2027Overlay.BeginAnimation(OpacityProperty, overlayAnim, HandoffBehavior.SnapshotAndReplace);
+
+        if (reduced)
+        {
+            NewYear2027Glow.Opacity = 0.0;
+            NewYear2027BurstCanvas.Opacity = 0.0;
+            NewYear2027CardScale.ScaleX = 1.0;
+            NewYear2027CardScale.ScaleY = 1.0;
+            NewYear2027CardTranslate.Y = 0.0;
+            return;
+        }
+
+        var glowAnim = new DoubleAnimationUsingKeyFrames();
+        glowAnim.KeyFrames.Add(new LinearDoubleKeyFrame(0.0, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+        glowAnim.KeyFrames.Add(new SplineDoubleKeyFrame(0.9, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(420)), MotionHelper.CreateEaseOutSpline()));
+        glowAnim.KeyFrames.Add(new SplineDoubleKeyFrame(0.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(1550)), MotionHelper.CreateEaseOutSpline()));
+        NewYear2027Glow.BeginAnimation(OpacityProperty, glowAnim, HandoffBehavior.SnapshotAndReplace);
+
+        var burstOpacity = new DoubleAnimationUsingKeyFrames();
+        burstOpacity.KeyFrames.Add(new LinearDoubleKeyFrame(0.0, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+        burstOpacity.KeyFrames.Add(new SplineDoubleKeyFrame(0.95, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(260)), MotionHelper.CreateEaseOutSpline()));
+        burstOpacity.KeyFrames.Add(new LinearDoubleKeyFrame(0.85, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(900))));
+        burstOpacity.KeyFrames.Add(new SplineDoubleKeyFrame(0.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(1550)), MotionHelper.CreateEaseOutSpline()));
+        NewYear2027BurstCanvas.BeginAnimation(OpacityProperty, burstOpacity, HandoffBehavior.SnapshotAndReplace);
+
+        var burstScale = new DoubleAnimationUsingKeyFrames();
+        burstScale.KeyFrames.Add(new LinearDoubleKeyFrame(0.72, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+        burstScale.KeyFrames.Add(new SplineDoubleKeyFrame(1.16, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(1450)), MotionHelper.CreateEaseOutSpline()));
+        NewYear2027BurstScale.BeginAnimation(ScaleTransform.ScaleXProperty, burstScale, HandoffBehavior.SnapshotAndReplace);
+        NewYear2027BurstScale.BeginAnimation(ScaleTransform.ScaleYProperty, burstScale.Clone(), HandoffBehavior.SnapshotAndReplace);
+
+        var cardScale = new DoubleAnimationUsingKeyFrames();
+        cardScale.KeyFrames.Add(new LinearDoubleKeyFrame(0.95, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+        cardScale.KeyFrames.Add(new SplineDoubleKeyFrame(1.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(320)), MotionHelper.CreateEaseOutSpline()));
+        NewYear2027CardScale.BeginAnimation(ScaleTransform.ScaleXProperty, cardScale, HandoffBehavior.SnapshotAndReplace);
+        NewYear2027CardScale.BeginAnimation(ScaleTransform.ScaleYProperty, cardScale.Clone(), HandoffBehavior.SnapshotAndReplace);
+
+        var cardY = new DoubleAnimationUsingKeyFrames();
+        cardY.KeyFrames.Add(new LinearDoubleKeyFrame(10.0, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+        cardY.KeyFrames.Add(new SplineDoubleKeyFrame(0.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(320)), MotionHelper.CreateEaseOutSpline()));
+        NewYear2027CardTranslate.BeginAnimation(TranslateTransform.YProperty, cardY, HandoffBehavior.SnapshotAndReplace);
+    }
+
+    private void StopNewYear2027Intro()
+    {
+        ++_newYear2027AnimGen;
+        NewYear2027Overlay.BeginAnimation(OpacityProperty, null);
+        NewYear2027Glow.BeginAnimation(OpacityProperty, null);
+        NewYear2027BurstCanvas.BeginAnimation(OpacityProperty, null);
+        NewYear2027BurstScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+        NewYear2027BurstScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+        NewYear2027CardScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+        NewYear2027CardScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+        NewYear2027CardTranslate.BeginAnimation(TranslateTransform.YProperty, null);
+        NewYear2027Overlay.Opacity = 0.0;
+        NewYear2027Glow.Opacity = 0.0;
+        NewYear2027BurstCanvas.Opacity = 0.0;
+        NewYear2027BurstScale.ScaleX = 0.6;
+        NewYear2027BurstScale.ScaleY = 0.6;
+        NewYear2027CardScale.ScaleX = 0.96;
+        NewYear2027CardScale.ScaleY = 0.96;
+        NewYear2027CardTranslate.Y = 8.0;
+        NewYear2027Overlay.Visibility = Visibility.Collapsed;
     }
 
     private void UpdateWallpaperAdjustments()
@@ -961,6 +1166,10 @@ public partial class MainWindow : Window
         _settings.PerAppExclusionEnabled = OptPerAppExclusion.IsChecked == true;
         _settings.StartMinimizedToTray = OptStartMinimized.IsChecked == true;
         _settings.AutoCheckUpdates = OptAutoCheckUpdates.IsChecked == true;
+        _settings.EnableNewYear2027Effect = OptNewYear2027Effect.IsChecked == true;
+        UpdateNewYear2027BadgeVisibility();
+        if (!_settings.EnableNewYear2027Effect)
+            StopNewYear2027Intro();
 
         if (autoUpdateChanged)
             SyncUpdateTimerState();
