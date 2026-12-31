@@ -183,7 +183,6 @@ public partial class MainWindow : Window
         LoadSettingsIntoUi();
         BuildKeycapLegend();
         BuildWallpaperThumbnails();
-        BuildNewYear2027BurstGeometry();
         ApplyWallpaper();
         RenderDictionary();
         RenderMacros();
@@ -644,52 +643,6 @@ public partial class MainWindow : Window
         }
     }
 
-    private void BuildNewYear2027BurstGeometry()
-    {
-        NewYear2027BurstCanvas.Children.Clear();
-        const double cx = 180.0;
-        const double cy = 180.0;
-        const int rayCount = 16;
-
-        for (int i = 0; i < rayCount; i++)
-        {
-            double angle = i * (2.0 * Math.PI / rayCount);
-            bool primary = i % 2 == 0;
-            double inner = primary ? 114.0 : 124.0;
-            double outer = primary ? 162.0 : 146.0;
-            var strokeColor = primary
-                ? MediaColor.FromRgb(0xE2, 0xA1, 0x45)
-                : MediaColor.FromArgb(0xB8, 0xF1, 0xC7, 0x7D);
-
-            var ray = new System.Windows.Shapes.Line
-            {
-                X1 = cx + Math.Cos(angle) * inner,
-                Y1 = cy + Math.Sin(angle) * inner,
-                X2 = cx + Math.Cos(angle) * outer,
-                Y2 = cy + Math.Sin(angle) * outer,
-                Stroke = new SolidColorBrush(strokeColor),
-                StrokeThickness = primary ? 1.5 : 1.0,
-                StrokeStartLineCap = PenLineCap.Round,
-                StrokeEndLineCap = PenLineCap.Round
-            };
-            NewYear2027BurstCanvas.Children.Add(ray);
-
-            if (primary)
-            {
-                double dotR = outer + 7.0;
-                var spark = new System.Windows.Shapes.Ellipse
-                {
-                    Width = 3.2,
-                    Height = 3.2,
-                    Fill = new SolidColorBrush(MediaColor.FromRgb(0xF1, 0xC7, 0x7D))
-                };
-                Canvas.SetLeft(spark, cx + Math.Cos(angle) * dotR - 1.6);
-                Canvas.SetTop(spark, cy + Math.Sin(angle) * dotR - 1.6);
-                NewYear2027BurstCanvas.Children.Add(spark);
-            }
-        }
-    }
-
     private void UpdateNewYear2027BadgeVisibility()
     {
         bool show = NewYear2027EffectPolicy.ShouldShowBadge(_settings.EnableNewYear2027Effect, DateTime.Now);
@@ -732,14 +685,10 @@ public partial class MainWindow : Window
 
         NewYear2027Badge.Visibility = Visibility.Visible;
         NewYear2027Overlay.Visibility = Visibility.Visible;
-        NewYear2027Overlay.Opacity = 1.0;
-        NewYear2027Glow.Opacity = 0.85;
-        NewYear2027BurstCanvas.Opacity = 0.92;
-        NewYear2027BurstScale.ScaleX = 1.08;
-        NewYear2027BurstScale.ScaleY = 1.08;
-        NewYear2027CardScale.ScaleX = 1.0;
-        NewYear2027CardScale.ScaleY = 1.0;
-        NewYear2027CardTranslate.Y = 0.0;
+        NewYear2027Toast.Opacity = 1.0;
+        NewYear2027ToastTranslate.Y = 0.0;
+        NewYear2027Fireworks.UpdateLayout();
+        NewYear2027Fireworks.SeedPreviewFrame(advanceSeconds: 0.46);
     }
 
     private void PlayNewYear2027Intro()
@@ -750,82 +699,57 @@ public partial class MainWindow : Window
         StopNewYear2027Intro();
         int gen = ++_newYear2027AnimGen;
         bool reduced = MotionHelper.IsReducedMotion;
+        bool toastDone = false;
+        bool fireworksDone = reduced;
+
+        void TryFinish()
+        {
+            if (gen == _newYear2027AnimGen && toastDone && fireworksDone)
+                StopNewYear2027Intro();
+        }
 
         NewYear2027Overlay.Visibility = Visibility.Visible;
-        NewYear2027Overlay.Opacity = 1.0;
 
-        var overlayAnim = new DoubleAnimationUsingKeyFrames();
-        overlayAnim.KeyFrames.Add(new LinearDoubleKeyFrame(0.0, KeyTime.FromTimeSpan(TimeSpan.Zero)));
-        overlayAnim.KeyFrames.Add(new SplineDoubleKeyFrame(1.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(220)), MotionHelper.CreateEaseOutSpline()));
-        overlayAnim.KeyFrames.Add(new LinearDoubleKeyFrame(1.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(1350))));
-        overlayAnim.KeyFrames.Add(new SplineDoubleKeyFrame(0.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(1900)), MotionHelper.CreateEaseOutSpline()));
-        overlayAnim.Completed += (_, _) =>
+        var toastOpacity = new DoubleAnimationUsingKeyFrames();
+        toastOpacity.KeyFrames.Add(new LinearDoubleKeyFrame(0.0, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+        toastOpacity.KeyFrames.Add(new SplineDoubleKeyFrame(1.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(240)), MotionHelper.CreateEaseOutSpline()));
+        toastOpacity.KeyFrames.Add(new LinearDoubleKeyFrame(1.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(2450))));
+        toastOpacity.KeyFrames.Add(new SplineDoubleKeyFrame(0.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(2850)), MotionHelper.CreateEaseOutSpline()));
+        toastOpacity.Completed += (_, _) =>
         {
-            if (gen == _newYear2027AnimGen)
-                StopNewYear2027Intro();
+            toastDone = true;
+            TryFinish();
         };
-        NewYear2027Overlay.BeginAnimation(OpacityProperty, overlayAnim, HandoffBehavior.SnapshotAndReplace);
+        NewYear2027Toast.BeginAnimation(OpacityProperty, toastOpacity, HandoffBehavior.SnapshotAndReplace);
 
         if (reduced)
         {
-            NewYear2027Glow.Opacity = 0.0;
-            NewYear2027BurstCanvas.Opacity = 0.0;
-            NewYear2027CardScale.ScaleX = 1.0;
-            NewYear2027CardScale.ScaleY = 1.0;
-            NewYear2027CardTranslate.Y = 0.0;
+            NewYear2027ToastTranslate.Y = 0.0;
             return;
         }
 
-        var glowAnim = new DoubleAnimationUsingKeyFrames();
-        glowAnim.KeyFrames.Add(new LinearDoubleKeyFrame(0.0, KeyTime.FromTimeSpan(TimeSpan.Zero)));
-        glowAnim.KeyFrames.Add(new SplineDoubleKeyFrame(0.9, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(420)), MotionHelper.CreateEaseOutSpline()));
-        glowAnim.KeyFrames.Add(new SplineDoubleKeyFrame(0.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(1550)), MotionHelper.CreateEaseOutSpline()));
-        NewYear2027Glow.BeginAnimation(OpacityProperty, glowAnim, HandoffBehavior.SnapshotAndReplace);
+        var toastY = new DoubleAnimationUsingKeyFrames();
+        toastY.KeyFrames.Add(new LinearDoubleKeyFrame(10.0, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+        toastY.KeyFrames.Add(new SplineDoubleKeyFrame(0.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(240)), MotionHelper.CreateEaseOutSpline()));
+        toastY.KeyFrames.Add(new LinearDoubleKeyFrame(0.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(2450))));
+        toastY.KeyFrames.Add(new SplineDoubleKeyFrame(8.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(2850)), MotionHelper.CreateEaseOutSpline()));
+        NewYear2027ToastTranslate.BeginAnimation(TranslateTransform.YProperty, toastY, HandoffBehavior.SnapshotAndReplace);
 
-        var burstOpacity = new DoubleAnimationUsingKeyFrames();
-        burstOpacity.KeyFrames.Add(new LinearDoubleKeyFrame(0.0, KeyTime.FromTimeSpan(TimeSpan.Zero)));
-        burstOpacity.KeyFrames.Add(new SplineDoubleKeyFrame(0.95, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(260)), MotionHelper.CreateEaseOutSpline()));
-        burstOpacity.KeyFrames.Add(new LinearDoubleKeyFrame(0.85, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(900))));
-        burstOpacity.KeyFrames.Add(new SplineDoubleKeyFrame(0.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(1550)), MotionHelper.CreateEaseOutSpline()));
-        NewYear2027BurstCanvas.BeginAnimation(OpacityProperty, burstOpacity, HandoffBehavior.SnapshotAndReplace);
-
-        var burstScale = new DoubleAnimationUsingKeyFrames();
-        burstScale.KeyFrames.Add(new LinearDoubleKeyFrame(0.72, KeyTime.FromTimeSpan(TimeSpan.Zero)));
-        burstScale.KeyFrames.Add(new SplineDoubleKeyFrame(1.16, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(1450)), MotionHelper.CreateEaseOutSpline()));
-        NewYear2027BurstScale.BeginAnimation(ScaleTransform.ScaleXProperty, burstScale, HandoffBehavior.SnapshotAndReplace);
-        NewYear2027BurstScale.BeginAnimation(ScaleTransform.ScaleYProperty, burstScale.Clone(), HandoffBehavior.SnapshotAndReplace);
-
-        var cardScale = new DoubleAnimationUsingKeyFrames();
-        cardScale.KeyFrames.Add(new LinearDoubleKeyFrame(0.95, KeyTime.FromTimeSpan(TimeSpan.Zero)));
-        cardScale.KeyFrames.Add(new SplineDoubleKeyFrame(1.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(320)), MotionHelper.CreateEaseOutSpline()));
-        NewYear2027CardScale.BeginAnimation(ScaleTransform.ScaleXProperty, cardScale, HandoffBehavior.SnapshotAndReplace);
-        NewYear2027CardScale.BeginAnimation(ScaleTransform.ScaleYProperty, cardScale.Clone(), HandoffBehavior.SnapshotAndReplace);
-
-        var cardY = new DoubleAnimationUsingKeyFrames();
-        cardY.KeyFrames.Add(new LinearDoubleKeyFrame(10.0, KeyTime.FromTimeSpan(TimeSpan.Zero)));
-        cardY.KeyFrames.Add(new SplineDoubleKeyFrame(0.0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(320)), MotionHelper.CreateEaseOutSpline()));
-        NewYear2027CardTranslate.BeginAnimation(TranslateTransform.YProperty, cardY, HandoffBehavior.SnapshotAndReplace);
+        NewYear2027Fireworks.StartVolley(() =>
+        {
+            fireworksDone = true;
+            TryFinish();
+        });
     }
 
     private void StopNewYear2027Intro()
     {
         ++_newYear2027AnimGen;
-        NewYear2027Overlay.BeginAnimation(OpacityProperty, null);
-        NewYear2027Glow.BeginAnimation(OpacityProperty, null);
-        NewYear2027BurstCanvas.BeginAnimation(OpacityProperty, null);
-        NewYear2027BurstScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
-        NewYear2027BurstScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
-        NewYear2027CardScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
-        NewYear2027CardScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
-        NewYear2027CardTranslate.BeginAnimation(TranslateTransform.YProperty, null);
-        NewYear2027Overlay.Opacity = 0.0;
-        NewYear2027Glow.Opacity = 0.0;
-        NewYear2027BurstCanvas.Opacity = 0.0;
-        NewYear2027BurstScale.ScaleX = 0.6;
-        NewYear2027BurstScale.ScaleY = 0.6;
-        NewYear2027CardScale.ScaleX = 0.96;
-        NewYear2027CardScale.ScaleY = 0.96;
-        NewYear2027CardTranslate.Y = 8.0;
+        NewYear2027Fireworks.Stop();
+        NewYear2027Toast.BeginAnimation(OpacityProperty, null);
+        NewYear2027ToastTranslate.BeginAnimation(TranslateTransform.YProperty, null);
+        NewYear2027Toast.Opacity = 0.0;
+        NewYear2027ToastTranslate.Y = 10.0;
         NewYear2027Overlay.Visibility = Visibility.Collapsed;
     }
 
