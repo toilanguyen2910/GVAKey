@@ -1,6 +1,6 @@
 # Submitting GVAKey to Windows Package Manager (`winget`)
 
-The manifest files under `manifests/t/toilanguyen2910/GVAKey/1.3.5/` follow Microsoft's official `1.6.0` schema and point directly to the GitHub Release `v1.3.5` standalone x64 binary (`SHA256` verified). Historical `1.0.0`–`1.3.5` manifests remain preserved alongside `1.3.5`.
+The manifest files under `manifests/t/toilanguyen2910/GVAKey/1.3.5/` follow Microsoft's official `1.6.0` schema and point directly to the GitHub Release `v1.3.5` standalone x64 binary (`SHA256` verified). Historical `1.0.0`–`1.3.4` manifests remain preserved alongside `1.3.5`.
 
 ## 1. Validate locally
 
