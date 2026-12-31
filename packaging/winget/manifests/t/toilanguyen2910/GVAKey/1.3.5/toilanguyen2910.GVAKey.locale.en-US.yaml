@@ -1,0 +1,34 @@
+# Created with GVAKey release packaging
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+
+PackageIdentifier: toilanguyen2910.GVAKey
+PackageVersion: 1.3.5
+PackageLocale: en-US
+Publisher: toilanguyen2910
+PublisherUrl: https://github.com/toilanguyen2910
+PublisherSupportUrl: https://github.com/toilanguyen2910/GVAKey/issues
+Author: toilanguyen2910
+PackageName: GVAKey
+PackageUrl: https://github.com/toilanguyen2910/GVAKey
+License: MIT
+LicenseUrl: https://github.com/toilanguyen2910/GVAKey/blob/main/LICENSE
+Copyright: Copyright (c) 2026 toilanguyen2910
+ShortDescription: Lightweight native Windows 3-in-1 keyboard utility (German, Vietnamese, English) on US QWERTY.
+Description: |-
+  GVAKey combines German (Smart Telex-DE, US-Safe German Keymap, Viet-Telex DE, global Right Alt chords), Vietnamese (Telex and VNI with live mid-word English auto-restore), and English typing inside a single native Windows keyboard hook. Includes an offline 968-noun der/die/das dictionary with plural and dative-plural lookup plus Windows TTS pronunciation, editable German macros with JSON pack import, a non-activating floating character bar (including §), a bilingual English/Vietnamese interface that auto-detects the Windows display language and switches live, customizable Braun-inspired wallpapers, EVKey/UniKey and Windows keyboard layout conflict detection, local crash diagnostics, and a built-in SHA-256-verified GitHub Releases updater.
+Moniker: gvakey
+Tags:
+- german
+- vietnamese
+- keyboard
+- input-method
+- umlaut
+- telex
+- unikey
+- windows
+- utility
+ReleaseNotes: |-
+  v1.3.5 release (2,144 automated tests across Core + App): upgrades the seasonal 2027 WPF celebration to organic DrawingContext physics fireworks (4 staggered champagne-amber bursts with tapered trails, radial flash, ember halos, end-of-life twinkle; 0% idle CPU when inactive) plus a sleek non-blocking bottom toast pill matching the GitHub Pages demo. Zero changes to the WH_KEYBOARD_LL hook.
+ReleaseNotesUrl: https://github.com/toilanguyen2910/GVAKey/releases/tag/v1.3.5
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

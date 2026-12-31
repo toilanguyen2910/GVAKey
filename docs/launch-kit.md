@@ -28,7 +28,7 @@ It also includes a built-in Vietnamese Telex/VNI engine (`Ctrl + Shift` cycles `
 
 Try Smart Telex-DE right in your browser: https://toilanguyen2910.github.io/GVAKey/  
 Repo & downloads: https://github.com/toilanguyen2910/GVAKey  
-Direct v1.3.4 release: https://github.com/toilanguyen2910/GVAKey/releases/tag/v1.3.4
+Direct v1.3.5 release: https://github.com/toilanguyen2910/GVAKey/releases/tag/v1.3.5
 
 *(Note: because the `.exe` is unsigned indie software, Windows SmartScreen may show a blue prompt at first launch — full source code and SHA-256 checksums are included if you prefer to verify or build from source.)*
 
@@ -40,7 +40,7 @@ Feedback and missing A1–B2 noun requests are very welcome in GitHub Discussion
 ## 2. Reddit — `r/windows`, `r/software`, `r/dotnet`
 
 **Title (`r/dotnet`):**
-`Showoff: GVAKey v1.3.4 — A 2.48 MB native .NET 10 WPF + Win32 WH_KEYBOARD_LL 3-in-1 keyboard utility (DE/VI/EN) with 2,144 IME tests & custom Braun-inspired UI`
+`Showoff: GVAKey v1.3.5 — A 2.48 MB native .NET 10 WPF + Win32 WH_KEYBOARD_LL 3-in-1 keyboard utility (DE/VI/EN) with 2,144 IME tests & custom Braun-inspired UI`
 
 **Title (`r/windows` / `r/software`):**
 `I made GVAKey — a lightweight native Windows 3-in-1 keyboard utility (German / Vietnamese / English) on US QWERTY with offline der/die/das lookup`
@@ -60,7 +60,7 @@ Built a small native Windows desktop utility in C# / .NET 10 WPF (`net10.0-windo
 
 Live interactive browser demo: https://toilanguyen2910.github.io/GVAKey/  
 GitHub: https://github.com/toilanguyen2910/GVAKey  
-Release v1.3.4: https://github.com/toilanguyen2910/GVAKey/releases/tag/v1.3.4
+Release v1.3.5: https://github.com/toilanguyen2910/GVAKey/releases/tag/v1.3.5
 
 Would love code reviews on the Win32 hook / `SendInput` path or feature ideas for future releases.
 ```
@@ -76,7 +76,7 @@ Would love code reviews on the Win32 hook / `SendInput` path or feature ideas fo
 ```text
 I built GVAKey (MIT, C# / .NET 10 WPF) because typing German umlauts on Windows with a US keyboard while also using a Vietnamese input engine (UniKey/EVKey) is surprisingly broken: Windows German swaps Y/Z (QWERTZ) and punctuation, US-International dead keys interfere with coding, and running two WH_KEYBOARD_LL hooks side by side corrupts backspaces in Chromium and Office.
 
-GVAKey (v1.3.4) merges German, Vietnamese (Telex/VNI), and English into one low-level Win32 hook, backed by 2,144 automated IME tests:
+GVAKey (v1.3.5) merges German, Vietnamese (Telex/VNI), and English into one low-level Win32 hook, backed by 2,144 automated IME tests:
 - German Smart Telex (ae/oe/ue/sz -> ä/ö/ü/ß) with diphthong, hiatus, and Duden §25 sz guards (neue, Feuer, bauen, bequem, aktuell, Poesie, Wasser, müssen, Szene, Disziplin) and repeat-key undo; plus a US-Safe German keymap ([ ; ' - -> ü ö ä ß with Right Alt raw-US recovery).
 - Vietnamese Telex/VNI parity with UniKey/EVKey (live backspace tone repositioning, 568 curated English auto-restore words).
 - Offline Goethe A1–B2 der/die/das lookup popup (Ctrl+Alt+D, 968 nouns, ASCII fallback search, Windows SAPI TTS) and non-activating floating character bar (Ctrl+Alt+K, including §).
@@ -96,7 +96,7 @@ https://github.com/toilanguyen2910/GVAKey
 - **Short Description:**
   `Type German (ä ö ü ß), Vietnamese (Telex/VNI), and English on a US QWERTY keyboard without QWERTZ Y/Z swaps or dual-hook bugs. Includes offline der/die/das lookup with pronunciation, editable macros, floating character bar, and Braun-inspired customizable wallpapers.`
 - **Maker First Comment:**
-  `Hi Product Hunt — I built GVAKey after getting frustrated switching between Windows' German QWERTZ layout and Vietnamese typing utilities. Everything lives in one lightweight native Windows .exe (v1.3.4, MIT open source, 100% offline, zero telemetry, 2,144 automated IME tests). You can try Smart Telex-DE directly in your browser at https://toilanguyen2910.github.io/GVAKey/ (ae/oe/ue/sz with automatic Duden §25 & diphthong protection for words like neue, Feuer, Szene, and Wasser), hit Ctrl+Alt+D to check der/die/das offline, and customize the studio wallpaper to match your desk. Feedback and next-release ideas are welcome on GitHub Discussions.`
+  `Hi Product Hunt — I built GVAKey after getting frustrated switching between Windows' German QWERTZ layout and Vietnamese typing utilities. Everything lives in one lightweight native Windows .exe (v1.3.5, MIT open source, 100% offline, zero telemetry, 2,144 automated IME tests). You can try Smart Telex-DE directly in your browser at https://toilanguyen2910.github.io/GVAKey/ (ae/oe/ue/sz with automatic Duden §25 & diphthong protection for words like neue, Feuer, Szene, and Wasser), hit Ctrl+Alt+D to check der/die/das offline, and customize the studio wallpaper to match your desk. Feedback and next-release ideas are welcome on GitHub Discussions.`
 
 ---
 
@@ -123,7 +123,7 @@ Lưu ý:
 • Vì app cá nhân chưa mua chứng chỉ ký số nên Windows SmartScreen có thể cảnh báo lần đầu (bấm More info → Run anyway, hoặc kiểm tra mã SHA-256 / tự build từ source).
 
 Dùng thử ngay trên trình duyệt: https://toilanguyen2910.github.io/GVAKey/
-Tải bản mới nhất (v1.3.4): https://github.com/toilanguyen2910/GVAKey/releases/tag/v1.3.4
+Tải bản mới nhất (v1.3.5): https://github.com/toilanguyen2910/GVAKey/releases/tag/v1.3.5
 Mã nguồn (MIT): https://github.com/toilanguyen2910/GVAKey
 
 Anh em dùng thử gặp lỗi hay cần thêm từ vựng nào cứ comment báo mình nhé, cảm ơn anh em.
@@ -134,4 +134,4 @@ Anh em dùng thử gặp lỗi hay cần thêm từ vựng nào cứ comment bá
 - **4–12s (Demo gõ):** Mở `GVAKey`, gõ trực tiếp `ueber → über`, `Strasze → Straße`, `neue Feuer bauen` (giữ nguyên không lỗi), bấm `Ctrl + Shift` (OSD trượt lên `VI · Telex`) gõ tiếp `tiếng Việt` mượt trong cùng 1 ô.
 - **12–20s (Killer feature):** Bôi đen chữ `Straße`, bấm `Ctrl + Alt + D` → popup `die Straße · die Straßen — con đường, phố` trượt lên kèm bấm loa đọc phát âm; bấm `Ctrl + Alt + K` bật thanh ký tự nổi.
 - **20–26s (Ngoại hình):** Vào tab **Hình nền**, click đổi `Braun Studio → Berlin Dusk → Typist Rain` (crossfade mượt) + kéo thanh scrim/blur.
-- **26–30s (CTA):** Hiện banner `GVAKey v1.3.4` + *"Miễn phí 100% mã nguồn mở — dùng thử ngay trên trình duyệt tại toilanguyen2910.github.io/GVAKey hoặc tải trên GitHub (link ở bio/comment)"*.
+- **26–30s (CTA):** Hiện banner `GVAKey v1.3.5` + *"Miễn phí 100% mã nguồn mở — dùng thử ngay trên trình duyệt tại toilanguyen2910.github.io/GVAKey hoặc tải trên GitHub (link ở bio/comment)"*.

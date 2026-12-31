@@ -1,11 +1,11 @@
 # Submitting GVAKey to Windows Package Manager (`winget`)
 
-The manifest files under `manifests/t/toilanguyen2910/GVAKey/1.3.4/` follow Microsoft's official `1.6.0` schema and point directly to the GitHub Release `v1.3.4` standalone x64 binary (`SHA256` verified). Historical `1.0.0`–`1.3.3` manifests remain preserved alongside `1.3.4`.
+The manifest files under `manifests/t/toilanguyen2910/GVAKey/1.3.5/` follow Microsoft's official `1.6.0` schema and point directly to the GitHub Release `v1.3.5` standalone x64 binary (`SHA256` verified). Historical `1.0.0`–`1.3.5` manifests remain preserved alongside `1.3.5`.
 
 ## 1. Validate locally
 
 ```powershell
-winget validate --manifest "packaging/winget/manifests/t/toilanguyen2910/GVAKey/1.3.4"
+winget validate --manifest "packaging/winget/manifests/t/toilanguyen2910/GVAKey/1.3.5"
 ```
 
 Expected output: `Manifest validation succeeded.`
@@ -14,7 +14,7 @@ Expected output: `Manifest validation succeeded.`
 
 ```powershell
 winget settings --enable LocalManifestFiles
-winget install --manifest "packaging/winget/manifests/t/toilanguyen2910/GVAKey/1.3.4"
+winget install --manifest "packaging/winget/manifests/t/toilanguyen2910/GVAKey/1.3.5"
 ```
 
 ## 3. Submit PR to `microsoft/winget-pkgs`
@@ -22,13 +22,13 @@ winget install --manifest "packaging/winget/manifests/t/toilanguyen2910/GVAKey/1
 ### Option A — Automated via `wingetcreate` (fastest)
 ```powershell
 winget install Microsoft.WingetCreate
-wingetcreate submit --token <YOUR_GITHUB_PAT> "packaging/winget/manifests/t/toilanguyen2910/GVAKey/1.3.4"
+wingetcreate submit --token <YOUR_GITHUB_PAT> "packaging/winget/manifests/t/toilanguyen2910/GVAKey/1.3.5"
 ```
 
 ### Option B — Standard GitHub Fork & PR
 1. Fork `https://github.com/microsoft/winget-pkgs` on GitHub.
 2. Copy the folder `packaging/winget/manifests/t/toilanguyen2910/` into your fork's `manifests/t/toilanguyen2910/`.
-3. Commit on a branch (e.g., `new-package-gvakey-1.3.4`) and open a Pull Request against `microsoft/winget-pkgs:master`.
+3. Commit on a branch (e.g., `new-package-gvakey-1.3.5`) and open a Pull Request against `microsoft/winget-pkgs:master`.
 4. Once Microsoft's automated validation pipeline merges the PR, anyone on Windows 10/11 can install GVAKey with:
    ```powershell
    winget install toilanguyen2910.GVAKey

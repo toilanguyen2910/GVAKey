@@ -10,7 +10,7 @@ Tài liệu này tổng hợp kết quả rà soát điều kiện đăng ký ch
 | :--- | :---: | :--- |
 | **Giấy phép OSS được OSI công nhận (không dual-license thương mại)** | **Đạt** | MIT License thuần ([LICENSE](../LICENSE)), repo công khai 100%. |
 | **Không chứa mã độc / adware / PUP / mã đóng** | **Đạt** | `GVAKey.Core` và `GVAKey.App` có **0 package NuGet bên thứ ba** (chỉ dùng Microsoft .NET 10 / Win32 API), CodeQL 0 cảnh báo. |
-| **Đã phát hành bản thật đúng định dạng cần ký** | **Đạt** | Đã có các bản phát hành `v1.0.0` → `v1.3.4` xuất đúng 2 file `GVAKey-win-x64-portable.exe` và `GVAKey-win-x64-standalone.exe`. |
+| **Đã phát hành bản thật đúng định dạng cần ký** | **Đạt** | Đã có các bản phát hành `v1.0.0` → `v1.3.5` xuất đúng 2 file `GVAKey-win-x64-portable.exe` và `GVAKey-win-x64-standalone.exe`. |
 | **Build hoàn toàn từ CI công khai (GitHub Actions)** | **Đạt** | `.github/workflows/release.yml` đã tự động build, chạy 2.144 unit test, kiểm tra khớp tag/version và xuất artifact bằng `actions/upload-artifact@v4`. |
 | **Trang tải & tài liệu chức năng rõ ràng** | **Đạt** | `README.md` song ngữ + trang landing `https://toilanguyen2910.github.io/GVAKey/` + `SECURITY.md`. |
 | **Code Signing Policy & Privacy Policy công khai** | **Đã chuẩn bị** | [CODE_SIGNING_POLICY.md](../CODE_SIGNING_POLICY.md) và [PRIVACY.md](../PRIVACY.md) đã soạn sẵn. Cần push lên `main` trước khi nộp đơn. |
@@ -21,7 +21,7 @@ Tài liệu này tổng hợp kết quả rà soát điều kiện đăng ký ch
 - **Có thể nộp ngay** sau khi push `CODE_SIGNING_POLICY.md` + `PRIVACY.md` lên `main`, nhưng khả năng cao SignPath sẽ phản hồi *"hãy nộp lại khi dự án có thêm người dùng / độ phổ biến cộng đồng"* vì repo còn quá mới (1 ngày tuổi, 1 star).
 - **Cách tối ưu tỷ lệ đậu ngay lần đầu:**
   1. Push `CODE_SIGNING_POLICY.md` và `PRIVACY.md` lên `main`, bật 2FA GitHub.
-  2. Chờ PR WinGet đầu tiên (`https://github.com/microsoft/winget-pkgs/pull/518243`, đã pass 10/10 check + CLA) được merge rồi đẩy tiếp bản `1.3.4`, đồng thời chia sẻ theo [launch-kit.md](launch-kit.md) để có lượt tải, stars và dẫn chứng cộng đồng thực tế (Reddit / GitHub Discussions / WinGet).
+  2. Chờ PR WinGet đầu tiên (`https://github.com/microsoft/winget-pkgs/pull/518243`, đã pass 10/10 check + CLA) được merge rồi đẩy tiếp bản `1.3.5`, đồng thời chia sẻ theo [launch-kit.md](launch-kit.md) để có lượt tải, stars và dẫn chứng cộng đồng thực tế (Reddit / GitHub Discussions / WinGet).
   3. Gửi đơn đăng ký tới **SignPath Foundation** kèm các dẫn chứng đó.
 
 ---
