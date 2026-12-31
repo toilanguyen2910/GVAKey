@@ -1088,10 +1088,16 @@ public partial class App : Application
             FlushDispatcher();
             RenderElementToPng(_mainWindow, Path.Combine(outputDir, "dictionary-lookup.png"));
 
-            _mainWindow.SelectWallpaper("02-berlin-dusk", save: false);
+            _mainWindow.SelectWallpaper("04-newyear-2027", save: false);
             _mainWindow.SwitchSection("appearance");
             FlushDispatcher();
             RenderElementToPng(_mainWindow, Path.Combine(outputDir, "appearance-wallpaper.png"));
+
+            _mainWindow.SwitchSection("typing");
+            _mainWindow.ShowNewYear2027PreviewForQa(true);
+            FlushDispatcher();
+            RenderElementToPng(_mainWindow, Path.Combine(outputDir, "newyear-2027-intro.png"));
+            _mainWindow.ShowNewYear2027PreviewForQa(false);
 
             _mainWindow.SwitchSection("settings");
             FlushDispatcher();

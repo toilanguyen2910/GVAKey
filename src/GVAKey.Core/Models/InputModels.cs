@@ -130,6 +130,8 @@ public sealed class GvaSettings
     public bool StartMinimizedToTray { get; set; }
     public bool AutoCheckUpdates { get; set; } = true;
     public bool DismissedImeConflictWarning { get; set; }
+    public bool EnableNewYear2027Effect { get; set; } = true;
+    public bool HasSeenNewYear2027Intro { get; set; }
 
     public string SelectedWallpaper { get; set; } = "01-braun-studio";
     public string CustomWallpaperPath { get; set; } = string.Empty;

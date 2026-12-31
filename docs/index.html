@@ -2062,6 +2062,77 @@
       .f-statement { grid-column: span 2; order: 6; min-height: auto; }
     }
 
+    .hero-brand-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .ny27-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.18rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid rgba(216, 146, 50, 0.45);
+      background: rgba(216, 146, 50, 0.12);
+      color: #E3A042;
+      font-family: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: background-color 160ms ease, border-color 160ms ease, transform 140ms ease;
+    }
+    .ny27-pill[hidden] { display: none; }
+    .ny27-pill:hover {
+      background: rgba(216, 146, 50, 0.22);
+      border-color: var(--accent);
+    }
+    .ny27-pill:active { transform: scale(0.96); }
+    .ny27-pill-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex: none;
+    }
+
+    #ny27-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    .ny27-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 1.5rem;
+      transform: translate(-50%, 10px);
+      padding: 0.55rem 0.95rem;
+      border-radius: 999px;
+      border: 1px solid rgba(216, 146, 50, 0.45);
+      background: rgba(23, 23, 25, 0.92);
+      color: #EDEDED;
+      font-family: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, monospace;
+      font-size: 0.76rem;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 41;
+      transition: opacity 220ms ease, transform 220ms ease;
+      white-space: nowrap;
+      backdrop-filter: blur(8px);
+    }
+    .ny27-toast.is-open {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
     @media (min-width: 40.0625rem) {
       .hero-mobile-lang { display: none; }
     }
@@ -2073,14 +2144,20 @@
     <section class="hero" aria-label="GVAKey overview and live typing sandbox">
       <div class="hero-left">
         <header class="hero-top">
-          <a class="brand-mark" href="#top" id="top">
-            <svg viewBox="0 0 256 256" width="28" height="28" aria-hidden="true">
-              <path fill="#EDEDED" d="M 186.69 93.31 A 83.0 83.0 0 1 0 209.02 134.0 H 125.0 V 170.0 H 165.39 A 41.5 41.5 0 1 1 157.34 122.66 Z"/>
-              <circle cx="96" cy="44" r="19" fill="#D89232"/>
-              <circle cx="160" cy="44" r="19" fill="#D89232"/>
-            </svg>
-            <span>GVAKey</span>
-          </a>
+          <div class="hero-brand-wrap">
+            <a class="brand-mark" href="#top" id="top">
+              <svg viewBox="0 0 256 256" width="28" height="28" aria-hidden="true">
+                <path fill="#EDEDED" d="M 186.69 93.31 A 83.0 83.0 0 1 0 209.02 134.0 H 125.0 V 170.0 H 165.39 A 41.5 41.5 0 1 1 157.34 122.66 Z"/>
+                <circle cx="96" cy="44" r="19" fill="#D89232"/>
+                <circle cx="160" cy="44" r="19" fill="#D89232"/>
+              </svg>
+              <span>GVAKey</span>
+            </a>
+            <button type="button" class="ny27-pill" id="ny27-trigger" hidden aria-label="Replay 2027 amber sparks">
+              <span class="ny27-pill-dot" aria-hidden="true"></span>
+              <span data-i18n="ny27_pill">2027</span>
+            </button>
+          </div>
           <div class="lang-toggle hero-mobile-lang" role="group" aria-label="Page language mobile">
             <button type="button" class="lang-btn" data-lang-btn="en" aria-pressed="true">EN</button>
             <button type="button" class="lang-btn" data-lang-btn="vi" aria-pressed="false">VI</button>
@@ -2245,6 +2322,9 @@
               <source src="assets/gvakey-short-9x16.mp4" type="video/mp4">
             </video>
           </article>
+          <article class="showcase-slide" data-slide="6">
+            <img src="assets/04-newyear-2027.jpg" width="1344" height="756" loading="lazy" decoding="async" alt="Midnight 2027 Braun minimalist charcoal apartment window overlooking a single muted champagne-amber firework burst">
+          </article>
         </div>
 
         <aside class="showcase-meta" data-reveal style="--d:2">
@@ -2260,6 +2340,7 @@
             <button type="button" class="showcase-tab" role="tab" data-tab="3" aria-selected="false" tabindex="-1"><span data-i18n="t3">Ctrl + Alt + D quick popup</span><i aria-hidden="true"><b></b></i></button>
             <button type="button" class="showcase-tab" role="tab" data-tab="4" aria-selected="false" tabindex="-1"><span data-i18n="t4">Wallpaper scrim and blur</span><i aria-hidden="true"><b></b></i></button>
             <button type="button" class="showcase-tab" role="tab" data-tab="5" aria-selected="false" tabindex="-1"><span data-i18n="t5">26s vertical reel (9:16)</span><i aria-hidden="true"><b></b></i></button>
+            <button type="button" class="showcase-tab" role="tab" data-tab="6" aria-selected="false" tabindex="-1"><span data-i18n="t6">Midnight 2027 wallpaper</span><i aria-hidden="true"><b></b></i></button>
           </div>
         </aside>
       </div>
@@ -2719,15 +2800,21 @@
           s3_title: 'Instant Ctrl + Alt + D popup',
           s3_desc: 'Highlight any German noun in Chrome or Word, press Ctrl + Alt + D to inspect gender and meaning, and keep your previous clipboard intact.',
           s4_title: 'Braun wallpaper studio',
-          s4_desc: 'Three built-in 16:9 wallpapers, Pure Graphite, or your own PNG, JPG, or BMP image with live 30–95% scrim opacity and 0–24 px blur controls.',
+          s4_desc: 'Four built-in 16:9 wallpapers (including Midnight 2027), Pure Graphite, or your own PNG, JPG, or BMP image with live 30–95% scrim opacity and 0–24 px blur controls.',
           s5_title: '26s vertical reel (v1.3.3)',
           s5_desc: '9:16 short demo ready for Reels, TikTok, and Shorts: Smart Telex-DE typing, JSON macro packs, Ctrl + Alt + D der/die/das lookup, and Ctrl + Shift switching.',
+          s6_title: 'Midnight 2027 backdrop',
+          s6_desc: 'Seasonal 16:9 Berlin midnight wallpaper in matte graphite with one restrained champagne-amber firework outside the window — zero clutter behind UI controls.',
           t0: 'Live motion capture',
           t1: 'Typing and keycap map',
           t2: 'Offline 968-noun dictionary',
           t3: 'Ctrl + Alt + D quick popup',
           t4: 'Wallpaper scrim and blur',
           t5: '26s vertical reel (9:16)',
+          t6: 'Midnight 2027 wallpaper',
+          ny27_pill: '2027',
+          ny27_aria: 'Replay New Year 2027 amber sparks',
+          ny27_toast: 'Happy New Year 2027 · DE · VI · EN',
           sys_h2: 'One clean hook.',
           hud_1: 'LLKHF_INJECTED guard keeps batched SendInput keystrokes from ever looping back.',
           hud_2: 'Blocks false umlauts and Duden §25 sz splits in aue, eue, Koeffizient, Szene, and Auszug.',
@@ -2825,15 +2912,21 @@
           s3_title: 'Popup tra nhanh Ctrl + Alt + D',
           s3_desc: 'Bôi đen từ tiếng Đức trong Chrome hay Word, nhấn Ctrl + Alt + D để xem giống danh từ và nghĩa mà vẫn giữ nguyên clipboard.',
           s4_title: 'Tùy biến hình nền Braun',
-          s4_desc: 'Ba hình nền 16:9 tích hợp, nền Pure Graphite hoặc ảnh PNG, JPG, BMP riêng với thanh chỉnh độ tối lớp phủ 30–95% và độ mờ 0–24 px.',
+          s4_desc: 'Bốn hình nền 16:9 tích hợp (gồm Midnight 2027), nền Pure Graphite hoặc ảnh PNG, JPG, BMP riêng với thanh chỉnh độ tối lớp phủ 30–95% và độ mờ 0–24 px.',
           s5_title: 'Clip dọc 26 giây (v1.3.3)',
           s5_desc: 'Video 9:16 sẵn sàng chia sẻ lên Reels, TikTok và Shorts: gõ Smart Telex-DE, bộ gõ tắt JSON, tra nhanh der/die/das bằng Ctrl + Alt + D và chuyển DE/VI/EN.',
+          s6_title: 'Hình nền Midnight 2027',
+          s6_desc: 'Hình nền mùa năm mới 16:9 tông graphite mờ, điểm một chùm pháo hoa vàng champagne kín đáo ngoài cửa sổ để chữ và nút luôn sắc nét.',
           t0: 'Ghi hình thao tác thực tế',
           t1: 'Bộ gõ và bản đồ phím',
           t2: 'Từ điển 968 danh từ offline',
           t3: 'Popup tra nhanh Ctrl + Alt + D',
           t4: 'Chỉnh lớp phủ và độ mờ',
           t5: 'Clip dọc 26 giây (9:16)',
+          t6: 'Hình nền Midnight 2027',
+          ny27_pill: '2027',
+          ny27_aria: 'Xem lại tia sáng năm mới 2027',
+          ny27_toast: 'Chúc mừng năm mới 2027 · DE · VI · EN',
           sys_h2: 'Một hook duy nhất.',
           hud_1: 'Cờ LLKHF_INJECTED ngăn phím bơm qua SendInput lặp ngược vào bộ máy xử lý.',
           hud_2: 'Chặn biến âm sai và tách sz chuẩn Duden §25 với aue, eue, Koeffizient, Szene và Auszug.',
@@ -2940,6 +3033,11 @@
         if (speakBtn) {
           speakBtn.setAttribute('aria-label', t('speak_aria'));
           speakBtn.title = t('speak_aria') + ' (de-DE)';
+        }
+        const nyTrigger = document.getElementById('ny27-trigger');
+        if (nyTrigger) {
+          nyTrigger.setAttribute('aria-label', t('ny27_aria'));
+          nyTrigger.title = t('ny27_aria');
         }
         const palInput = document.getElementById('u046-input');
         if (palInput) palInput.placeholder = t('pal_placeholder');
@@ -4622,7 +4720,143 @@
       } else {
         revealEls.forEach((el) => el.classList.add('is-in'));
       }
+
+      /* ---------- 7. Seasonal 2027 Braun-amber celebration (auto-expires after Jan 15, 2027) ---------- */
+      (function initNewYear2027() {
+        const trigger = document.getElementById('ny27-trigger');
+        const canvas = document.getElementById('ny27-canvas');
+        const toast = document.getElementById('ny27-toast');
+        if (!trigger || !canvas || !toast) return;
+
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = now.getMonth() + 1;
+        const d = now.getDate();
+        const dayKey = y * 10000 + m * 100 + d;
+        const inWindow = dayKey >= 20261231 && dayKey <= 20270115;
+        if (!inWindow) return;
+
+        trigger.hidden = false;
+        trigger.setAttribute('aria-label', t('ny27_aria'));
+        trigger.title = t('ny27_aria');
+
+        const ctx = canvas.getContext('2d');
+        const palette = ['#D89232', '#E2A145', '#F1C77D', '#EDEDED'];
+        let particles = [];
+        let rafId = 0;
+        let lastTime = 0;
+        let toastTimer = 0;
+        let burstTimers = [];
+
+        function resizeCanvas() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
+          canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
+          if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function showToast() {
+          toast.textContent = t('ny27_toast');
+          toast.classList.add('is-open');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => toast.classList.remove('is-open'), 2600);
+        }
+
+        function spawnBurst(cx, cy, count) {
+          for (let i = 0; i < count; i++) {
+            const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.22;
+            const speed = 58 + Math.random() * 115;
+            particles.push({
+              x: cx,
+              y: cy,
+              px: cx,
+              py: cy,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed - 18,
+              life: 0,
+              maxLife: 1.05 + Math.random() * 0.55,
+              size: 1.1 + Math.random() * 1.4,
+              color: palette[i % palette.length]
+            });
+          }
+          if (!rafId) {
+            lastTime = performance.now();
+            rafId = requestAnimationFrame(step);
+          }
+        }
+
+        function step(ts) {
+          rafId = 0;
+          if (!ctx) return;
+          const dt = Math.min(0.05, Math.max(0.008, (ts - lastTime) / 1000));
+          lastTime = ts;
+
+          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          const next = [];
+          for (const p of particles) {
+            p.life += dt;
+            if (p.life >= p.maxLife) continue;
+            p.px = p.x;
+            p.py = p.y;
+            p.vx *= Math.pow(0.28, dt);
+            p.vy = p.vy * Math.pow(0.35, dt) + 52 * dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+
+            const alpha = Math.max(0, 1 - p.life / p.maxLife);
+            ctx.globalAlpha = alpha * 0.78;
+            ctx.strokeStyle = p.color;
+            ctx.lineWidth = p.size;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(p.px, p.py);
+            ctx.lineTo(p.x, p.y);
+            ctx.stroke();
+
+            ctx.globalAlpha = alpha * 0.92;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * 0.65, 0, Math.PI * 2);
+            ctx.fill();
+            next.push(p);
+          }
+          ctx.globalAlpha = 1;
+          particles = next;
+          if (particles.length > 0) {
+            rafId = requestAnimationFrame(step);
+          }
+        }
+
+        function launchVolley() {
+          burstTimers.forEach((id) => clearTimeout(id));
+          burstTimers = [];
+          showToast();
+          if (calm.matches || !ctx) return;
+          resizeCanvas();
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          spawnBurst(w * 0.24, h * 0.28, 34);
+          burstTimers.push(setTimeout(() => spawnBurst(w * 0.76, h * 0.24, 30), 260));
+          burstTimers.push(setTimeout(() => spawnBurst(w * 0.52, h * 0.2, 26), 540));
+        }
+
+        window.addEventListener('resize', () => {
+          if (particles.length > 0) resizeCanvas();
+        });
+        trigger.addEventListener('click', launchVolley);
+
+        try {
+          if (!calm.matches && !sessionStorage.getItem('gvakey_ny2027_seen')) {
+            sessionStorage.setItem('gvakey_ny2027_seen', '1');
+            setTimeout(launchVolley, 420);
+          }
+        } catch {
+          // Ignore blocked storage.
+        }
+      })();
     })();
   </script>
+  <canvas id="ny27-canvas" aria-hidden="true"></canvas>
+  <div class="ny27-toast" id="ny27-toast" role="status" aria-live="polite"></div>
 </body>
 </html>

@@ -84,7 +84,36 @@
                             </Viewbox>
                         </Border>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="GVAKey" FontFamily="{StaticResource FontUi}" FontSize="15.5" FontWeight="SemiBold" Foreground="#EDEDED"/>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="GVAKey" FontFamily="{StaticResource FontUi}" FontSize="15.5" FontWeight="SemiBold" Foreground="#EDEDED" VerticalAlignment="Center"/>
+                                <Button x:Name="NewYear2027Badge"
+                                        Visibility="Collapsed"
+                                        Click="ReplayNewYear2027Intro_Click"
+                                        ToolTip="{DynamicResource Str_NewYear2027_BadgeTooltip}"
+                                        Cursor="Hand"
+                                        Margin="6,0,0,0"
+                                        Padding="0"
+                                        BorderThickness="0"
+                                        Background="Transparent"
+                                        VerticalAlignment="Center">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="BadgeBd" Background="#27241F" BorderBrush="#66D89232" BorderThickness="1" CornerRadius="4" Padding="4,1">
+                                                <TextBlock Text="{DynamicResource Str_NewYear2027_Badge}" FontFamily="{StaticResource FontMono}" FontSize="9.5" FontWeight="Medium" Foreground="#E2A145"/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="BadgeBd" Property="Background" Value="#332C22"/>
+                                                    <Setter TargetName="BadgeBd" Property="BorderBrush" Value="#D89232"/>
+                                                </Trigger>
+                                                <Trigger Property="IsPressed" Value="True">
+                                                    <Setter TargetName="BadgeBd" Property="Opacity" Value="0.82"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </StackPanel>
                             <TextBlock Text="DE · VI · EN" FontFamily="{StaticResource FontMono}" FontSize="10.5" Foreground="#85858B"/>
                         </StackPanel>
                     </StackPanel>
@@ -467,7 +496,7 @@
 
                             <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
                                 <StackPanel>
-                                    <UniformGrid x:Name="WallpaperGrid" Columns="4" Margin="0,0,0,16"/>
+                                    <UniformGrid x:Name="WallpaperGrid" Columns="5" Margin="0,0,0,16"/>
 
                                     <Grid Margin="0,0,0,16">
                                         <Button Style="{StaticResource PrimaryButtonStyle}" Content="{DynamicResource Str_Appear_Browse}" HorizontalAlignment="Left" Click="BrowseWallpaper_Click"/>
@@ -545,7 +574,8 @@
                                     <CheckBox x:Name="OptPerAppExclusion" Style="{StaticResource BraunSwitchStyle}" Content="{DynamicResource Str_Opt_PerAppExclusion}" Margin="0,0,0,12" Click="OptionToggle_Click"/>
                                     <CheckBox x:Name="OptRunAtStartup" Style="{StaticResource BraunSwitchStyle}" Content="{DynamicResource Str_Opt_RunAtStartup}" Margin="0,0,0,12" Click="StartupToggle_Click"/>
                                     <CheckBox x:Name="OptStartMinimized" Style="{StaticResource BraunSwitchStyle}" Content="{DynamicResource Str_Opt_StartMinimized}" Margin="0,0,0,12" Click="OptionToggle_Click"/>
-                                    <CheckBox x:Name="OptAutoCheckUpdates" Style="{StaticResource BraunSwitchStyle}" Content="{DynamicResource Str_Opt_AutoCheckUpdates}" ToolTip="{DynamicResource Str_Opt_AutoCheckUpdatesTooltip}" Click="OptionToggle_Click"/>
+                                    <CheckBox x:Name="OptAutoCheckUpdates" Style="{StaticResource BraunSwitchStyle}" Content="{DynamicResource Str_Opt_AutoCheckUpdates}" ToolTip="{DynamicResource Str_Opt_AutoCheckUpdatesTooltip}" Margin="0,0,0,12" Click="OptionToggle_Click"/>
+                                    <CheckBox x:Name="OptNewYear2027Effect" Style="{StaticResource BraunSwitchStyle}" Content="{DynamicResource Str_Opt_NewYear2027Effect}" Click="OptionToggle_Click"/>
                                 </StackPanel>
                             </Border>
 
@@ -597,6 +627,77 @@
                     </Grid>
                 </ScrollViewer>
             </Grid>
+        </Grid>
+
+        <!-- LAYER 3: Seasonal 2027 Braun-amber one-time intro overlay (UI-thread only, 0% idle cost) -->
+        <Grid x:Name="NewYear2027Overlay"
+              Panel.ZIndex="20"
+              IsHitTestVisible="False"
+              Visibility="Collapsed"
+              Opacity="0">
+            <Rectangle Fill="#7A0B0B0D"/>
+            <Rectangle x:Name="NewYear2027Glow" Opacity="0">
+                <Rectangle.Fill>
+                    <RadialGradientBrush Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.46" RadiusY="0.46">
+                        <GradientStop Color="#4CD89232" Offset="0"/>
+                        <GradientStop Color="#16D89232" Offset="0.48"/>
+                        <GradientStop Color="#00141415" Offset="1"/>
+                    </RadialGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+
+            <Canvas x:Name="NewYear2027BurstCanvas"
+                    Width="360" Height="360"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    RenderTransformOrigin="0.5,0.5"
+                    Opacity="0">
+                <Canvas.RenderTransform>
+                    <ScaleTransform x:Name="NewYear2027BurstScale" ScaleX="0.6" ScaleY="0.6"/>
+                </Canvas.RenderTransform>
+            </Canvas>
+
+            <Border x:Name="NewYear2027Card"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Background="#161618"
+                    BorderBrush="#77D89232"
+                    BorderThickness="1"
+                    CornerRadius="16"
+                    Padding="34,24"
+                    RenderTransformOrigin="0.5,0.5">
+                <Border.RenderTransform>
+                    <TransformGroup>
+                        <ScaleTransform x:Name="NewYear2027CardScale" ScaleX="0.96" ScaleY="0.96"/>
+                        <TranslateTransform x:Name="NewYear2027CardTranslate" Y="8"/>
+                    </TransformGroup>
+                </Border.RenderTransform>
+                <StackPanel HorizontalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,8">
+                        <Ellipse Width="7" Height="7" Fill="#D89232" Margin="0,0,6,0"/>
+                        <Ellipse Width="7" Height="7" Fill="#E2A145"/>
+                    </StackPanel>
+                    <TextBlock Text="2027"
+                               FontFamily="{StaticResource FontMono}"
+                               FontSize="32"
+                               FontWeight="SemiBold"
+                               Foreground="#E2A145"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock Text="{DynamicResource Str_NewYear2027_Greeting}"
+                               FontFamily="{StaticResource FontUi}"
+                               FontSize="13.5"
+                               FontWeight="Medium"
+                               Foreground="#EDEDED"
+                               HorizontalAlignment="Center"
+                               Margin="0,6,0,0"/>
+                    <TextBlock Text="{DynamicResource Str_NewYear2027_Sub}"
+                               FontFamily="{StaticResource FontMono}"
+                               FontSize="10.5"
+                               Foreground="#85858B"
+                               HorizontalAlignment="Center"
+                               Margin="0,5,0,0"/>
+                </StackPanel>
+            </Border>
         </Grid>
     </Grid>
 </Window>
