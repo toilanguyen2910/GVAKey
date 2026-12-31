@@ -1,7 +1,7 @@
 # Privacy Policy
 
 **Project:** GVAKey (`https://github.com/toilanguyen2910/GVAKey`)  
-**Last updated:** 2026-12-30
+**Last updated:** 2027-01-01
 
 GVAKey is designed as a local-first Windows keyboard utility. It collects **no analytics, no telemetry, no remote crash reports, and no keystroke logs**.
 
